@@ -70,3 +70,23 @@ img.sw{animation:pnsw .6s both}@keyframes pnsw{from{opacity:0;transform:translat
 .bd img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block}
 .paym-n{flex-basis:100%;font-size:13px;color:var(--t3);margin-top:2px}
 .bd{width:68px;height:44px;padding:5px 7px}
+
+/* Carrossel de feedbacks */
+.fb{margin-top:34px}
+.fb-track{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px;outline:none}
+.fb-track::-webkit-scrollbar{display:none}
+.fb-card{flex:0 0 calc((100% - 32px)/3);scroll-snap-align:start;border:1px solid var(--line);border-radius:16px;background:var(--s1,#101114);padding:24px;display:flex;flex-direction:column;gap:14px;box-sizing:border-box}
+.fb-card .st{color:#ebbd55;letter-spacing:3px;font-size:16px}
+.fb-card p{margin:0;font-size:16px;line-height:1.6;color:#e8eaf0;flex:1}
+.fb-card footer{display:flex;align-items:center;gap:12px;border:0;padding:0}
+.fb-card .av{width:38px;height:38px;border-radius:50%;background:#12264a;color:#8ab4ff;display:grid;place-items:center;font-weight:600;flex:none}
+.fb-card b{display:block;font-size:14px}.fb-card small{color:var(--t3);font-size:12px}
+.fb-card .ex{font-size:11px;color:var(--t3);border:1px dashed var(--line2);border-radius:99px;padding:3px 9px;align-self:flex-start}
+.fb-nav{display:flex;align-items:center;justify-content:space-between;margin-top:18px}
+.fb-nav button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line2);background:transparent;color:#fff;font-size:16px;cursor:pointer}
+.fb-nav button:hover{border-color:var(--blue2,#3b82f6)}
+.fb-dots{display:flex;gap:8px}.fb-dots i{width:7px;height:7px;border-radius:50%;background:#3a4252;transition:.3s}.fb-dots i.on{background:#2563eb;width:22px;border-radius:99px}
+@media(max-width:900px){.fb-card{flex-basis:calc((100% - 16px)/2)}}
+@media(max-width:600px){.fb-card{flex-basis:86%}.fb-nav button{display:none}.fb-nav{justify-content:center}}
+.landing-content>section.sec[hidden]{display:none}
+.fb-card footer{color:#fff}.fb-card footer b{color:#fff}

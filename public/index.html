@@ -45,15 +45,7 @@
  <div><p class="eyebrow">ESCOLHA COM INFORMAÇÃO</p><h2>Seu fornecedor também<br><span>precisa de uma boa nota.</span></h2><p class="lp-intro">Compare a reputação antes de importar. Depois, registre sua própria experiência para saber com quem vale a pena continuar.</p><ul class="lp-points"><li>Reputação e vendas do fornecedor na busca.</li><li>Nota pessoal de 1 a 5 para cada fornecedor.</li><li>Observações sobre qualidade, prazo e atendimento.</li><li>Fotos originais dos anúncios, sem gerar imagens de produtos.</li></ul><a class="btn" href="/comecar/">Montar meu catálogo ↗</a></div>
  <figure class="lp-preview"><img src="/shots/produtos_d.jpg" width="1400" height="817" alt="Catálogo de produtos da Stark com edição dos anúncios" loading="lazy"><figcaption>Conheça a organização do catálogo na plataforma Stark.</figcaption></figure>
 </div></section>
-<section class="sec" id="calculadora"><div class="wrap lp-stage">
- <div><p class="eyebrow">CALCULADORA MÁGICA</p><h2>Venda sabendo<br><span>quanto fica para você.</span></h2><p class="lp-intro">Preço de venda não é lucro. Experimente os números da sua operação e veja um preço que considera os custos e a margem que você procura.</p><ul class="lp-points"><li>Inclua frete e custos fixos por pedido.</li><li>Ajuste taxas e impostos da sua operação.</li><li>Compare cenários antes de importar.</li></ul><p class="lp-caption">Simulação ilustrativa. Os valores iniciais não representam tarifas oficiais nem garantem resultado.</p></div>
- <div class="lp-calc"><form id="landing-calculator"><label>Custo do produto (R$)<input name="cost" type="number" min="0" max="10000000" step="0.01" value="50" required></label><label>Frete por sua conta (R$)<input name="shipping" type="number" min="0" max="10000000" step="0.01" value="10" required></label><label>Outros custos (R$)<input name="fixed" type="number" min="0" max="10000000" step="0.01" value="6" required></label><label>Taxas + impostos (%)<input name="fees" type="number" min="0" max="99" step="0.01" value="20" required></label><label class="lp-wide">Margem líquida desejada (%)<input name="margin" type="number" min="0" max="99" step="0.01" value="20" required></label></form><div class="lp-result" id="landing-result" aria-live="polite"></div><p class="lp-caption">Edite os campos. O resultado é atualizado na hora.</p></div>
-</div></section>
-<section class="sec panel" id="avaliacoes"><div class="wrap">
- <p class="eyebrow">AVALIAÇÕES E NOTAS</p><h2>Ouça quem comprou.<br><span>Organize o que precisa melhorar.</span></h2><p class="lp-intro">Acompanhe comentários reais dos produtos e mantenha as observações da sua operação sempre à mão.</p>
- <div class="lp-review"><article><span class="stars" aria-hidden="true">☆ ☆ ☆ ☆ ☆</span><h3>Avaliações dos compradores</h3><p>Consulte os comentários disponíveis no Mercado Livre e prepare sugestões de resposta para revisar e copiar.</p><span class="pill">Comentários reais da sua loja</span></article><article><span class="eyebrow">SEU CADERNO DE OPERAÇÃO</span><h3>Notas para não perder detalhes</h3><p>Anote pendências de pedidos, combinados e observações de fornecedores. As anotações e suas avaliações de fornecedores ficam privadas na sua conta.</p><span class="pill">Anotações internas · sem emissão de NF-e</span></article></div>
- <div class="lp-quiz"><div><h3>Qual operação combina com você?</h3><p>Responda ao quiz e receba uma recomendação de plano e próximos passos.</p></div><a class="btn" href="/comecar/">Descobrir meu perfil ↗</a></div>
-</div></section>
+
 <section class="sec" id="painel"><div class="wrap">
  <div class="pn">
   <div class="pn-copy">
@@ -74,11 +66,29 @@
  </div>
 </div></section>
 
+<section class="sec" id="feedbacks" hidden><div class="wrap">
+ <p class="eyebrow rv">QUEM JÁ USA</p>
+ <h2 class="rv" style="--i:1">Vendedores que <span>colocaram a loja no automático.</span></h2>
+ <div class="fb" id="fb"><div class="fb-track" id="fbt" tabindex="0" aria-label="Depoimentos de vendedores"></div>
+  <div class="fb-nav"><button type="button" id="fbp" aria-label="Anterior">←</button><div class="fb-dots" id="fbd"></div><button type="button" id="fbn" aria-label="Próximo">→</button></div></div>
+</div></section>
+
 <section class="sec panel" id="planos"><div class="wrap">
  <p class="eyebrow rv">PLANOS</p>
  <h2 class="rv" style="--i:1">Escolha seu ritmo.<br><span>Tenha espaço para crescer.</span></h2>
  <p class="lp-intro">Todos os recursos de operação. O que muda é o tamanho do seu catálogo, incluindo os rascunhos.</p><div class="plans" id="plans" aria-live="polite"><p class="note">Carregando planos…</p></div>
  <div class="paym" aria-label="Formas de pagamento aceitas"><span class="paym-t">Pague com</span><span class="bd" title="Pix"><img src="/payments/pix.png" alt="Pix" loading="lazy"></span><span class="bd" title="Visa"><img src="/payments/visa.png" alt="Visa" loading="lazy"></span><span class="bd" title="Mastercard"><img src="/payments/mastercard.png" alt="Mastercard" loading="lazy"></span><span class="bd" title="Elo"><img src="/payments/elo.png" alt="Elo" loading="lazy"></span><span class="bd" title="Hipercard"><img src="/payments/hipercard.png" alt="Hipercard" loading="lazy"></span><span class="paym-n">Pix com renovação por link · Cartão com cobrança mensal automática · Valores em reais</span></div><p class="note" style="margin-top:18px">Conexão com o Mercado Livre necessária para operar. Monitor, avaliações privadas e notas dependem da ativação do banco de dados.</p>
+</div></section>
+
+<section class="sec" id="calculadora"><div class="wrap lp-stage">
+ <div><p class="eyebrow">CALCULADORA MÁGICA</p><h2>Venda sabendo<br><span>quanto fica para você.</span></h2><p class="lp-intro">Preço de venda não é lucro. Experimente os números da sua operação e veja um preço que considera os custos e a margem que você procura.</p><ul class="lp-points"><li>Inclua frete e custos fixos por pedido.</li><li>Ajuste taxas e impostos da sua operação.</li><li>Compare cenários antes de importar.</li></ul><p class="lp-caption">Simulação ilustrativa. Os valores iniciais não representam tarifas oficiais nem garantem resultado.</p></div>
+ <div class="lp-calc"><form id="landing-calculator"><label>Custo do produto (R$)<input name="cost" type="number" min="0" max="10000000" step="0.01" value="50" required></label><label>Frete por sua conta (R$)<input name="shipping" type="number" min="0" max="10000000" step="0.01" value="10" required></label><label>Outros custos (R$)<input name="fixed" type="number" min="0" max="10000000" step="0.01" value="6" required></label><label>Taxas + impostos (%)<input name="fees" type="number" min="0" max="99" step="0.01" value="20" required></label><label class="lp-wide">Margem líquida desejada (%)<input name="margin" type="number" min="0" max="99" step="0.01" value="20" required></label></form><div class="lp-result" id="landing-result" aria-live="polite"></div><p class="lp-caption">Edite os campos. O resultado é atualizado na hora.</p></div>
+</div></section>
+
+<section class="sec panel" id="avaliacoes"><div class="wrap">
+ <p class="eyebrow">AVALIAÇÕES E NOTAS</p><h2>Ouça quem comprou.<br><span>Organize o que precisa melhorar.</span></h2><p class="lp-intro">Acompanhe comentários reais dos produtos e mantenha as observações da sua operação sempre à mão.</p>
+ <div class="lp-review"><article><span class="stars" aria-hidden="true">☆ ☆ ☆ ☆ ☆</span><h3>Avaliações dos compradores</h3><p>Consulte os comentários disponíveis no Mercado Livre e prepare sugestões de resposta para revisar e copiar.</p><span class="pill">Comentários reais da sua loja</span></article><article><span class="eyebrow">SEU CADERNO DE OPERAÇÃO</span><h3>Notas para não perder detalhes</h3><p>Anote pendências de pedidos, combinados e observações de fornecedores. As anotações e suas avaliações de fornecedores ficam privadas na sua conta.</p><span class="pill">Anotações internas · sem emissão de NF-e</span></article></div>
+ <div class="lp-quiz"><div><h3>Qual operação combina com você?</h3><p>Responda ao quiz e receba uma recomendação de plano e próximos passos.</p></div><a class="btn" href="/comecar/">Descobrir meu perfil ↗</a></div>
 </div></section>
 
 <section class="sec" id="faq"><div class="wrap split">

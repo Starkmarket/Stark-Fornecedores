@@ -86,3 +86,27 @@
   }, { threshold: 0.35 });
   secs.forEach(function (s) { io.observe(s); });
 })();
+
+(function () {
+  var sec = document.getElementById('feedbacks'), tr = document.getElementById('fbt');
+  if (!sec || !tr) return;
+  fetch('/feedbacks.json').then(function (r) { return r.json(); }).then(function (list) {
+    if (!list || !list.length) return;
+    var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    tr.innerHTML = list.map(function (f) {
+      var n = Math.max(1, Math.min(5, f.nota || 5));
+      return '<article class="fb-card"><span class="st" aria-label="Nota ' + n + ' de 5">' + '★'.repeat(n) + '</span><p>“' + esc(f.texto) + '”</p>' + (f.exemplo ? '<span class="ex">Exemplo: substitua por depoimento real</span>' : '') + '<footer><span class="av">' + esc((f.nome || '?').charAt(0)) + '</span><div><b>' + esc(f.nome) + '</b><small>' + esc(f.info || '') + '</small></div></footer></article>';
+    }).join('');
+    sec.hidden = false;
+    var cards = Array.prototype.slice.call(tr.children), dots = document.getElementById('fbd'), cur = 0, timer;
+    dots.innerHTML = cards.map(function () { return '<i></i>'; }).join('');
+    function show(i) { cur = (i + cards.length) % cards.length; tr.scrollTo({ left: cards[cur].offsetLeft - tr.offsetLeft, behavior: 'smooth' }); mark(); }
+    function mark() { Array.prototype.forEach.call(dots.children, function (d, n) { d.classList.toggle('on', n === cur); }); }
+    tr.addEventListener('scroll', function () { var w = cards[0].offsetWidth + 16; cur = Math.min(cards.length - 1, Math.round(tr.scrollLeft / w)); mark(); });
+    document.getElementById('fbp').onclick = function () { show(cur - 1); reset(); };
+    document.getElementById('fbn').onclick = function () { show(cur + 1); reset(); };
+    function reset() { clearInterval(timer); if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; timer = setInterval(function () { show(cur + 1); }, 5500); }
+    mark(); reset();
+    tr.addEventListener('pointerdown', function () { clearInterval(timer); });
+  }).catch(function () {});
+})();
