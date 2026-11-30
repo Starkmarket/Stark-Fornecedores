@@ -95,7 +95,7 @@
     var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
     tr.innerHTML = list.map(function (f) {
       var n = Math.max(1, Math.min(5, f.nota || 5));
-      return '<article class="fb-card"><span class="st" aria-label="Nota ' + n + ' de 5">' + '★'.repeat(n) + '</span><p>“' + esc(f.texto) + '”</p>' + (f.exemplo ? '<span class="ex">Exemplo: substitua por depoimento real</span>' : '') + '<footer><span class="av">' + esc((f.nome || '?').charAt(0)) + '</span><div><b>' + esc(f.nome) + '</b><small>' + esc(f.info || '') + '</small></div></footer></article>';
+      return '<article class="fb-card"><span class="st" aria-label="Nota ' + n + ' de 5">' + '★'.repeat(n) + '</span><p>“' + esc(f.texto) + '”</p>' + (f.exemplo ? '<span class="ex">Exemplo: substitua por depoimento real</span>' : '') + '<footer>' + (f.foto ? '<img class="av" src="' + esc(f.foto) + '" alt="Foto de ' + esc(f.nome) + '" width="44" height="44" loading="lazy">' : '<span class="av">' + esc((f.nome || '?').charAt(0)) + '</span>') + '<div><b>' + esc(f.nome) + '</b><small>' + esc(f.info || '') + '</small></div></footer></article>';
     }).join('');
     sec.hidden = false;
     var cards = Array.prototype.slice.call(tr.children), dots = document.getElementById('fbd'), cur = 0, timer;
