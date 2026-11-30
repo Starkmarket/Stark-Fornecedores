@@ -230,16 +230,34 @@ export default {
           const token = await merchantToken(env, acct);
           const from = new Date(Date.now() - 30 * 86_400_000).toISOString();
           const o = await mlGet<{ results: { id: number; status: string; total_amount: number; date_created: string; shipping?: { id?: number }; order_items?: { item: { id: string; title: string }; quantity: number }[] }[] }>(`/orders/search?seller=${ml.ml_user_id}&order.date_created.from=${encodeURIComponent(from)}&sort=date_desc&limit=30`, token);
-          const fl = new Map((await env.DB.prepare('SELECT order_id,status FROM fulfillment WHERE account_id=?').bind(acct).all()).results.map((r) => [(r as { order_id: string }).order_id, (r as { status: string }).status]));
+          const flRows = (await env.DB.prepare('SELECT order_id,status,tracking FROM fulfillment WHERE account_id=?').bind(acct).all()).results as { order_id: string; status: string; tracking: string | null }[];
+          const fl = new Map(flRows.map((r) => [r.order_id, r.status])); const trk = new Map(flRows.map((r) => [r.order_id, r.tracking]));
           const cat = (await env.DB.prepare('SELECT published_item_id pid, source_item_id sid, source_price cost FROM catalog WHERE merchant_id=?').bind(acct).all()).results as { pid: string; sid: string; cost: number }[];
           const items = [];
           for (const r of o.results.filter((x) => x.status === 'paid').slice(0, 15)) {
             const oi = r.order_items?.[0]; const c = cat.find((x) => x.pid === oi?.item.id);
             let ship: Record<string, string> | null = null;
-            if (r.shipping?.id) { const sh = await mlGet<{ receiver_address?: Record<string, any> }>(`/shipments/${r.shipping.id}`, token).catch(() => null); const a = sh?.receiver_address; if (a) ship = { nome: String(a.receiver_name ?? ''), rua: `${a.street_name ?? ''}, ${a.street_number ?? ''}`, complemento: String(a.comment ?? ''), cidade: `${a.city?.name ?? ''} - ${a.state?.name ?? ''}`, cep: String(a.zip_code ?? ''), telefone: String(a.receiver_phone ?? '') }; }
-            items.push({ id: String(r.id), at: r.date_created, amount: r.total_amount, title: oi?.item.title ?? '', qty: oi?.quantity ?? 1, supplier_item: c ? `https://produto.mercadolivre.com.br/${c.sid.replace('MLB', 'MLB-')}` : null, cost: c ? c.cost * (oi?.quantity ?? 1) : null, ship, status: fl.get(String(r.id)) ?? 'new' });
+            let track: { ml_status: string | null; ml_substatus: string | null; code: string | null; eta: string | null; history: { status: string; at: string }[] } | null = null;
+            if (r.shipping?.id) {
+              const sh = await mlGet<{ status?: string; substatus?: string; tracking_number?: string; receiver_address?: Record<string, any>; shipping_option?: { estimated_delivery_final?: { date?: string }; estimated_delivery_time?: { date?: string } } }>(`/shipments/${r.shipping.id}`, token).catch(() => null);
+              const a = sh?.receiver_address;
+              if (a) ship = { nome: String(a.receiver_name ?? ''), rua: `${a.street_name ?? ''}, ${a.street_number ?? ''}`, complemento: String(a.comment ?? ''), cidade: `${a.city?.name ?? ''} - ${a.state?.name ?? ''}`, cep: String(a.zip_code ?? ''), telefone: String(a.receiver_phone ?? '') };
+              if (sh) {
+                const hist = await mlGet<{ status?: string; date_created?: string }[] | { history?: { status?: string; date_created?: string }[] }>(`/shipments/${r.shipping.id}/history`, token).catch(() => null);
+                const hl = Array.isArray(hist) ? hist : hist?.history ?? [];
+                track = { ml_status: sh.status ?? null, ml_substatus: sh.substatus ?? null, code: sh.tracking_number ?? null, eta: sh.shipping_option?.estimated_delivery_final?.date ?? sh.shipping_option?.estimated_delivery_time?.date ?? null, history: hl.filter((h) => h.status && h.date_created).map((h) => ({ status: String(h.status), at: String(h.date_created) })).slice(-8) };
+              }
+            }
+            items.push({ id: String(r.id), at: r.date_created, amount: r.total_amount, title: oi?.item.title ?? '', qty: oi?.quantity ?? 1, supplier_item: c ? `https://produto.mercadolivre.com.br/${c.sid.replace('MLB', 'MLB-')}` : null, cost: c ? c.cost * (oi?.quantity ?? 1) : null, ship, track, supplier_tracking: trk.get(String(r.id)) ?? null, status: fl.get(String(r.id)) ?? 'new' });
           }
           return json({ items });
+        }
+        if (p === '/api/orders/tracking' && req.method === 'POST') {
+          const { order_id, code } = (await req.json()) as { order_id?: string; code?: string };
+          const c = String(code ?? '').trim().toUpperCase();
+          if (!order_id || !/^[A-Z0-9\-]{5,40}$/.test(c)) return json({ error: 'Código de rastreio inválido' }, 400);
+          await env.DB.prepare("INSERT INTO fulfillment (account_id,order_id,status,tracking,updated_at) VALUES (?,?,'forwarded',?,?) ON CONFLICT(account_id,order_id) DO UPDATE SET tracking=excluded.tracking, updated_at=excluded.updated_at").bind(acct, order_id, c, Date.now()).run();
+          return json({ ok: true });
         }
         if (p === '/api/orders/status' && req.method === 'POST') {
           const { order_id, status } = (await req.json()) as { order_id?: string; status?: string };

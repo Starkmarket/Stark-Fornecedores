@@ -58,11 +58,33 @@
 
  /* ---------- Pedidos ---------- */
  VIEWS.pedidos=function(m){
-  m.innerHTML=head('Pedidos')+'<p class="m" style="margin:-8px 0 14px">Para cada venda, encaminhe a compra ao fornecedor com o endereço do seu cliente.</p><div class="list" id="ol"><div class="empty">Carregando...</div></div>';
-  function load(){api('/api/orders').then(function(d){var l=$('#ol');if(!d.items.length){l.innerHTML='<div class="empty">Nenhum pedido pago nos últimos 30 dias.</div>';return}
-   l.innerHTML=d.items.map(function(o){var s=o.ship;return '<div class="lc" data-id="'+esc(o.id)+'"><div class="r"><div><div class="t">'+esc(o.title)+' ×'+o.qty+'</div><div class="m">'+new Date(o.at).toLocaleString('pt-BR')+' · '+brl(o.amount)+(o.cost?' · custo '+brl(o.cost):'')+'</div></div><span class="badge '+(o.status==='delivered'?'ok':o.status==='forwarded'?'':'warn')+'">'+({new:'Novo',forwarded:'Encaminhado',delivered:'Entregue'})[o.status]+'</span></div>'+(s?'<div class="m">Entregar para: <b style="color:var(--text);font-weight:500">'+esc(s.nome)+'</b><br>'+esc(s.rua)+(s.complemento?' · '+esc(s.complemento):'')+'<br>'+esc(s.cidade)+' · CEP '+esc(s.cep)+(s.telefone?'<br>Tel. '+esc(s.telefone):'')+'</div>':'<div class="m">Endereço de entrega ainda não disponível.</div>')+'<div class="row2">'+(o.supplier_item?'<a class="btn btn--ghost btn--sm" target="_blank" rel="noopener" href="'+esc(o.supplier_item)+'">Abrir anúncio do fornecedor</a>':'')+(o.status==='new'?'<button class="btn btn--sm st" data-s="forwarded" type="button">Marcar como encaminhado</button>':'')+(o.status==='forwarded'?'<button class="btn btn--sm st" data-s="delivered" type="button">Marcar como entregue</button>':'')+'</div></div>'}).join('')}).catch(function(e){if(e.message!=='login'&&e.message!=='assinatura')$('#ol').innerHTML='<div class="empty">'+esc(e.message)+'</div>'})}
-  $('#ol').onclick=function(e){var b=e.target.closest('.st');if(!b)return;var id=b.closest('.lc').dataset.id;b.disabled=true;api('/api/orders/status',{order_id:id,status:b.dataset.s}).then(load).catch(function(x){toast(x.message);b.disabled=false})};
-  load()
+  var MLS={pending:'Aguardando',handling:'Preparando envio',ready_to_ship:'Pronto para envio',shipped:'A caminho',delivered:'Entregue',not_delivered:'Não entregue',cancelled:'Cancelado'};
+  var HS={pending:'Pendente',handling:'Preparando envio',ready_to_ship:'Pronto para envio',shipped:'Enviado',delivered:'Entregue',not_delivered:'Não entregue',cancelled:'Cancelado'};
+  var filt='all',data=[];
+  m.innerHTML=head('Pedidos')+'<p class="m" style="margin:-8px 0 14px">Acompanhe cada venda até a entrega e encaminhe a compra ao fornecedor.</p><div class="ftabs" id="ft"><button type="button" data-f="all" class="on">Todos</button><button type="button" data-f="open">Em andamento</button><button type="button" data-f="done">Entregues</button></div><div class="list" id="ol"><div class="empty">Carregando...</div></div>';
+  function stage(o){var t=o.track,ms=t&&t.ml_status;if(o.status==='delivered'||ms==='delivered')return 3;if(ms==='shipped'||ms==='not_delivered')return 2;if(o.status==='forwarded'||o.supplier_tracking||ms==='ready_to_ship'||ms==='handling')return 1;return 0}
+  function card(o){
+   var s=o.ship,t=o.track,st=stage(o),L=['Pago','Encaminhado','A caminho','Entregue'];
+   var bar='<div class="tl">'+L.map(function(x,i){return '<div class="tp '+(i<=st?'on':'')+(i===st?' cur':'')+'"><i></i><span>'+x+'</span></div>'}).join('')+'</div>';
+   var info='';
+   if(t&&t.ml_status)info+='<div class="m">Status no Mercado Livre: <b style="color:var(--text);font-weight:500">'+esc(MLS[t.ml_status]||t.ml_status)+'</b>'+(t.eta?' · previsão '+new Date(t.eta).toLocaleDateString('pt-BR'):'')+'</div>';
+   var code=o.supplier_tracking||(t&&t.code)||'';
+   if(code)info+='<div class="m">Rastreio: <b style="color:var(--text);font-weight:500">'+esc(code)+'</b> <button type="button" class="lk cpc" data-c="'+esc(code)+'">Copiar</button> · <a class="lk" target="_blank" rel="noopener" href="https://rastreamento.correios.com.br/app/index.php">Abrir rastreio</a></div>';
+   var hist=t&&t.history&&t.history.length?'<details class="hs"><summary>Histórico da entrega</summary>'+t.history.slice().reverse().map(function(h){return '<div class="m">'+new Date(h.at).toLocaleString('pt-BR')+' · '+esc(HS[h.status]||h.status)+'</div>'}).join('')+'</details>':'';
+   return '<div class="lc" data-id="'+esc(o.id)+'"><div class="r"><div><div class="t">'+esc(o.title)+' ×'+o.qty+'</div><div class="m">'+new Date(o.at).toLocaleString('pt-BR')+' · '+brl(o.amount)+(o.cost?' · custo '+brl(o.cost):'')+'</div></div><span class="badge '+(st===3?'ok':st===0?'warn':'')+'">'+L[st]+'</span></div>'+bar+info+hist
+    +(s?'<div class="m">Entregar para: <b style="color:var(--text);font-weight:500">'+esc(s.nome)+'</b><br>'+esc(s.rua)+(s.complemento?' · '+esc(s.complemento):'')+'<br>'+esc(s.cidade)+' · CEP '+esc(s.cep)+(s.telefone?'<br>Tel. '+esc(s.telefone):'')+'</div>':'<div class="m">Endereço de entrega ainda não disponível.</div>')
+    +(st<3?'<div class="trk"><input class="f tc" placeholder="Código de rastreio do fornecedor" maxlength="40" aria-label="Código de rastreio" value="'+esc(o.supplier_tracking||'')+'"><button type="button" class="btn btn--ghost btn--sm tsv">Salvar código</button></div>':'')
+    +'<div class="row2">'+(o.supplier_item?'<a class="btn btn--ghost btn--sm" target="_blank" rel="noopener" href="'+esc(o.supplier_item)+'">Abrir anúncio do fornecedor</a>':'')+(o.status==='new'&&st<1?'<button class="btn btn--sm st" data-s="forwarded" type="button">Marcar como encaminhado</button>':'')+(st>=1&&st<3?'<button class="btn btn--sm st" data-s="delivered" type="button">Marcar como entregue</button>':'')+'</div></div>'
+  }
+  function draw(){var l=$('#ol');var f=data.filter(function(o){var d=stage(o)===3;return filt==='all'||(filt==='done'?d:!d)});
+   l.innerHTML=f.length?f.map(card).join(''):'<div class="empty">'+(data.length?'Nenhum pedido neste filtro.':'Nenhum pedido pago nos últimos 30 dias.')+'</div>'}
+  function load(){api('/api/orders').then(function(d){data=d.items;draw()}).catch(function(e){if(e.message!=='login'&&e.message!=='assinatura')$('#ol').innerHTML='<div class="empty">'+esc(e.message)+'</div>'})}
+  $('#ft').onclick=function(e){var b=e.target.closest('button');if(!b)return;filt=b.dataset.f;document.querySelectorAll('#ft button').forEach(function(x){x.classList.toggle('on',x===b)});draw()};
+  $('#ol').onclick=function(e){var c=e.target.closest('.lc');if(!c)return;var id=c.dataset.id;
+   var b=e.target.closest('.st');if(b){b.disabled=true;api('/api/orders/status',{order_id:id,status:b.dataset.s}).then(load).catch(function(x){toast(x.message);b.disabled=false});return}
+   var sv=e.target.closest('.tsv');if(sv){sv.disabled=true;api('/api/orders/tracking',{order_id:id,code:c.querySelector('.tc').value}).then(function(){toast('Código salvo');load()}).catch(function(x){toast(x.message);sv.disabled=false});return}
+   var cp=e.target.closest('.cpc');if(cp){navigator.clipboard.writeText(cp.dataset.c).then(function(){toast('Código copiado')}).catch(function(){})}};
+  load();timer=setInterval(load,60000)
  };
 
  /* ---------- Atendimento ---------- */

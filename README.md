@@ -11,7 +11,7 @@ Não testado contra a API real: a sandbox não alcança api.mercadolibre.com.
 ## Configuração (v2)
 
 Secrets (`wrangler secret put`): `ML_CLIENT_ID`, `ML_CLIENT_SECRET`, `SESSION_SECRET`, `APPLYFY_PUBLIC_KEY`, `APPLYFY_SECRET_KEY`, opcional `ANTHROPIC_API_KEY` (rascunho de respostas).
-Banco: `wrangler d1 migrations apply stark-fornecedores --remote` (migrations 0001–0004).
+Banco: `wrangler d1 migrations apply stark-fornecedores --remote` (migrations 0001–0005).
 Cron `*/5 * * * *` responde perguntas automaticamente. Redirect URI do app ML: `{APP_URL}/api/ml/callback`.
 
 ## Limites conhecidos
