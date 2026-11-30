@@ -1,5 +1,44 @@
 [
- {"nome":"Nome do vendedor","info":"Loja de Pet shop · Mercado Livre","nota":5,"texto":"Troque este texto por um depoimento real de cliente, com a autorização dele.","exemplo":true},
- {"nome":"Nome do vendedor","info":"Loja de Casa e cozinha · Mercado Livre","nota":5,"texto":"Troque este texto por um depoimento real de cliente, com a autorização dele.","exemplo":true},
- {"nome":"Nome do vendedor","info":"Loja de Beleza · Mercado Livre","nota":5,"texto":"Troque este texto por um depoimento real de cliente, com a autorização dele.","exemplo":true}
+ {
+  "nome": "Beatriz Martins",
+  "info": "Cliente Stark",
+  "nota": 5,
+  "texto": "Sempre quis começar a vender no Mercado Livre, mas não sabia quais produtos escolher. Com a Stark, ficou muito mais fácil encontrar produtos com potencial de venda sem precisar investir em estoque.",
+  "foto": "/feedbacks/v1.jpg"
+ },
+ {
+  "nome": "Camila Rodrigues",
+  "info": "Cliente Stark",
+  "nota": 5,
+  "texto": "Eu perdia horas procurando fornecedores e criando anúncios. Hoje consigo fazer tudo em poucos minutos, dentro de uma única plataforma.",
+  "foto": "/feedbacks/v2.jpg"
+ },
+ {
+  "nome": "Fernanda Oliveira",
+  "info": "Cliente Stark",
+  "nota": 5,
+  "texto": "O melhor é conseguir descobrir quais produtos estão em alta antes de anunciar. Não preciso mais ficar tentando adivinhar o que vai vender.",
+  "foto": "/feedbacks/v3.jpg"
+ },
+ {
+  "nome": "Isabela Ribeiro",
+  "info": "Cliente Stark",
+  "nota": 5,
+  "texto": "Não entendia praticamente nada sobre vendas online. A Stark me mostrou que começar uma operação no Mercado Livre pode ser muito mais simples do que eu imaginava.",
+  "foto": "/feedbacks/v4.jpg"
+ },
+ {
+  "nome": "Amanda Carvalho",
+  "info": "Cliente Stark",
+  "nota": 5,
+  "texto": "Conseguir saber quanto vou lucrar antes mesmo de anunciar um produto é incrível. Hoje tenho muito mais segurança para tomar minhas decisões.",
+  "foto": "/feedbacks/v5.jpg"
+ },
+ {
+  "nome": "Larissa Almeida",
+  "info": "Cliente Stark",
+  "nota": 5,
+  "texto": "Finalmente encontrei uma plataforma que reúne tudo que preciso para vender sem estoque. Pelo preço da mensalidade, a quantidade de ferramentas é surpreendente.",
+  "foto": "/feedbacks/v6.jpg"
+ }
 ]
