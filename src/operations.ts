@@ -3,6 +3,16 @@ import { merchantToken, mlGet, type Env } from './ml.ts';
 const json = (data: unknown, status = 200) => Response.json(data, { status });
 export type MonitoredItem = { id: string; merchant_id: string; source_item_id: string; source_price: number; published_item_id: string | null; stock_sync: number };
 
+export async function operationsReady(env: Env): Promise<boolean> {
+  const state = await env.DB.prepare(`SELECT (
+    EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='supplier_feedback')
+    AND EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='operation_notes')
+    AND (SELECT COUNT(*) FROM pragma_table_info('catalog') WHERE name IN
+      ('previous_price','source_stock','stock_sync','checked_at','sync_error'))=5
+  ) AS ready`).first<{ ready: number }>();
+  return state?.ready === 1;
+}
+
 /** Read supplier data first; opt-in stock updates never change the merchant's price. */
 export async function syncItem(env: Env, row: MonitoredItem) {
   try {
@@ -29,6 +39,8 @@ export async function syncItem(env: Env, row: MonitoredItem) {
 
 export async function operations(req: Request, env: Env, acct: string): Promise<Response | null> {
   const p = new URL(req.url).pathname;
+  if (!['/api/monitor', '/api/monitor/sync', '/api/supplier-feedback', '/api/notes'].includes(p) && !p.startsWith('/api/notes/')) return null;
+  if (!(await operationsReady(env))) return json({ error: 'Esta área está pronta e aguarda a configuração do banco de dados. Os demais recursos continuam disponíveis.', code: 'migration_pending' }, 503);
   if (p === '/api/monitor' && req.method === 'GET') return json({ items: (await env.DB.prepare('SELECT id,title,picture,source_price,previous_price,sale_price,source_stock,stock_sync,checked_at,sync_error,published_item_id FROM catalog WHERE merchant_id=? ORDER BY created_at DESC LIMIT 200').bind(acct).all()).results });
   if (p === '/api/monitor' && req.method === 'POST') {
     const b = await req.json() as { id?: string; enabled?: boolean };
@@ -66,6 +78,7 @@ export async function operations(req: Request, env: Env, acct: string): Promise<
 }
 
 export async function syncCatalog(env: Env) {
+  if (!(await operationsReady(env))) return;
   const rows = (await env.DB.prepare("SELECT c.id,c.merchant_id,c.source_item_id,c.source_price,c.published_item_id,c.stock_sync FROM catalog c JOIN subscriptions s ON s.account_id=c.merchant_id JOIN ml_connections m ON m.account_id=c.merchant_id WHERE s.status='active' AND s.paid_until>? ORDER BY COALESCE(c.checked_at,0) ASC LIMIT 20").bind(Date.now() - 3 * 86400000).all()).results as MonitoredItem[];
   for (const row of rows) await syncItem(env, row);
 }

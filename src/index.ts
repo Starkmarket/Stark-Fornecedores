@@ -330,7 +330,8 @@ export default {
 
   /** Cron (a cada 5 min): responde perguntas das contas com atendimento automático ligado. */
   async scheduled(_e: ScheduledController, env: Env): Promise<void> {
-    await syncCatalog(env);
+    try { await syncCatalog(env); }
+    catch (e) { console.error('[catalog-sync]', e instanceof Error ? e.message : e); }
     const rows = (await env.DB.prepare('SELECT a.id FROM accounts a JOIN subscriptions s ON s.account_id=a.id JOIN ml_connections m ON m.account_id=a.id WHERE a.auto_answer=1 AND s.status=\'active\' LIMIT 50').all()).results as { id: string }[];
     for (const { id } of rows) {
       try {

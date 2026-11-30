@@ -1,18 +1,28 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { operations, syncItem } from '../src/operations.ts';
+import { operations, syncItem, syncCatalog } from '../src/operations.ts';
 import type { Env } from '../src/ml.ts';
 
-function fixture() {
+function fixture(ready = 1) {
   const writes: { sql: string; args: unknown[] }[] = [];
   const env = { DB: { prepare(sql: string) { let args: unknown[] = []; return {
     bind(...values: unknown[]) { args = values; return this; },
-    async first() { return { access_token: 'test-token', token_expires_at: Date.now() + 100000 }; },
+    async first() { return { ready, access_token: 'test-token', token_expires_at: Date.now() + 100000 }; },
     async run() { writes.push({ sql, args }); return { meta: { changes: 1 } }; },
   }; } } } as unknown as Env;
   return { env, writes };
 }
 const row = { id: 'product-1', merchant_id: 'owner-1', source_item_id: 'MLB123', source_price: 50, published_item_id: 'MLB456', stock_sync: 0 };
+
+test('before migration, new areas report pending configuration and catalog cron skips writes', async () => {
+  const { env, writes } = fixture(0);
+  const response = await operations(new Request('https://test/api/notes'), env, 'owner-1');
+  assert.equal(response?.status, 503);
+  assert.equal((await response!.json()).code, 'migration_pending');
+  assert.equal(await operations(new Request('https://test/api/dashboard'), env, 'owner-1'), null);
+  await syncCatalog(env);
+  assert.equal(writes.length, 0);
+});
 
 test('rejects invalid supplier scores before writing', async () => {
   for (const stars of [0, 6, 2.5, '5', null]) {
