@@ -157,6 +157,9 @@ export default {
         if (p === '/api/import' && req.method === 'POST') {
           const { item_id, markup_pct } = (await req.json()) as { item_id?: string; markup_pct?: number };
           if (!item_id || !/^MLB\d+$/.test(item_id)) return json({ error: 'item_id inválido' }, 400);
+          if (markup_pct !== undefined && !Number.isFinite(markup_pct)) return json({ error: 'Margem inválida' }, 400);
+          const existing = await env.DB.prepare('SELECT id FROM catalog WHERE merchant_id=? AND source_item_id=?').bind(acct, item_id).first<{ id: string }>();
+          if (existing) return json({ id: existing.id, already_imported: true });
           const sub = await getSub(env, acct); const plan = planById(sub!.plan);
           if (plan?.max_products) { const c = await env.DB.prepare('SELECT COUNT(*) n FROM catalog WHERE merchant_id=?').bind(acct).first<{ n: number }>(); if ((c?.n ?? 0) >= plan.max_products) return json({ error: `Seu plano permite ${plan.max_products} produtos. Faça upgrade para importar mais.` }, 403); }
           const token = await merchantToken(env, acct);
@@ -304,9 +307,10 @@ export default {
         }
         if (p === '/api/reviews' && req.method === 'GET') {
           const rows = (await env.DB.prepare("SELECT published_item_id id, title FROM catalog WHERE merchant_id=? AND status='published' LIMIT 20").bind(acct).all()).results as { id: string; title: string }[];
+          if (!rows.length) return json({ items: [] });
           const token = await merchantToken(env, acct); const out: unknown[] = [];
           for (const r of rows) {
-            const rv = await mlGet<{ reviews?: { id: number; rate: number; content?: string; title?: string }[] }>(`/reviews/item/${r.id}?limit=5`, token).catch(() => null);
+            const rv = await mlGet<{ reviews?: { id: number; rate: number; content?: string; title?: string }[] }>(`/reviews/item/${r.id}?limit=5`, token);
             for (const x of rv?.reviews ?? []) if (x.content) out.push({ id: x.id, product: r.title, stars: x.rate, text: x.content });
           }
           return json({ items: out });
