@@ -11,14 +11,20 @@
 
 <section class="vsl" aria-label="Vídeo de apresentação">
  <div class="logo"><img src="/stark-logo.png" alt="Stark" width="70" height="20"></div>
- <video id="v" src="/vsl.mp4" poster="/vsl-poster.jpg" muted playsinline loop autoplay preload="auto"></video>
  <button class="snd" id="snd" type="button" aria-label="Ativar som"><svg viewBox="0 0 24 24" id="sndi"><path d="M11 5L6 9H3v6h3l5 4zM16 9a4 4 0 010 6M19 6a8 8 0 010 12"/></svg></button>
- <div class="ui"><span class="hint">Toque no som para ouvir</span><a class="btn" id="buy" href="/comecar">Começar agora <span aria-hidden="true">↗</span></a></div>
+ <div class="vwrap">
+  <p class="vtag">Mercado Livre no automático</p>
+  <h1 class="vh">Sua loja vendendo <em>todo dia.</em><br>Sem você procurar produto.</h1>
+  <div class="vbox"><video id="v" src="/vsl.mp4" poster="/vsl-poster.jpg" muted playsinline loop autoplay preload="auto"></video><div class="vbar" aria-hidden="true"><i id="vb"></i></div></div>
+  <p class="vsub">Diga só o <b>nicho</b>. A Stark acha o que mais vende, cria os anúncios e responde seus clientes. <b>Você só acompanha o dinheiro entrar.</b></p>
+  <a class="btn" id="buy" href="/comecar">Começar agora <span aria-hidden="true">↗</span></a>
+  <span class="hint">Toque no som para ouvir</span>
+ </div>
 </section>
 
 <header class="top"><div class="wrap">
  <a class="brand" href="/" aria-label="Stark"><img src="/stark-logo.png" alt="Stark" width="72" height="22"></a>
- <nav aria-label="Principal"><a href="#faz">O que a Stark faz</a><a href="#painel">Painel</a><a href="#planos">Planos</a><a href="#faq">Dúvidas</a></nav>
+ <nav aria-label="Principal"><a href="#faz">O que a Stark faz</a><a href="#passo">Por dentro</a><a href="#painel">Painel</a><a href="#planos">Planos</a><a href="#faq">Dúvidas</a></nav>
  <a class="btn btn--sm" href="/entrar">Entrar</a>
 </div></header>
 
@@ -42,6 +48,26 @@
   <div class="sc rv" style="--i:2"><small>2</small><h3>Conecte sua loja</h3><p>Autorize sua conta do Mercado Livre.</p></div>
   <div class="sc rv" style="--i:3"><small>3</small><h3>Venda no automático</h3><p>Informe o nicho e acompanhe tudo no painel.</p></div>
  </div>
+</div></section>
+
+<section class="sec" id="passo"><div class="wrap">
+ <p class="eyebrow rv">POR DENTRO DA PLATAFORMA</p>
+ <h2 class="rv" style="--i:1">Veja o que a Stark <span>faz por você.</span></h2>
+ <div class="wk">
+  <div class="wr rv"><div class="wt"><small>01 · PESQUISA</small><h3>Acha o que mais vende</h3><p>Você informa o nicho. A Stark monta o ranking com dados reais do Mercado Livre e só traz fornecedor bem avaliado.</p></div>
+   <div class="mk"><div class="mh">Ranking · Fones bluetooth</div>
+    <div class="mrow"><span class="th"></span><div><b>Fone sem fio TWS</b><small>+2.400 vendidos</small></div><span class="pill">Nota 92</span></div>
+    <div class="mrow"><span class="th"></span><div><b>Fone com cancelamento</b><small>+1.800 vendidos</small></div><span class="pill">Nota 88</span></div>
+    <div class="mrow"><span class="th"></span><div><b>Fone esportivo</b><small>+1.350 vendidos</small></div><span class="pill">Nota 85</span></div></div></div>
+  <div class="wr rv rev"><div class="wt"><small>02 · ANÚNCIO</small><h3>Cria o anúncio completo</h3><p>Fotos, título, descrição e preço já prontos. Quer mudar algo? Edita tudo dentro do painel.</p></div>
+   <div class="mk"><div class="mh">Anúncio pronto</div><div class="ad"><span class="th big"></span><div><b>Fone Bluetooth TWS com Case Carregador</b><div class="fl"><span>Preço</span><em>R$ 129,90</em></div><div class="bt"><span>Editar</span><span class="on">Publicar</span></div></div></div></div></div>
+  <div class="wr rv"><div class="wt"><small>03 · ATENDIMENTO</small><h3>Responde seus clientes</h3><p>A Stark escreve a resposta das perguntas e das avaliações. Você revisa quando quiser, ou deixa no automático.</p></div>
+   <div class="mk"><div class="mh">Pergunta de cliente</div><div class="bub q">Tem pronta entrega? Chega rápido?</div><div class="bub a">Olá! Sim, o produto tem estoque e o prazo aparece no anúncio. Qualquer dúvida, é só chamar.</div></div></div>
+  <div class="wr rv rev"><div class="wt"><small>04 · PEDIDOS</small><h3>Cada pedido, organizado</h3><p>Pedido entrou? O painel mostra o endereço do cliente, o link do fornecedor e o status da entrega.</p></div>
+   <div class="mk"><div class="mh">Pedido #1042</div><div class="ord"><div><small>Cliente</small><b>Entrega em São Paulo, SP</b></div><div><small>Fornecedor</small><b>Link pronto para compra</b></div><div class="stp"><i class="d"></i><i class="d"></i><i></i><span>Em separação</span></div></div></div></div>
+ </div>
+ <p class="note rv" style="margin-top:22px">Telas ilustrativas. Valores fictícios.</p>
+ <div class="cta rv" style="margin-top:26px;max-width:380px"><a class="btn btn--block" href="/comecar">Quero isso na minha loja <span aria-hidden="true">↗</span></a></div>
 </div></section>
 
 <section class="sec" id="painel"><div class="wrap">
@@ -85,6 +111,7 @@
 (function(){
  var v=document.getElementById('v'),s=document.getElementById('snd'),ic=document.getElementById('sndi');
  s.onclick=function(){v.muted=!v.muted;if(!v.muted){v.currentTime=0;v.play()};ic.innerHTML=v.muted?'<path d="M11 5L6 9H3v6h3l5 4zM16 9a4 4 0 010 6M19 6a8 8 0 010 12"/>':'<path d="M11 5L6 9H3v6h3l5 4zM22 9l-6 6M16 9l6 6"/>';s.setAttribute('aria-label',v.muted?'Ativar som':'Desativar som')};
+var vb=document.getElementById('vb');v.addEventListener('timeupdate',function(){if(v.duration)vb.style.width=(v.currentTime/v.duration*100)+'%'});
  var ric='<path d="M11 5L6 9H3v6h3l5 4zM22 9l-6 6M16 9l6 6"/>';ic.innerHTML=ric;
  var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.15}):null;
  document.querySelectorAll('.rv').forEach(function(el){io?io.observe(el):el.classList.add('in')});
