@@ -5,6 +5,7 @@ import { PLANS, planById } from './plans.ts';
 import { accountId, checkPassword, clearCookie, hashPassword, sessionCookie, validCpf, validEmail } from './auth.ts';
 import { safeEqual, signCallback, subscribeCard, subscribePix, type Address } from './applyfy.ts';
 import { draft } from './ai.ts';
+import { operations, syncCatalog } from './operations.ts';
 
 const json = (data: unknown, status = 200, headers: HeadersInit = {}) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', ...headers } });
 const attrs = 'Path=/; HttpOnly; Secure; SameSite=Lax';
@@ -145,6 +146,8 @@ export default {
 
         /* --- daqui para baixo: só com assinatura ativa --- */
         if (!isActive(await getSub(env, acct))) return json({ error: 'Assinatura inativa. Escolha um plano para continuar.', code: 'subscription' }, 402);
+        const operation = await operations(req, env, acct);
+        if (operation) return operation;
 
         if (p === '/api/suppliers' && req.method === 'GET') {
           const q = (url.searchParams.get('q') ?? '').trim();
@@ -323,6 +326,7 @@ export default {
 
   /** Cron (a cada 5 min): responde perguntas das contas com atendimento automático ligado. */
   async scheduled(_e: ScheduledController, env: Env): Promise<void> {
+    await syncCatalog(env);
     const rows = (await env.DB.prepare('SELECT a.id FROM accounts a JOIN subscriptions s ON s.account_id=a.id JOIN ml_connections m ON m.account_id=a.id WHERE a.auto_answer=1 AND s.status=\'active\' LIMIT 50').all()).results as { id: string }[];
     for (const { id } of rows) {
       try {

@@ -1,0 +1,91 @@
+window.starkFeatures = function (app) {
+  'use strict';
+  var V = app.VIEWS, api = app.api, esc = app.esc, money = app.brl, head = app.head, toast = app.toast;
+  var logo = '<img class="ml-logo" src="/mercado-livre.png" alt="Mercado Livre">';
+  var intro = function (s) { return '<p class="intro">' + s + '</p>'; };
+  var failure = function (el, e) { if (el.isConnected) el.innerHTML = '<div class="empty error">' + esc(e.message) + '</div>'; };
+  var date = function (v) { return v ? new Date(v).toLocaleString('pt-BR') : 'Ainda não consultado'; };
+  var oldHome = V.inicio;
+  V.inicio = function (m) {
+    oldHome(m);
+    m.insertAdjacentHTML('afterbegin', '<div class="workspace-banner"><div><div class="eyebrow">Sua operação, em um lugar</div><h2>O próximo passo da sua loja.</h2><p>Encontre produtos, cuide da margem e acompanhe cada entrega.</p></div>' + logo + '</div>');
+    m.insertAdjacentHTML('beforeend', '<h2 class="section-title">Tudo para sua rotina</h2><div class="tool-grid">' + [
+      ['fornecedores', 'Importação em 1 clique', 'Fotos reais dos anúncios e reputação do fornecedor.'],
+      ['calculadora', 'Calculadora mágica', 'Preço sugerido com custos, taxas e margem líquida.'],
+      ['monitor', 'Preços e estoque', 'Acompanhe custos e ative a sincronização por produto.'],
+      ['pedidos', 'Rastreamento automático', 'Status do Mercado Livre atualizado enquanto você acompanha.'],
+      ['avaliacoes', 'Avaliações reais', 'Comentários dos compradores dos seus produtos.'],
+      ['notas', 'Notas da operação', 'Organize pendências, pedidos e fornecedores.']
+    ].map(function (x) { return '<a href="#' + x[0] + '"><strong>' + x[1] + ' ↗</strong><span>' + x[2] + '</span></a>'; }).join('') + '</div>');
+  };
+  V.fornecedores = function (m) {
+    m.innerHTML = head('Encontre seu próximo produto', logo) + intro('Busque por nicho. Compare a reputação dos fornecedores e importe fotos e descrição originais para revisar antes de publicar.') + '<form class="searchbar" id="search"><input class="f" name="q" minlength="2" maxlength="60" required placeholder="Ex.: casa e cozinha, fones, pet shop" aria-label="Nicho ou produto"><button class="btn">Buscar fornecedores</button></form><div id="results" class="product-grid"></div>';
+    var form = m.querySelector('form'), results = m.querySelector('#results');
+    form.onsubmit = async function (e) {
+      e.preventDefault(); var b = form.querySelector('button'); b.disabled = true; results.innerHTML = '<div class="empty">Buscando produtos e reputação…</div>';
+      try {
+        var d = await api('/api/suppliers?q=' + encodeURIComponent(form.elements.q.value)); if (!m.contains(results)) return;
+        results.innerHTML = d.items.length ? d.items.map(function (i) {
+          var s = d.suppliers.find(function (s) { return s.seller_id === String(i.seller.id); });
+          return '<article class="lc"><img class="product-photo" src="' + esc(i.thumbnail.replace(/^http:/, 'https:')) + '" alt="' + esc(i.title) + '" loading="lazy"><span class="badge">Mercado Livre · foto do anúncio</span><h3>' + esc(i.title) + '</h3><strong>' + money(i.price) + '</strong><div class="score">' + esc(s.nickname) + ' · ' + s.score + '/100<br>' + (s.positive * 100).toFixed(1) + '% positivas · ' + s.completed.toLocaleString('pt-BR') + ' vendas</div><button class="btn btn--sm" data-import="' + esc(i.id) + '">Importar em 1 clique</button><a class="lk" href="#avaliacoes">Avaliar fornecedor · ID ' + esc(s.seller_id) + '</a></article>';
+        }).join('') : '<div class="empty">Nenhum fornecedor elegível neste nicho. Experimente outro termo.</div>';
+      } catch (e) { failure(results, e); } finally { b.disabled = false; }
+    };
+    results.onclick = async function (e) {
+      var b = e.target.closest('[data-import]'); if (!b) return; b.disabled = true; b.textContent = 'Importando…';
+      try { await api('/api/import', { item_id: b.dataset.import, markup_pct: 30 }); b.textContent = 'Importado ✓'; toast('Produto salvo em Meus produtos. Revise o preço antes de publicar.'); }
+      catch (e) { toast(e.message); b.disabled = false; b.textContent = 'Tentar importar'; }
+    };
+  };
+  V.calculadora = function (m) {
+    var fields = [['cost', 'Custo do produto (R$)', 50], ['shipping', 'Frete pago por você (R$)', 10], ['fixed', 'Outros custos por venda (R$)', 6], ['fee', 'Tarifa do marketplace (%)', 14], ['tax', 'Impostos (%)', 6], ['margin', 'Margem líquida desejada (%)', 20]];
+    m.innerHTML = head('Calculadora mágica') + intro('Descubra o preço que cobre seus custos e preserva sua margem. Ajuste as taxas reais da sua categoria; os valores iniciais são apenas exemplos.') + '<div class="calc-grid"><form class="lc calc-fields">' + fields.map(function (f) { return '<label>' + f[1] + '<input class="f" name="' + f[0] + '" type="number" min="0" max="' + (['fee', 'tax', 'margin'].includes(f[0]) ? '99' : '10000000') + '" step="0.01" required value="' + f[2] + '"></label>'; }).join('') + '</form><div class="calc-result" aria-live="polite"></div></div>';
+    var form = m.querySelector('form'), result = m.querySelector('.calc-result'); form.onsubmit = function (e) { e.preventDefault(); };
+    function calculate() {
+      var values = fields.map(function (f) { return form.elements[f[0]].valueAsNumber; });
+      if (!form.checkValidity() || values.some(function (x) { return !Number.isFinite(x); })) { result.textContent = 'Preencha todos os campos com valores válidos.'; return; }
+      var cost = values[0] + values[1] + values[2], rate = (values[3] + values[4] + values[5]) / 100;
+      if (rate >= 1) { result.textContent = 'A soma de tarifas, impostos e margem deve ser menor que 100%.'; return; }
+      var price = Math.ceil(cost / (1 - rate) * 100) / 100, fees = price * (values[3] + values[4]) / 100, profit = price - cost - fees;
+      result.innerHTML = '<span>Preço de venda sugerido</span><b>' + money(price) + '</b><span class="badge ok">Margem líquida · ' + values[5] + '%</span><dl><dt>Produto, frete e custos</dt><dd>' + money(cost) + '</dd><dt>Tarifas e impostos</dt><dd>' + money(fees) + '</dd><dt>Lucro por venda</dt><dd>' + money(profit) + '</dd></dl><p class="m">Estimativa. Não inclui custos que você não informou e não altera seus anúncios.</p>';
+    }
+    form.oninput = calculate; calculate();
+  };
+  V.monitor = function (m) {
+    m.innerHTML = head('Preços e estoque') + intro('O monitor consulta o fornecedor em lotes a cada 5 minutos. Ative o estoque automático para enviar a quantidade disponível ao seu anúncio publicado. Seu preço de venda permanece sob seu controle.') + '<div class="list" id="monitor-list">Carregando…</div>';
+    var list = m.querySelector('#monitor-list');
+    async function load() {
+      try { var d = await api('/api/monitor'); if (!list.isConnected) return;
+        list.innerHTML = d.items.length ? d.items.map(function (i) {
+          var delta = i.previous_price == null ? null : i.source_price - i.previous_price;
+          return '<article class="lc" data-id="' + esc(i.id) + '"><div class="monitor-row">' + (i.picture ? '<img src="' + esc(i.picture) + '" alt="Foto do produto" loading="lazy">' : '<span></span>') + '<div><div class="t">' + esc(i.title) + '</div><div class="m">Última consulta: ' + date(i.checked_at) + '</div></div></div><div class="metrics"><div><small>Custo atual</small><b>' + money(i.source_price) + '</b></div><div><small>Variação do custo</small><b>' + (delta == null ? 'Sem comparação' : (delta > 0 ? '+' : '') + money(delta)) + '</b></div><div><small>Seu preço</small><b>' + money(i.sale_price) + '</b></div><div><small>Estoque informado</small><b>' + (i.source_stock == null ? 'Não consultado' : i.source_stock) + '</b></div></div>' + (i.sync_error ? '<p class="error">' + esc(i.sync_error) + '</p>' : '') + '<div class="row2"><label class="m"><input type="checkbox" data-stock ' + (i.stock_sync ? 'checked' : '') + '> Estoque automático' + (!i.published_item_id ? ' (após publicar)' : '') + '</label><button class="btn btn--ghost btn--sm" data-sync>Consultar agora</button></div></article>';
+        }).join('') : '<div class="empty">Importe seu primeiro produto para acompanhar preços e estoque. <a href="#fornecedores">Encontrar produtos</a></div>';
+      } catch (e) { failure(list, e); }
+    }
+    list.onchange = async function (e) { var b = e.target.closest('[data-stock]'); if (!b) return; b.disabled = true; try { await api('/api/monitor', { id: b.closest('[data-id]').dataset.id, enabled: b.checked }); toast(b.checked ? 'Sincronização de estoque ativada' : 'Sincronização desativada'); } catch (e) { b.checked = !b.checked; toast(e.message); } finally { b.disabled = false; } };
+    list.onclick = async function (e) { var b = e.target.closest('[data-sync]'); if (!b) return; b.disabled = true; try { await api('/api/monitor/sync', { id: b.closest('[data-id]').dataset.id }); toast('Consulta concluída'); } catch (e) { toast(e.message); } finally { await load(); } }; load();
+  };
+  V.avaliacoes = function (m) {
+    m.innerHTML = head('Avaliações') + intro('Comentários reais dos compradores no Mercado Livre e suas notas privadas sobre fornecedores. A reputação pública do fornecedor aparece na busca.') + '<div class="review-summary" id="review-summary"></div><div class="list" id="reviews">Carregando avaliações…</div><h2 class="section-title">Sua experiência com fornecedores</h2><form class="lc opform"><label>ID do fornecedor<input class="f" name="seller" inputmode="numeric" pattern="[0-9]{1,20}" required placeholder="ID exibido na busca de fornecedores"></label><label>Sua nota<select class="f" name="stars" required><option value="">Selecione</option><option value="5">5 · Excelente</option><option value="4">4 · Bom</option><option value="3">3 · Regular</option><option value="2">2 · Ruim</option><option value="1">1 · Muito ruim</option></select></label><label>Comentário<textarea name="note" maxlength="2000" rows="3" placeholder="Qualidade, prazo, embalagem e atendimento"></textarea></label><button class="btn">Salvar avaliação</button></form><div class="list" id="supplier-reviews"></div>';
+    var reviews = m.querySelector('#reviews'), summary = m.querySelector('#review-summary'), supplier = m.querySelector('#supplier-reviews'), form = m.querySelector('form');
+    api('/api/reviews').then(function (d) { if (!reviews.isConnected) return;
+      summary.innerHTML = d.items.length ? '<b>' + (d.items.reduce(function (s, r) { return s + r.stars; }, 0) / d.items.length).toFixed(1) + '<small>/5</small></b><span>Média dos ' + d.items.length + ' comentários carregados<br><span class="m">Amostra dos produtos publicados · Mercado Livre</span></span>' : '';
+      reviews.innerHTML = d.items.length ? d.items.map(function (r) { return '<article class="lc"><div class="r"><strong>' + esc(r.product) + '</strong><span class="stars" aria-label="' + r.stars + ' de 5 estrelas">' + '★'.repeat(Math.max(0, Math.min(5, r.stars))) + '</span></div><p class="note-body">' + esc(r.text) + '</p><span class="m">Origem: Mercado Livre</span></article>'; }).join('') : '<div class="empty">Ainda não há comentários nos produtos consultados. As avaliações aparecerão aqui quando estiverem disponíveis.</div>';
+    }).catch(function (e) { failure(reviews, e); });
+    async function load() { try { var d = await api('/api/supplier-feedback'); if (!supplier.isConnected) return; supplier.innerHTML = d.items.map(function (r) { return '<article class="lc"><div class="r"><strong>Fornecedor ' + esc(r.seller_id) + '</strong><span class="stars">' + '★'.repeat(r.stars) + '</span></div><p class="note-body">' + esc(r.note) + '</p><small class="m">Sua avaliação privada · ' + date(r.updated_at) + '</small></article>'; }).join('') || '<div class="empty">Você ainda não avaliou fornecedores.</div>'; } catch (e) { failure(supplier, e); } }
+    form.onsubmit = async function (e) { e.preventDefault(); var b = form.querySelector('button'); b.disabled = true; try { await api('/api/supplier-feedback', { seller_id: form.elements.seller.value, stars: Number(form.elements.stars.value), note: form.elements.note.value }); form.reset(); toast('Avaliação salva'); await load(); } catch (e) { toast(e.message); } finally { b.disabled = false; } }; load();
+  };
+  V.notas = function (m) {
+    m.innerHTML = head('Minhas notas') + intro('Guarde observações de pedidos, fornecedores e tarefas. Estas são anotações privadas da operação; não são notas fiscais.') + '<form class="lc opform"><label>Título<input class="f" name="title" maxlength="100" required placeholder="Ex.: conferir embalagem com fornecedor"></label><label>Nota<textarea name="body" maxlength="4000" required rows="4" placeholder="Escreva os detalhes e referências do pedido…"></textarea></label><button class="btn">Salvar nota</button></form><div class="list" id="notes"></div>';
+    var form = m.querySelector('form'), list = m.querySelector('#notes');
+    async function load() { try { var d = await api('/api/notes'); if (!list.isConnected) return; list.innerHTML = d.items.map(function (n) { return '<article class="lc note-card"><div class="r"><strong>' + esc(n.title) + '</strong><button class="btn btn--ghost btn--sm" data-delete="' + esc(n.id) + '">Excluir</button></div><p class="note-body">' + esc(n.body) + '</p><small class="m">' + date(n.created_at) + '</small></article>'; }).join('') || '<div class="empty">Suas notas salvas aparecerão aqui.</div>'; } catch (e) { failure(list, e); } }
+    form.onsubmit = async function (e) { e.preventDefault(); var b = form.querySelector('button'); b.disabled = true; try { await api('/api/notes', { title: form.elements.title.value, body: form.elements.body.value }); form.reset(); toast('Nota salva'); await load(); } catch (e) { toast(e.message); } finally { b.disabled = false; } };
+    list.onclick = async function (e) { var b = e.target.closest('[data-delete]'); if (!b || !confirm('Excluir esta nota?')) return; b.disabled = true; try { await api('/api/notes/' + b.dataset.delete, undefined, 'DELETE'); await load(); } catch (e) { toast(e.message); b.disabled = false; } }; load();
+  };
+  V.planos = function (m) {
+    m.innerHTML = head('Um plano para cada fase') + intro('Mesmos recursos de operação. Escolha o limite de catálogo adequado à sua loja. Preços mensais em reais; Pix com renovação por link e cartão com cobrança recorrente.') + '<div class="plan-grid" id="plan-list">Carregando…</div>';
+    var list = m.querySelector('#plan-list'); Promise.all([api('/api/plans'), api('/api/me')]).then(function (data) { if (!list.isConnected) return; var current = data[1].subscription;
+      list.innerHTML = data[0].plans.map(function (p) { return '<article class="plan-card ' + (p.highlight ? 'featured' : '') + '"><span class="badge">' + (current && current.plan === p.id ? 'Seu plano atual' : p.highlight ? 'Para crescer' : 'Stark') + '</span><h2 class="section-title">' + esc(p.name) + '</h2><p class="m">' + esc(p.tagline) + '</p><div class="price">' + money(p.price_cents / 100) + '<small class="m"> /mês</small></div><ul>' + p.details.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul><a class="btn btn--ghost" href="#conta">Ver minha assinatura</a></article>'; }).join('') + '<p class="m">A troca de uma assinatura ativa precisa ser tratada pelo suporte. Nenhuma nova cobrança será criada por esta tela.</p>';
+    }).catch(function (e) { failure(list, e); });
+  };
+};

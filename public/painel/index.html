@@ -5,6 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/painel/operations.css">
 </head><body>
 <div class="app">
  <aside class="side" id="side"></aside>
@@ -12,13 +13,15 @@
 </div>
 <nav class="mtabs" id="tabs" aria-label="Áreas"></nav>
 <div class="toast" id="toast" role="status"></div>
+<script src="/painel/features.js"></script>
 <script>
 (function(){
  var $=function(s){return document.querySelector(s)};
  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
  var brl=function(n){return Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})};
  var IC={home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',box:'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10',truck:'M2 6h11v10H2zM13 9h4l4 3v4h-8zM6 18.5a1.5 1.5 0 100-.01M17 18.5a1.5 1.5 0 100-.01',chat:'M4 5h16v11H9l-5 4z',user:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-4 4-6 8-6s7 2 8 6'};
- var AREAS=[['inicio','Início','home'],['produtos','Produtos','box'],['pedidos','Pedidos','truck'],['atendimento','Atendimento','chat'],['conta','Conta','user']];
+ var AREAS=[['inicio','Início','home'],['fornecedores','Fornecedores','box'],['produtos','Meus produtos','box'],['calculadora','Calculadora mágica','calc'],['monitor','Preços e estoque','chart'],['pedidos','Rastreamento','truck'],['avaliacoes','Avaliações','star'],['notas','Minhas notas','note'],['atendimento','Atendimento','chat'],['planos','Planos','chart'],['conta','Minha conta','user']];
+ Object.assign(IC,{calc:'M5 3h14v18H5zM8 7h8M8 12h2M14 12h2M8 16h2M14 16h2',chart:'M4 3v17h17M8 15v-4M13 15V7M18 15V5',star:'m12 3 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',note:'M5 3h14v18H5zM8 8h8M8 12h8M8 16h5'});
  var me=null,timer=null,toastT;
  function toast(t){var e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){e.classList.remove('on')},3200)}
  function api(p,b,m){var o={};if(b!==undefined||m){o.method=m||'POST';o.headers={'content-type':'application/json'};if(b!==undefined)o.body=JSON.stringify(b)}return fetch(p,o).then(function(r){return r.json().catch(function(){return {}}).then(function(d){if(r.status===401){location.href='/entrar/';throw new Error('login')}if(r.status===402){location.href='/comecar/';throw new Error('assinatura')}if(!r.ok)throw new Error(d.error||'Erro '+r.status);return d})})}
@@ -114,6 +117,7 @@
   }).catch(function(){})
  };
 
+ window.starkFeatures({VIEWS:VIEWS,api:api,esc:esc,brl:brl,head:head,toast:toast});
  function route(){clearInterval(timer);var h=(location.hash||'#inicio').slice(1);if(!VIEWS[h])h='inicio';navs(h);var m=$('#m');m.innerHTML='';VIEWS[h](m);window.scrollTo(0,0)}
  window.addEventListener('hashchange',route);
  api('/api/me').then(function(d){me=d;if(!d.subscription||!d.subscription.active){location.href='/comecar/';return}route()}).catch(function(){})
