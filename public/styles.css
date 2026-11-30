@@ -283,3 +283,55 @@ h3.s{margin:36px 0 10px;font-size:19px}
 @media(max-width:899px){.win{display:none}.ph1{display:block;width:min(270px,72vw);border:6px solid #1b1c20;border-radius:30px;overflow:hidden;background:#000;box-shadow:0 24px 70px rgba(37,99,235,.2)}.ph1 img{width:100%;height:auto;display:block}}
 .vsl{min-height:100svh;display:flex;align-items:center;justify-content:center}.vwrap{width:100%}
 @media(max-width:819px){.vsl{padding:56px 0 28px}}
+
+/* ===== animações explicativas (não interativas) ===== */
+@property --n{syntax:'<integer>';initial-value:0;inherits:false}
+.cnt{font-style:normal;counter-reset:n var(--n)}.cnt::after{content:counter(n)}
+.tabsx{pointer-events:none}.tabsx button{position:relative;overflow:hidden}
+.tabsx button.on:after{content:"";position:absolute;left:0;bottom:0;height:3px;background:#fff;animation:tb 4.2s linear both}
+@keyframes tb{from{width:0}to{width:100%}}
+.shotwrap img{animation:fadein .5s both}@keyframes fadein{from{opacity:0}to{opacity:1}}
+.mk{overflow:hidden}
+.inp{display:flex;align-items:center;gap:2px;background:#0d0e10;border:1px solid var(--line2);border-radius:10px;padding:11px 12px;font-size:14px}
+.ty,.ty2,.ty3{display:inline-block;overflow:hidden;white-space:nowrap;vertical-align:bottom}
+.caret{width:2px;height:16px;background:var(--blue2);animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+.a1 .ty{animation:t1 9s steps(15) infinite;width:0}@keyframes t1{0%{width:0}22%,100%{width:15ch}}
+.a1 .ra{opacity:0;animation:rowin 9s infinite;animation-delay:var(--d)}
+@keyframes rowin{0%,26%{opacity:0;transform:translateY(10px)}34%,88%{opacity:1;transform:none}96%,100%{opacity:0}}
+.a1 .c1{--n:0;animation:k1 9s infinite}.a1 .c2{--n:0;animation:k2 9s infinite}.a1 .c3{--n:0;animation:k3 9s infinite}
+@keyframes k1{0%,28%{--n:0}50%,100%{--n:2400}}@keyframes k2{0%,32%{--n:0}54%,100%{--n:1800}}@keyframes k3{0%,36%{--n:0}58%,100%{--n:1350}}
+.a2 .ph{animation:phi 9s infinite}@keyframes phi{0%,8%{opacity:.15;filter:blur(6px)}22%,100%{opacity:1;filter:none}}
+.a2 .ty2{width:0;animation:t2 9s steps(38) infinite}@keyframes t2{0%,6%{width:0}34%,100%{width:38ch}}
+.a2 .ttl{display:block;height:19px}
+.a2 .c4{--n:0;animation:k4 9s infinite}@keyframes k4{0%,36%{--n:0}56%,100%{--n:129}}
+.a2 .pub{animation:pb 9s infinite}@keyframes pb{0%,60%{transform:none}66%{transform:scale(.94)}72%,100%{transform:none}}
+.a2 .done{margin-top:10px;font-size:13px;color:#86efac;background:rgba(34,197,94,.12);border-radius:8px;padding:7px 10px;opacity:0;animation:dn 9s infinite}@keyframes dn{0%,70%{opacity:0;transform:translateY(6px)}76%,92%{opacity:1;transform:none}100%{opacity:0}}
+.a3 .qa{opacity:0;animation:q3 9s infinite}@keyframes q3{0%,4%{opacity:0;transform:translateY(8px)}10%,94%{opacity:1;transform:none}100%{opacity:0}}
+.a3 .dots{display:flex;gap:5px;margin-left:auto;padding:10px 14px;background:#0b1b3d;border-radius:12px;width:58px;opacity:0;animation:dt 9s infinite}
+.a3 .dots i{width:7px;height:7px;border-radius:50%;background:var(--blue2);animation:bo .9s infinite}.a3 .dots i:nth-child(2){animation-delay:.15s}.a3 .dots i:nth-child(3){animation-delay:.3s}
+@keyframes bo{50%{transform:translateY(-4px);opacity:.5}}@keyframes dt{0%,16%{opacity:0;height:0;padding:0}20%,34%{opacity:1;height:auto}38%,100%{opacity:0;height:0;padding:0}}
+.a3 .aa{opacity:0;animation:aa 9s infinite}@keyframes aa{0%,36%{opacity:0}38%,94%{opacity:1}100%{opacity:0}}
+.a3 .ty3{width:0;animation:t3 9s steps(58) infinite}@keyframes t3{0%,38%{width:0}66%,100%{width:58ch}}
+.a3 .aa{white-space:normal}.a3 .ty3{white-space:normal;max-width:100%;overflow:hidden;clip-path:inset(0 100% 0 0);width:auto;animation:t3b 9s linear infinite}
+@keyframes t3b{0%,38%{clip-path:inset(0 100% 0 0)}66%,100%{clip-path:inset(0 0 0 0)}}
+.a3 .sent{font-size:13px;color:#86efac;opacity:0;animation:sn 9s infinite}@keyframes sn{0%,68%{opacity:0}72%,92%{opacity:1}100%{opacity:0}}
+.a4 .stp i{height:6px;width:100%;flex:1;background:var(--line2);border-radius:3px;position:relative;overflow:hidden}
+.a4 .stp i:after{content:"";position:absolute;inset:0;background:var(--blue);transform:scaleX(0);transform-origin:left;animation:fl 9s infinite}
+.a4 .stp .s1:after{animation-name:f1}.a4 .stp .s2:after{animation-name:f2}.a4 .stp .s3:after{animation-name:f3;background:#22c55e}
+@keyframes f1{0%,6%{transform:scaleX(0)}16%,92%{transform:scaleX(1)}100%{transform:scaleX(0)}}
+@keyframes f2{0%,34%{transform:scaleX(0)}46%,92%{transform:scaleX(1)}100%{transform:scaleX(0)}}
+@keyframes f3{0%,62%{transform:scaleX(0)}74%,92%{transform:scaleX(1)}100%{transform:scaleX(0)}}
+.a4 .stl{position:relative;height:22px;font-size:13px}.a4 .stl span{position:absolute;left:0;opacity:0;color:var(--t2)}
+.a4 .l1{animation:l1 9s infinite}.a4 .l2{animation:l2 9s infinite}.a4 .l3{animation:l3 9s infinite;color:#86efac!important}
+@keyframes l1{0%,6%{opacity:0}12%,32%{opacity:1}38%,100%{opacity:0}}@keyframes l2{0%,36%{opacity:0}42%,60%{opacity:1}66%,100%{opacity:0}}@keyframes l3{0%,64%{opacity:0}70%,92%{opacity:1}100%{opacity:0}}
+.steps3 .sc.st{position:relative;animation:hi 9s infinite;animation-delay:var(--d)}
+@keyframes hi{0%{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue),0 14px 40px rgba(37,99,235,.25)}32%{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue),0 14px 40px rgba(37,99,235,.25)}38%,100%{box-shadow:none}}
+.steps3 .sc.st small{animation:hn 9s infinite;animation-delay:var(--d)}@keyframes hn{0%,32%{background:var(--blue);color:#fff}38%,100%{}}
+.fc .ic svg{transform-origin:center}
+.fc:nth-child(1) .ic svg{animation:sw 3.2s ease-in-out infinite}@keyframes sw{0%,100%{transform:rotate(-14deg) translateX(-1px)}50%{transform:rotate(14deg) translateX(1px)}}
+.fc:nth-child(2) .ic svg{animation:bob 2.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-3px) scale(1.08)}}
+.fc:nth-child(3) .ic svg{animation:drv 2.8s ease-in-out infinite}@keyframes drv{0%,100%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
+.fc:nth-child(4) .ic svg{animation:pp 2.6s ease-in-out infinite}@keyframes pp{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+.pl.hl{animation:gl 3.4s ease-in-out infinite}@keyframes gl{50%{box-shadow:0 0 0 1px var(--blue),0 18px 50px rgba(37,99,235,.3)}}
+@media(prefers-reduced-motion:reduce){.mk *,.steps3 *{animation:none!important}.a1 .ra,.a2 .done,.a3 .qa,.a3 .aa,.a3 .sent,.a4 .stl span.l3{opacity:1!important}.a1 .ty,.a2 .ty2{width:auto!important}.a3 .ty3{clip-path:none!important}}
+.a1 .cnt::before{content:"+"}
