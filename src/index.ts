@@ -1,100 +1,298 @@
 import { appToken, authUrl, exchangeCode, merchantToken, mlGet, mlPost, type Env } from './ml.ts';
-import { getCookie, makeCookie, readCookie } from './session.ts';
+import { getCookie } from './session.ts';
 import { isEligible, scoreSeller, type SellerReputation } from './score.ts';
+import { PLANS, planById } from './plans.ts';
+import { accountId, checkPassword, clearCookie, hashPassword, sessionCookie, validCpf, validEmail } from './auth.ts';
+import { safeEqual, signCallback, subscribeCard, subscribePix, type Address } from './applyfy.ts';
+import { draft } from './ai.ts';
 
 const json = (data: unknown, status = 200, headers: HeadersInit = {}) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', ...headers } });
-const cookieAttrs = 'Path=/; HttpOnly; Secure; SameSite=Lax';
+const attrs = 'Path=/; HttpOnly; Secure; SameSite=Lax';
+const digits = (s: unknown) => String(s ?? '').replace(/\D/g, '');
+const GRACE = 3 * 86_400_000;
 
-async function session(req: Request, env: Env): Promise<string | null> {
-  return readCookie(env.SESSION_SECRET, getCookie(req, 'sd_session'));
-}
+type Sub = { plan: string; method: string; status: string; paid_until: number | null; renewal_url: string | null; webhook_token: string | null };
+async function getSub(env: Env, id: string) { return env.DB.prepare('SELECT plan,method,status,paid_until,renewal_url,webhook_token FROM subscriptions WHERE account_id=?').bind(id).first<Sub>(); }
+const isActive = (s: Sub | null) => Boolean(s && s.status === 'active' && (s.paid_until ?? 0) + GRACE > Date.now());
 
-type SearchResult = { results: { id: string; title: string; price: number; thumbnail: string; seller: { id: number; nickname?: string }; category_id: string }[] };
+async function mlConn(env: Env, id: string) { return env.DB.prepare('SELECT ml_user_id, nickname FROM ml_connections WHERE account_id=?').bind(id).first<{ ml_user_id: string; nickname: string }>(); }
+
+/* ---------- ranking ---------- */
+type SearchResult = { results: { id: string; title: string; price: number; thumbnail: string; seller: { id: number }; sold_quantity?: number }[] };
 type MlUser = { id: number; nickname: string; seller_reputation?: SellerReputation };
-
-/** Monta o ranking: busca anúncios da categoria/termo, agrupa por vendedor, lê reputação e pontua. */
 async function buildRanking(env: Env, q: string) {
   const token = (await appToken(env)).access_token;
   const found = await mlGet<SearchResult>(`/sites/MLB/search?q=${encodeURIComponent(q)}&limit=50&sort=sold_quantity_desc`, token);
   const ids = [...new Set(found.results.map((r) => r.seller.id))].slice(0, 20);
-  const out: ({ seller_id: string; nickname: string } & ReturnType<typeof scoreSeller> & object)[] = [];
-  for (const id of ids) {
-    const u = await mlGet<MlUser>(`/users/${id}`, token).catch(() => null);
-    const s = scoreSeller(u?.seller_reputation);
+  const users = await Promise.all(ids.map((id) => mlGet<MlUser>(`/users/${id}`, token).catch(() => null)));
+  const suppliers: { seller_id: string; nickname: string; level: string; score: number; completed: number; positive: number }[] = [];
+  for (const u of users) {
+    const s = u ? scoreSeller(u.seller_reputation) : null;
     if (!u || !s || !isEligible(s)) continue;
-    await env.DB.prepare(`INSERT INTO suppliers (ml_seller_id,nickname,level,score,completed,positive,claims,delayed,cancellations,category,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)
-      ON CONFLICT(ml_seller_id) DO UPDATE SET nickname=excluded.nickname, level=excluded.level, score=excluded.score, completed=excluded.completed, positive=excluded.positive, claims=excluded.claims, delayed=excluded.delayed, cancellations=excluded.cancellations, category=excluded.category, updated_at=excluded.updated_at`)
-      .bind(String(id), u.nickname, s.level, s.score, s.completed, s.positive, s.claims, s.delayed, s.cancellations, q, Date.now()).run();
-    out.push({ seller_id: String(id), nickname: u.nickname, ...s });
+    suppliers.push({ seller_id: String(u.id), nickname: u.nickname, level: s.level, score: s.score, completed: s.completed, positive: s.positive });
   }
-  out.sort((a, b) => b.score - a.score);
-  return { suppliers: out, items: found.results.filter((r) => out.some((o) => o.seller_id === String(r.seller.id))).slice(0, 24) };
+  suppliers.sort((a, b) => b.score - a.score);
+  const ok = new Set(suppliers.map((s) => s.seller_id));
+  return { suppliers, items: found.results.filter((r) => ok.has(String(r.seller.id))).slice(0, 24) };
 }
 
+/* ---------- assinatura / webhook ---------- */
+async function applyWebhook(env: Env, acct: string, body: any) { // eslint-disable-line @typescript-eslint/no-explicit-any
+  const sub = await getSub(env, acct); if (!sub) return;
+  if (!sub.webhook_token || !safeEqual(String(body?.token ?? ''), sub.webhook_token)) throw new Error('token inválido');
+  const ev = String(body?.event ?? '');
+  const next = body?.subscription?.nextChargeAt ? Date.parse(body.subscription.nextChargeAt) : null;
+  const set = (status: string, paidUntil?: number | null, renewal?: string | null) =>
+    env.DB.prepare('UPDATE subscriptions SET status=?, paid_until=COALESCE(?,paid_until), renewal_url=?, updated_at=? WHERE account_id=?').bind(status, paidUntil ?? null, renewal ?? null, Date.now(), acct).run();
+  if (ev === 'SUBSCRIPTION_STARTED' || ev === 'SUBSCRIPTION_RENEWED') return void (await set('active', next ?? Date.now() + 31 * 86_400_000));
+  if (ev === 'SUBSCRIPTION_RENEWAL_PENDING') return void (await env.DB.prepare('UPDATE subscriptions SET renewal_url=?, updated_at=? WHERE account_id=?').bind(body?.subscription?.renewalUrl ?? null, Date.now(), acct).run());
+  if (ev === 'SUBSCRIPTION_EXPIRED') return void (await set('past_due'));
+  if (ev === 'SUBSCRIPTION_CANCELED') return void (await set('canceled', next));
+  if (ev === 'TRANSACTION_PAID' && body?.transaction?.status === 'COMPLETED' && sub.status === 'pending') await set('active', Date.now() + 31 * 86_400_000);
+}
+
+/* ---------- handler ---------- */
 export default {
-  async fetch(req: Request, env: Env): Promise<Response> {
-    const url = new URL(req.url);
-    const p = url.pathname;
+  async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    void ctx;
+    const url = new URL(req.url); const p = url.pathname;
     try {
-      if (p === '/api/ml/auth') {
-        const state = crypto.randomUUID();
-        return new Response(null, { status: 302, headers: { location: authUrl(env, state), 'set-cookie': `sd_state=${state}; ${cookieAttrs}; Max-Age=600` } });
+      if (p === '/api/plans') return json({ plans: PLANS });
+
+      const wh = p.match(/^\/api\/applyfy\/webhook\/([^/]+)\/([a-f0-9]+)$/);
+      if (wh && req.method === 'POST') {
+        if (!safeEqual(wh[2], await signCallback(env, wh[1]))) return json({ error: 'assinatura inválida' }, 401);
+        try { await applyWebhook(env, wh[1], await req.json().catch(() => ({}))); } catch (e) { return json({ error: e instanceof Error ? e.message : 'erro' }, 401); }
+        return json({ ok: true });
       }
-      if (p === '/api/ml/callback') {
-        const code = url.searchParams.get('code'); const state = url.searchParams.get('state');
-        if (!code || !state || state !== getCookie(req, 'sd_state')) return json({ error: 'estado inválido' }, 400);
-        const t = await exchangeCode(env, code);
-        const me = await mlGet<{ id: number; nickname: string }>('/users/me', t.access_token);
-        const id = `m_${me.id}`;
-        await env.DB.prepare(`INSERT INTO merchants (id,ml_user_id,nickname,access_token,refresh_token,token_expires_at,created_at) VALUES (?,?,?,?,?,?,?)
-          ON CONFLICT(id) DO UPDATE SET nickname=excluded.nickname, access_token=excluded.access_token, refresh_token=excluded.refresh_token, token_expires_at=excluded.token_expires_at`)
-          .bind(id, String(me.id), me.nickname, t.access_token, t.refresh_token ?? null, Date.now() + t.expires_in * 1000, Date.now()).run();
-        return new Response(null, { status: 302, headers: { location: '/painel', 'set-cookie': `sd_session=${await makeCookie(env.SESSION_SECRET, id)}; ${cookieAttrs}; Max-Age=2592000` } });
+
+      if (p === '/api/signup' && req.method === 'POST') {
+        const b = (await req.json()) as Record<string, string>;
+        const name = String(b.name ?? '').trim(), email = String(b.email ?? '').trim().toLowerCase(), phone = digits(b.phone), cpf = digits(b.cpf), pw = String(b.password ?? '');
+        if (name.length < 3) return json({ error: 'Informe seu nome completo' }, 400);
+        if (!validEmail(email)) return json({ error: 'E-mail inválido' }, 400);
+        if (phone.length < 10 || phone.length > 11) return json({ error: 'Telefone inválido' }, 400);
+        if (!validCpf(cpf)) return json({ error: 'CPF inválido' }, 400);
+        if (pw.length < 8) return json({ error: 'A senha precisa de 8 caracteres ou mais' }, 400);
+        const exists = await env.DB.prepare('SELECT 1 FROM accounts WHERE email=?').bind(email).first();
+        if (exists) return json({ error: 'Já existe uma conta com esse e-mail. Entre.' }, 409);
+        const { salt, hash } = await hashPassword(pw); const id = crypto.randomUUID();
+        await env.DB.prepare('INSERT INTO accounts (id,name,email,phone,document,pass_salt,pass_hash,niche,quiz,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)')
+          .bind(id, name, email, phone, cpf, salt, hash, String(b.niche ?? '').slice(0, 80), JSON.stringify(b.quiz ?? {}).slice(0, 1000), Date.now()).run();
+        return json({ ok: true }, 200, { 'set-cookie': await sessionCookie(env, id) });
       }
-      if (p === '/api/me') {
-        const mid = await session(req, env);
-        if (!mid) return json({ connected: false });
-        const m = await env.DB.prepare('SELECT nickname FROM merchants WHERE id=?').bind(mid).first<{ nickname: string }>();
-        return json({ connected: Boolean(m), nickname: m?.nickname });
+      if (p === '/api/login' && req.method === 'POST') {
+        const b = (await req.json()) as Record<string, string>;
+        const a = await env.DB.prepare('SELECT id,pass_salt,pass_hash FROM accounts WHERE email=?').bind(String(b.email ?? '').trim().toLowerCase()).first<{ id: string; pass_salt: string; pass_hash: string }>();
+        if (!a || !(await checkPassword(String(b.password ?? ''), a.pass_salt, a.pass_hash))) return json({ error: 'E-mail ou senha incorretos' }, 401);
+        return json({ ok: true }, 200, { 'set-cookie': await sessionCookie(env, a.id) });
       }
+      if (p === '/api/logout') return json({ ok: true }, 200, { 'set-cookie': clearCookie() });
+
       if (p.startsWith('/api/')) {
-        const mid = await session(req, env);
-        if (!mid) return json({ error: 'conecte sua conta do Mercado Livre' }, 401);
+        const acct = await accountId(req, env);
+        if (!acct) return json({ error: 'Entre na sua conta' }, 401);
+
+        if (p === '/api/me') {
+          const a = await env.DB.prepare('SELECT name,email,niche,auto_answer FROM accounts WHERE id=?').bind(acct).first<{ name: string; email: string; niche: string; auto_answer: number }>();
+          if (!a) return json({ error: 'Entre na sua conta' }, 401);
+          const s = await getSub(env, acct); const ml = await mlConn(env, acct);
+          return json({ account: a, subscription: s ? { plan: s.plan, method: s.method, status: s.status, paid_until: s.paid_until, renewal_url: s.renewal_url, active: isActive(s) } : null, ml: ml ? { nickname: ml.nickname } : null });
+        }
+
+        if (p === '/api/subscribe' && req.method === 'POST') {
+          const b = (await req.json()) as { plan?: string; method?: string; card?: { number: string; owner: string; expiresAt: string; cvv: string }; address?: Address };
+          const plan = planById(String(b.plan)); if (!plan) return json({ error: 'Plano inválido' }, 400);
+          const a = await env.DB.prepare('SELECT name,email,phone,document FROM accounts WHERE id=?').bind(acct).first<{ name: string; email: string; phone: string; document: string }>();
+          if (!a) return json({ error: 'Conta não encontrada' }, 404);
+          const cur = await getSub(env, acct);
+          if (isActive(cur)) return json({ error: 'Você já tem uma assinatura ativa' }, 409);
+          const amount = plan.price_cents / 100; const identifier = `${acct}-${Date.now()}`;
+          const callbackUrl = `${env.APP_URL}/api/applyfy/webhook/${acct}/${await signCallback(env, acct)}`;
+          const client = { name: a.name, email: a.email, phone: a.phone, document: a.document };
+          let r;
+          if (b.method === 'pix') r = await subscribePix(env, { identifier, amount, planId: plan.id, planName: plan.name, client, callbackUrl, orderId: acct });
+          else if (b.method === 'card') {
+            const c = b.card, ad = b.address;
+            if (!c || digits(c.number).length < 13 || digits(c.cvv).length < 3 || !/^\d{4}-\d{2}$/.test(String(c.expiresAt)) || String(c.owner ?? '').trim().length < 3) return json({ error: 'Confira os dados do cartão' }, 400);
+            if (!ad || digits(ad.zipCode).length !== 8 || !ad.street || !ad.number || !ad.city || !ad.state || !ad.neighborhood) return json({ error: 'Preencha o endereço da fatura' }, 400);
+            const ip = (req.headers.get('cf-connecting-ip') ?? '').match(/^\d{1,3}(\.\d{1,3}){3}$/)?.[0] ?? '0.0.0.0';
+            r = await subscribeCard(env, { identifier, amount, planId: plan.id, planName: plan.name, client, card: { number: digits(c.number), owner: c.owner.trim().toUpperCase(), expiresAt: c.expiresAt, cvv: digits(c.cvv) }, address: { ...ad, country: 'BR', zipCode: digits(ad.zipCode) }, clientIp: ip, callbackUrl, orderId: acct });
+          } else return json({ error: 'Escolha Pix ou cartão' }, 400);
+          if (r.status === 'FAILED') return json({ error: r.errorDescription ?? 'Pagamento recusado. Tente outro cartão ou use Pix.' }, 402);
+          const approved = r.status === 'OK';
+          await env.DB.prepare(`INSERT INTO subscriptions (account_id,plan,method,status,applyfy_subscription_id,applyfy_transaction_id,webhook_token,paid_until,updated_at) VALUES (?,?,?,?,?,?,?,?,?)
+            ON CONFLICT(account_id) DO UPDATE SET plan=excluded.plan, method=excluded.method, status=excluded.status, applyfy_subscription_id=excluded.applyfy_subscription_id, applyfy_transaction_id=excluded.applyfy_transaction_id, webhook_token=excluded.webhook_token, paid_until=excluded.paid_until, renewal_url=NULL, updated_at=excluded.updated_at`)
+            .bind(acct, plan.id, b.method, approved ? 'active' : 'pending', r.subscriptionId, r.transactionId, r.webhookToken, approved ? (r.nextChargeAt ?? Date.now() + 31 * 86_400_000) : null, Date.now()).run();
+          return json({ status: approved ? 'active' : 'pending', pix: r.pixCode ? { code: r.pixCode, expires_at: r.pixExpiresAt } : null, need_three_ds: r.needThreeDs });
+        }
+        if (p === '/api/subscription/status') { const s = await getSub(env, acct); return json({ active: isActive(s), status: s?.status ?? 'none' }); }
+
+        if (p === '/api/ml/auth') {
+          const state = crypto.randomUUID();
+          return new Response(null, { status: 302, headers: { location: authUrl(env, state), 'set-cookie': `sd_state=${state}; ${attrs}; Max-Age=600` } });
+        }
+        if (p === '/api/ml/callback') {
+          const code = url.searchParams.get('code'); const state = url.searchParams.get('state');
+          if (!code || !state || state !== getCookie(req, 'sd_state')) return json({ error: 'estado inválido' }, 400);
+          const t = await exchangeCode(env, code);
+          const me = await mlGet<{ id: number; nickname: string }>('/users/me', t.access_token);
+          await env.DB.prepare(`INSERT INTO ml_connections (account_id,ml_user_id,nickname,access_token,refresh_token,token_expires_at) VALUES (?,?,?,?,?,?)
+            ON CONFLICT(account_id) DO UPDATE SET ml_user_id=excluded.ml_user_id, nickname=excluded.nickname, access_token=excluded.access_token, refresh_token=excluded.refresh_token, token_expires_at=excluded.token_expires_at`)
+            .bind(acct, String(me.id), me.nickname, t.access_token, t.refresh_token ?? null, Date.now() + t.expires_in * 1000).run();
+          return new Response(null, { status: 302, headers: { location: '/painel/' } });
+        }
+
+        /* --- daqui para baixo: só com assinatura ativa --- */
+        if (!isActive(await getSub(env, acct))) return json({ error: 'Assinatura inativa. Escolha um plano para continuar.', code: 'subscription' }, 402);
 
         if (p === '/api/suppliers' && req.method === 'GET') {
           const q = (url.searchParams.get('q') ?? '').trim();
-          if (q.length < 2) return json({ error: 'informe o termo ou categoria' }, 400);
+          if (q.length < 2) return json({ error: 'Informe o nicho ou produto' }, 400);
           return json(await buildRanking(env, q));
         }
         if (p === '/api/import' && req.method === 'POST') {
           const { item_id, markup_pct } = (await req.json()) as { item_id?: string; markup_pct?: number };
           if (!item_id || !/^MLB\d+$/.test(item_id)) return json({ error: 'item_id inválido' }, 400);
+          const sub = await getSub(env, acct); const plan = planById(sub!.plan);
+          if (plan?.max_products) { const c = await env.DB.prepare('SELECT COUNT(*) n FROM catalog WHERE merchant_id=?').bind(acct).first<{ n: number }>(); if ((c?.n ?? 0) >= plan.max_products) return json({ error: `Seu plano permite ${plan.max_products} produtos. Faça upgrade para importar mais.` }, 403); }
+          const token = await merchantToken(env, acct);
+          const item = await mlGet<{ id: string; title: string; price: number; thumbnail: string; seller_id: number; pictures?: { secure_url: string }[] }>(`/items/${item_id}`, token);
+          const desc = await mlGet<{ plain_text?: string }>(`/items/${item_id}/description`, token).catch(() => ({ plain_text: '' }));
           const markup = Math.min(300, Math.max(0, Number(markup_pct ?? 30)));
-          const item = await mlGet<{ id: string; title: string; price: number; thumbnail: string; seller_id: number }>(`/items/${item_id}`, await merchantToken(env, mid));
-          const sale = Math.round(item.price * (1 + markup / 100) * 100) / 100;
-          const id = crypto.randomUUID();
-          await env.DB.prepare('INSERT INTO catalog (id,merchant_id,source_item_id,source_seller_id,title,source_price,sale_price,picture,status,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)')
-            .bind(id, mid, item.id, String(item.seller_id), item.title, item.price, sale, item.thumbnail, 'imported', Date.now()).run();
+          const sale = Math.round(item.price * (1 + markup / 100) * 100) / 100; const id = crypto.randomUUID();
+          await env.DB.prepare('INSERT INTO catalog (id,merchant_id,source_item_id,source_seller_id,title,source_price,sale_price,picture,description,pictures,status,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)')
+            .bind(id, acct, item.id, String(item.seller_id), item.title, item.price, sale, item.thumbnail, desc.plain_text ?? '', JSON.stringify((item.pictures ?? []).slice(0, 6).map((x) => x.secure_url)), 'imported', Date.now()).run();
           return json({ id, sale_price: sale });
         }
-        if (p === '/api/catalog' && req.method === 'GET') {
-          const rows = await env.DB.prepare('SELECT * FROM catalog WHERE merchant_id=? ORDER BY created_at DESC LIMIT 100').bind(mid).all();
-          return json({ items: rows.results });
+        if (p === '/api/catalog' && req.method === 'GET') return json({ items: (await env.DB.prepare('SELECT id,source_item_id,title,description,source_price,sale_price,picture,status,published_item_id FROM catalog WHERE merchant_id=? ORDER BY created_at DESC LIMIT 200').bind(acct).all()).results });
+        const edit = p.match(/^\/api\/catalog\/([\w-]+)$/);
+        if (edit && req.method === 'PATCH') {
+          const b = (await req.json()) as { title?: string; description?: string; sale_price?: number };
+          const title = String(b.title ?? '').trim().slice(0, 60), price = Number(b.sale_price);
+          if (title.length < 5 || !(price > 0)) return json({ error: 'Confira título e preço' }, 400);
+          const r = await env.DB.prepare('UPDATE catalog SET title=?, description=?, sale_price=? WHERE id=? AND merchant_id=?').bind(title, String(b.description ?? '').slice(0, 5000), price, edit[1], acct).run();
+          return r.meta.changes ? json({ ok: true }) : json({ error: 'Produto não encontrado' }, 404);
         }
         if (p === '/api/publish' && req.method === 'POST') {
           const { id } = (await req.json()) as { id?: string };
-          const row = await env.DB.prepare('SELECT * FROM catalog WHERE id=? AND merchant_id=?').bind(id ?? '', mid).first<{ title: string; sale_price: number; source_item_id: string; status: string }>();
-          if (!row) return json({ error: 'produto não encontrado' }, 404);
-          if (row.status === 'published') return json({ error: 'já publicado' }, 409);
-          const token = await merchantToken(env, mid);
-          const src = await mlGet<{ category_id: string; pictures: { secure_url: string }[] }>(`/items/${row.source_item_id}`, token);
-          const created = await mlPost<{ id: string; permalink: string }>('/items', token, {
-            title: row.title.slice(0, 60), category_id: src.category_id, price: row.sale_price, currency_id: 'BRL',
-            available_quantity: 1, buying_mode: 'buy_it_now', listing_type_id: 'gold_special', condition: 'new',
-            pictures: src.pictures.slice(0, 6).map((x) => ({ source: x.secure_url })),
-          });
+          const row = await env.DB.prepare('SELECT * FROM catalog WHERE id=? AND merchant_id=?').bind(id ?? '', acct).first<{ title: string; description: string; sale_price: number; source_item_id: string; status: string; pictures: string }>();
+          if (!row) return json({ error: 'Produto não encontrado' }, 404);
+          if (row.status === 'published') return json({ error: 'Já publicado' }, 409);
+          const token = await merchantToken(env, acct);
+          const src = await mlGet<{ category_id: string }>(`/items/${row.source_item_id}`, token);
+          const pics = (JSON.parse(row.pictures || '[]') as string[]).map((s) => ({ source: s }));
+          const created = await mlPost<{ id: string; permalink: string }>('/items', token, { title: row.title, category_id: src.category_id, price: row.sale_price, currency_id: 'BRL', available_quantity: 1, buying_mode: 'buy_it_now', listing_type_id: 'gold_special', condition: 'new', pictures: pics });
+          if (row.description) await mlPost(`/items/${created.id}/description`, token, { plain_text: row.description }).catch((e) => console.error('[dropship] descrição', e instanceof Error ? e.message : e));
           await env.DB.prepare("UPDATE catalog SET status='published', published_item_id=? WHERE id=?").bind(created.id, id).run();
           return json({ published_item_id: created.id, permalink: created.permalink });
+        }
+
+        /* Piloto automático: o lojista só informa o nicho; a Stark importa os mais vendidos dos melhores fornecedores. */
+        if (p === '/api/autopilot' && req.method === 'POST') {
+          const { niche, count, markup_pct, publish } = (await req.json()) as { niche?: string; count?: number; markup_pct?: number; publish?: boolean };
+          const q = String(niche ?? '').trim(); if (q.length < 2) return json({ error: 'Informe o nicho da loja' }, 400);
+          const sub = await getSub(env, acct); const plan = planById(sub!.plan);
+          const have = (await env.DB.prepare('SELECT COUNT(*) n FROM catalog WHERE merchant_id=?').bind(acct).first<{ n: number }>())?.n ?? 0;
+          const room = plan?.max_products ? Math.max(0, plan.max_products - have) : 50;
+          const want = Math.min(Number(count ?? 10) || 10, 20, room);
+          if (want <= 0) return json({ error: 'Limite de produtos do plano atingido. Faça upgrade.' }, 403);
+          const markup = Math.min(300, Math.max(0, Number(markup_pct ?? 30)));
+          const token = await merchantToken(env, acct);
+          const { items } = await buildRanking(env, q);
+          const seen = new Set((await env.DB.prepare('SELECT source_item_id i FROM catalog WHERE merchant_id=?').bind(acct).all()).results.map((r) => (r as { i: string }).i));
+          const done: { id: string; title: string; published?: string; error?: string }[] = [];
+          for (const it of items) {
+            if (done.length >= want) break; if (seen.has(it.id)) continue;
+            try {
+              const full = await mlGet<{ id: string; title: string; price: number; thumbnail: string; seller_id: number; category_id: string; pictures?: { secure_url: string }[] }>(`/items/${it.id}`, token);
+              const desc = await mlGet<{ plain_text?: string }>(`/items/${it.id}/description`, token).catch(() => ({ plain_text: '' }));
+              const sale = Math.round(full.price * (1 + markup / 100) * 100) / 100; const id = crypto.randomUUID(); const pics = (full.pictures ?? []).slice(0, 6).map((x) => x.secure_url);
+              await env.DB.prepare('INSERT INTO catalog (id,merchant_id,source_item_id,source_seller_id,title,source_price,sale_price,picture,description,pictures,status,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)')
+                .bind(id, acct, full.id, String(full.seller_id), full.title, full.price, sale, full.thumbnail, desc.plain_text ?? '', JSON.stringify(pics), 'imported', Date.now()).run();
+              const row: { id: string; title: string; published?: string; error?: string } = { id, title: full.title };
+              if (publish) {
+                try {
+                  const created = await mlPost<{ id: string }>('/items', token, { title: full.title.slice(0, 60), category_id: full.category_id, price: sale, currency_id: 'BRL', available_quantity: 1, buying_mode: 'buy_it_now', listing_type_id: 'gold_special', condition: 'new', pictures: pics.map((s) => ({ source: s })) });
+                  if (desc.plain_text) await mlPost(`/items/${created.id}/description`, token, { plain_text: desc.plain_text }).catch(() => null);
+                  await env.DB.prepare("UPDATE catalog SET status='published', published_item_id=? WHERE id=?").bind(created.id, id).run(); row.published = created.id;
+                } catch (e) { row.error = e instanceof Error ? e.message.slice(0, 160) : 'falha ao publicar'; }
+              }
+              done.push(row);
+            } catch (e) { console.error('[autopilot]', it.id, e instanceof Error ? e.message : e); }
+          }
+          return json({ imported: done.length, items: done });
+        }
+
+        /* Pedidos: encaminhamento ao fornecedor com os dados de entrega do comprador. */
+        if (p === '/api/orders' && req.method === 'GET') {
+          const ml = await mlConn(env, acct); if (!ml) return json({ items: [] });
+          const token = await merchantToken(env, acct);
+          const from = new Date(Date.now() - 30 * 86_400_000).toISOString();
+          const o = await mlGet<{ results: { id: number; status: string; total_amount: number; date_created: string; shipping?: { id?: number }; order_items?: { item: { id: string; title: string }; quantity: number }[] }[] }>(`/orders/search?seller=${ml.ml_user_id}&order.date_created.from=${encodeURIComponent(from)}&sort=date_desc&limit=30`, token);
+          const fl = new Map((await env.DB.prepare('SELECT order_id,status FROM fulfillment WHERE account_id=?').bind(acct).all()).results.map((r) => [(r as { order_id: string }).order_id, (r as { status: string }).status]));
+          const cat = (await env.DB.prepare('SELECT published_item_id pid, source_item_id sid, source_price cost FROM catalog WHERE merchant_id=?').bind(acct).all()).results as { pid: string; sid: string; cost: number }[];
+          const items = [];
+          for (const r of o.results.filter((x) => x.status === 'paid').slice(0, 15)) {
+            const oi = r.order_items?.[0]; const c = cat.find((x) => x.pid === oi?.item.id);
+            let ship: Record<string, string> | null = null;
+            if (r.shipping?.id) { const sh = await mlGet<{ receiver_address?: Record<string, any> }>(`/shipments/${r.shipping.id}`, token).catch(() => null); const a = sh?.receiver_address; if (a) ship = { nome: String(a.receiver_name ?? ''), rua: `${a.street_name ?? ''}, ${a.street_number ?? ''}`, complemento: String(a.comment ?? ''), cidade: `${a.city?.name ?? ''} - ${a.state?.name ?? ''}`, cep: String(a.zip_code ?? ''), telefone: String(a.receiver_phone ?? '') }; }
+            items.push({ id: String(r.id), at: r.date_created, amount: r.total_amount, title: oi?.item.title ?? '', qty: oi?.quantity ?? 1, supplier_item: c ? `https://produto.mercadolivre.com.br/${c.sid.replace('MLB', 'MLB-')}` : null, cost: c ? c.cost * (oi?.quantity ?? 1) : null, ship, status: fl.get(String(r.id)) ?? 'new' });
+          }
+          return json({ items });
+        }
+        if (p === '/api/orders/status' && req.method === 'POST') {
+          const { order_id, status } = (await req.json()) as { order_id?: string; status?: string };
+          if (!order_id || !['forwarded', 'delivered'].includes(String(status))) return json({ error: 'Dados inválidos' }, 400);
+          await env.DB.prepare('INSERT INTO fulfillment (account_id,order_id,status,updated_at) VALUES (?,?,?,?) ON CONFLICT(account_id,order_id) DO UPDATE SET status=excluded.status, updated_at=excluded.updated_at').bind(acct, order_id, status, Date.now()).run();
+          return json({ ok: true });
+        }
+
+        if (p === '/api/dashboard') {
+          const ml = await mlConn(env, acct); if (!ml) return json({ connected: false });
+          const token = await merchantToken(env, acct);
+          const now = new Date(Date.now() - 3 * 3600_000); const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 3));
+          const o = await mlGet<{ results: { id: number; status: string; total_amount: number; date_created: string; order_items?: { item: { title: string } }[] }[] }>(`/orders/search?seller=${ml.ml_user_id}&order.date_created.from=${encodeURIComponent(start.toISOString())}&sort=date_desc&limit=50`, token);
+          const paid = o.results.filter((r) => r.status === 'paid');
+          const hours = Array(24).fill(0); for (const r of paid) hours[(new Date(r.date_created).getUTCHours() + 21) % 24] += r.total_amount;
+          return json({ connected: true, nickname: ml.nickname, today: paid.reduce((s, r) => s + r.total_amount, 0), orders: paid.length, hours, last: paid.slice(0, 8).map((r) => ({ id: r.id, amount: r.total_amount, at: r.date_created, title: r.order_items?.[0]?.item.title ?? '' })), at: Date.now() });
+        }
+
+        if (p === '/api/questions' && req.method === 'GET') {
+          const ml = await mlConn(env, acct); if (!ml) return json({ items: [] });
+          const token = await merchantToken(env, acct);
+          const q = await mlGet<{ questions: { id: number; text: string; item_id: string; date_created: string }[] }>(`/questions/search?seller_id=${ml.ml_user_id}&status=UNANSWERED&limit=20`, token);
+          return json({ items: q.questions });
+        }
+        if (p === '/api/questions/draft' && req.method === 'POST') {
+          const { text, item_id } = (await req.json()) as { text?: string; item_id?: string };
+          const token = await merchantToken(env, acct);
+          const item = await mlGet<{ title: string }>(`/items/${item_id}`, token); const d = await mlGet<{ plain_text?: string }>(`/items/${item_id}/description`, token).catch(() => ({ plain_text: '' }));
+          return json({ reply: await draft(env, 'question', { product: item.title, description: d.plain_text, text: String(text ?? '') }) });
+        }
+        if (p === '/api/questions/answer' && req.method === 'POST') {
+          const { question_id, text } = (await req.json()) as { question_id?: number; text?: string };
+          if (!question_id || String(text ?? '').trim().length < 2) return json({ error: 'Escreva a resposta' }, 400);
+          await mlPost('/answers', await merchantToken(env, acct), { question_id, text: String(text).trim().slice(0, 2000) });
+          return json({ ok: true });
+        }
+        if (p === '/api/auto' && req.method === 'POST') {
+          const { on } = (await req.json()) as { on?: boolean };
+          await env.DB.prepare('UPDATE accounts SET auto_answer=? WHERE id=?').bind(on ? 1 : 0, acct).run();
+          return json({ ok: true, on: Boolean(on) });
+        }
+        if (p === '/api/reviews' && req.method === 'GET') {
+          const rows = (await env.DB.prepare("SELECT published_item_id id, title FROM catalog WHERE merchant_id=? AND status='published' LIMIT 20").bind(acct).all()).results as { id: string; title: string }[];
+          const token = await merchantToken(env, acct); const out: unknown[] = [];
+          for (const r of rows) {
+            const rv = await mlGet<{ reviews?: { id: number; rate: number; content?: string; title?: string }[] }>(`/reviews/item/${r.id}?limit=5`, token).catch(() => null);
+            for (const x of rv?.reviews ?? []) if (x.content) out.push({ id: x.id, product: r.title, stars: x.rate, text: x.content });
+          }
+          return json({ items: out });
+        }
+        if (p === '/api/reviews/draft' && req.method === 'POST') {
+          const b = (await req.json()) as { product?: string; text?: string; stars?: number };
+          return json({ reply: await draft(env, 'review', { product: String(b.product ?? ''), text: String(b.text ?? ''), stars: Number(b.stars ?? 5) }) });
         }
         return json({ error: 'rota não encontrada' }, 404);
       }
@@ -103,5 +301,21 @@ export default {
       return json({ error: e instanceof Error ? e.message.slice(0, 300) : 'erro interno' }, 502);
     }
     return env.ASSETS.fetch(req);
+  },
+
+  /** Cron (a cada 5 min): responde perguntas das contas com atendimento automático ligado. */
+  async scheduled(_e: ScheduledController, env: Env): Promise<void> {
+    const rows = (await env.DB.prepare('SELECT a.id FROM accounts a JOIN subscriptions s ON s.account_id=a.id JOIN ml_connections m ON m.account_id=a.id WHERE a.auto_answer=1 AND s.status=\'active\' LIMIT 50').all()).results as { id: string }[];
+    for (const { id } of rows) {
+      try {
+        const ml = await mlConn(env, id); if (!ml) continue; const token = await merchantToken(env, id);
+        const q = await mlGet<{ questions: { id: number; text: string; item_id: string }[] }>(`/questions/search?seller_id=${ml.ml_user_id}&status=UNANSWERED&limit=10`, token);
+        for (const x of q.questions) {
+          const item = await mlGet<{ title: string }>(`/items/${x.item_id}`, token); const d = await mlGet<{ plain_text?: string }>(`/items/${x.item_id}/description`, token).catch(() => ({ plain_text: '' }));
+          const reply = await draft(env, 'question', { product: item.title, description: d.plain_text, text: x.text });
+          if (reply) await mlPost('/answers', token, { question_id: x.id, text: reply });
+        }
+      } catch (e) { console.error('[auto]', id, e instanceof Error ? e.message : e); }
+    }
   },
 } satisfies ExportedHandler<Env>;

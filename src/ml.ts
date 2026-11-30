@@ -4,6 +4,7 @@ const AUTH = 'https://auth.mercadolivre.com.br/authorization';
 export type Env = {
   DB: D1Database; ASSETS: Fetcher; APP_URL: string;
   ML_CLIENT_ID: string; ML_CLIENT_SECRET: string; SESSION_SECRET: string;
+  APPLYFY_PUBLIC_KEY?: string; APPLYFY_SECRET_KEY?: string; ANTHROPIC_API_KEY?: string; ANTHROPIC_MODEL?: string;
 };
 
 export type Tokens = { access_token: string; refresh_token?: string; expires_in: number; user_id?: number };
@@ -40,13 +41,13 @@ export async function mlPost<T>(path: string, token: string, body: unknown): Pro
   return data;
 }
 
-/** Token válido do lojista: renova 60s antes de expirar. */
-export async function merchantToken(env: Env, merchantId: string): Promise<string> {
-  const m = await env.DB.prepare('SELECT access_token, refresh_token, token_expires_at FROM merchants WHERE id=?').bind(merchantId).first<{ access_token: string; refresh_token: string; token_expires_at: number }>();
-  if (!m) throw new Error('lojista não encontrado');
+/** Token válido da conta conectada: renova 60s antes de expirar. */
+export async function merchantToken(env: Env, accountId: string): Promise<string> {
+  const m = await env.DB.prepare('SELECT access_token, refresh_token, token_expires_at FROM ml_connections WHERE account_id=?').bind(accountId).first<{ access_token: string; refresh_token: string; token_expires_at: number }>();
+  if (!m) throw new Error('Conecte sua conta do Mercado Livre');
   if (m.token_expires_at - 60_000 > Date.now()) return m.access_token;
   const t = await refresh(env, m.refresh_token);
-  await env.DB.prepare('UPDATE merchants SET access_token=?, refresh_token=?, token_expires_at=? WHERE id=?')
-    .bind(t.access_token, t.refresh_token ?? m.refresh_token, Date.now() + t.expires_in * 1000, merchantId).run();
+  await env.DB.prepare('UPDATE ml_connections SET access_token=?, refresh_token=?, token_expires_at=? WHERE account_id=?')
+    .bind(t.access_token, t.refresh_token ?? m.refresh_token, Date.now() + t.expires_in * 1000, accountId).run();
   return t.access_token;
 }
