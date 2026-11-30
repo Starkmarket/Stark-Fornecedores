@@ -72,14 +72,16 @@
 
 <section class="sec" id="painel"><div class="wrap">
  <p class="eyebrow rv">SEU PAINEL</p>
- <h2 class="rv" style="--i:1">Faturamento <span>em tempo real.</span></h2>
- <div class="dash rv" id="dash" style="--i:2">
-  <div class="live"><i></i>Hoje, ao vivo</div>
-  <div class="big" id="cnt">R$ 0</div>
-  <svg class="ch" viewBox="0 0 616 130" preserveAspectRatio="none" aria-hidden="true"><path d="M8 109.6 L84 101.3 L160 104.4 L236 88.8 L312 90.9 L388 68.0 L464 72.2 L540 45.1 L616 26.4" pathLength="1"/></svg>
-  <div class="mini"><div>Produtos<b>Publicados</b></div><div>Pedidos<b>Em andamento</b></div><div>Atendimento<b>Automático</b></div></div>
-  <div class="cap">Tela ilustrativa. Valores fictícios.</div>
+ <h2 class="rv" style="--i:1">Tudo da sua loja <span>em um só lugar.</span></h2>
+ <div class="tabsx rv" role="tablist" aria-label="Áreas do painel">
+  <button type="button" class="on" data-t="inicio">Faturamento</button><button type="button" data-t="produtos">Produtos</button><button type="button" data-t="pedidos">Pedidos</button><button type="button" data-t="atendimento">Atendimento</button>
  </div>
+ <div class="shotwrap rv">
+  <div class="win"><div class="wb"><i></i><i></i><i></i></div><img id="shd" src="/shots/inicio_d.jpg" width="1400" height="817" alt="Painel da Stark"></div>
+  <div class="ph1"><img id="shm" src="/shots/inicio_m.jpg" width="390" height="750" alt="Painel da Stark no celular"></div>
+ </div>
+ <p class="note rv" id="shc" style="margin-top:18px"></p>
+ <p class="note rv">Telas reais do painel com dados fictícios, só para exemplo.</p>
 </div></section>
 
 <section class="sec panel" id="planos"><div class="wrap">
@@ -115,9 +117,11 @@ var vb=document.getElementById('vb');v.addEventListener('timeupdate',function(){
  var ric='<path d="M11 5L6 9H3v6h3l5 4zM22 9l-6 6M16 9l6 6"/>';ic.innerHTML=ric;
  var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.15}):null;
  document.querySelectorAll('.rv').forEach(function(el){io?io.observe(el):el.classList.add('in')});
- var dash=document.getElementById('dash');if(io)io.observe(dash);else dash.classList.add('in');
- var cnt=document.getElementById('cnt'),started=false;
- new IntersectionObserver(function(e){if(e[0].isIntersecting&&!started){started=true;var t0=performance.now();(function f(t){var p=Math.min(1,(t-t0)/1800),e=1-Math.pow(1-p,3);cnt.textContent='R$ '+Math.round(3840*e).toLocaleString('pt-BR');if(p<1)requestAnimationFrame(f)})(t0)}},{threshold:.4}).observe(dash);
+ 
+
+ var CAP={inicio:'Faturamento do dia ao vivo e as últimas vendas.',produtos:'Piloto automático e catálogo editável: título, descrição e preço.',pedidos:'Endereço do cliente, link do fornecedor e status de cada pedido.',atendimento:'Respostas prontas para perguntas e avaliações, no automático ou com sua revisão.'};
+ var shd=document.getElementById('shd'),shm=document.getElementById('shm'),shc=document.getElementById('shc');shc.textContent=CAP.inicio;
+ document.querySelectorAll('.tabsx button').forEach(function(b){b.onclick=function(){document.querySelectorAll('.tabsx button').forEach(function(x){x.classList.toggle('on',x===b)});var t=b.dataset.t;shd.src='/shots/'+t+'_d.jpg';shm.src='/shots/'+t+'_m.jpg';shc.textContent=CAP[t]}});
  var dock=document.getElementById('dock'),buy=document.getElementById('buy');
  var vs=document.querySelector('.vsl');
  new IntersectionObserver(function(e){dock.classList.toggle('show',!e[0].isIntersecting)},{threshold:.2}).observe(vs);
