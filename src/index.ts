@@ -53,7 +53,7 @@ async function applyWebhook(env: Env, acct: string, body: any) { // eslint-disab
 }
 
 /* ---------- handler ---------- */
-export default {
+const worker = {
   async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     void ctx;
     const url = new URL(req.url); const p = url.pathname;
@@ -345,4 +345,22 @@ export default {
       } catch (e) { console.error('[auto]', id, e instanceof Error ? e.message : e); }
     }
   },
+} satisfies ExportedHandler<Env>;
+
+const SEC: Record<string, string> = {
+  'strict-transport-security': 'max-age=31536000; includeSubDomains',
+  'x-content-type-options': 'nosniff',
+  'x-frame-options': 'DENY',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=()',
+};
+
+export default {
+  async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    const r = await worker.fetch(req, env, ctx);
+    const h = new Headers(r.headers);
+    for (const [k, v] of Object.entries(SEC)) h.set(k, v);
+    return new Response(r.body, { status: r.status, statusText: r.statusText, headers: h });
+  },
+  scheduled: worker.scheduled,
 } satisfies ExportedHandler<Env>;
