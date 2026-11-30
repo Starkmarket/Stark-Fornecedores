@@ -22,7 +22,7 @@ Cron `*/5 * * * *` responde perguntas automaticamente. Redirect URI do app ML: `
 
 ## Áreas da operação
 
-A página inicial e seu CSS foram preservados. O painel mantém a identidade escura e oferece busca de fornecedores, importação individual, calculadora de margem líquida, monitor de custos/estoque, rastreamento, avaliações e notas privadas. As imagens dos produtos vêm dos anúncios do Mercado Livre; não há depoimentos fictícios. A logo foi obtida do CDN oficial do Mercado Livre e não indica afiliação.
+A primeira seção da landing (vídeo e chamada inicial) foi preservada. As seções abaixo apresentam os recursos, calculadora interativa, planos e quiz, com cards deslizáveis no celular, animações de entrada e respeito a movimento reduzido. O painel mantém a identidade escura e oferece busca de fornecedores, importação individual, calculadora de margem líquida, monitor de custos/estoque, rastreamento, avaliações e notas privadas. As imagens dos produtos vêm dos anúncios do Mercado Livre; não há depoimentos fictícios. A logo foi obtida do CDN oficial do Mercado Livre e não indica afiliação.
 
 - Para ativar os recursos que dependem do banco, aplique a migração [0006_operations.sql](migrations/0006_operations.sql) no D1 configurado. A configuração versionada ainda contém um identificador de banco de exemplo.
 - É possível publicar a interface antes da migração: as novas APIs detectam o esquema pendente e exibem uma mensagem de configuração, sem escrever no banco. O cron de catálogo aguarda o esquema e suas falhas não interrompem o atendimento automático. Para ativar notas, avaliações privadas e monitor, aplique a migração posteriormente.
