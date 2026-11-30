@@ -4,6 +4,7 @@
   var result = document.getElementById('landing-result');
   var currency = function (n) { return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); };
   function calculate() {
+    if (!form || !result) return;
     if (!form.checkValidity()) { result.textContent = 'Preencha os campos com valores válidos.'; return; }
     var cost = form.elements.cost.valueAsNumber + form.elements.shipping.valueAsNumber + form.elements.fixed.valueAsNumber;
     var fees = form.elements.fees.valueAsNumber, margin = form.elements.margin.valueAsNumber;
@@ -13,8 +14,10 @@
     result.classList.remove('flash');
     requestAnimationFrame(function () { result.classList.add('flash'); });
   }
+  if (form) {
   form.addEventListener('input', calculate);
   form.addEventListener('submit', function (e) { e.preventDefault(); calculate(); });
+  }
   calculate();
 
   var root = document.querySelector('.landing-content');
@@ -38,7 +41,7 @@
   var journey = document.createElement('div');
   journey.className = 'lp-journey';
   journey.innerHTML = '<div class="lp-journey-top"><strong>Do pedido à entrega</strong><span class="lp-live">Acompanhamento</span></div><div class="lp-journey-steps">' + ['Pago', 'Encaminhado', 'A caminho', 'Entregue'].map(function (s, i) { return '<div><i style="--delay:' + (i * 450) + 'ms"></i>' + s + '</div>'; }).join('') + '</div><p class="lp-caption">Etapas ilustrativas. Os status reais vêm dos seus pedidos.</p>';
-  document.querySelector('#passo .lp-stage>div').append(journey);
+  var jt = document.querySelector('#passo .lp-stage>div'); if (jt) jt.append(journey);
 
   if ('IntersectionObserver' in window) {
     var elements = root.querySelectorAll('.lp-heading,.lp-feature,.lp-stage>div,.lp-preview,.lp-review article,.lp-quiz,.lp-journey');
@@ -64,7 +67,7 @@
 (function () {
   var secs = Array.prototype.slice.call(document.querySelectorAll('.vsl, .landing-content > section.sec'));
   if (!secs.length) return;
-  var ids = ['inicio', 'faz', 'passo', 'calculadora', 'avaliacoes', 'painel', 'planos', 'faq', 'final'];
+  var ids = ['inicio', 'faz', 'demo', 'operacao', 'feedbacks', 'planos', 'faq', 'final'];
   secs.forEach(function (s, i) {
     if (!s.id) s.id = ids[i] || 's' + i;
     Array.prototype.forEach.call(s.querySelectorAll(':scope > .wrap > *'), function (c, k) { c.style.setProperty('--k', k); });
@@ -83,7 +86,7 @@
       var i = secs.indexOf(e.target);
       Array.prototype.forEach.call(dots, function (d, n) { d.classList.toggle('on', n === i); });
     });
-  }, { threshold: 0.35 });
+  }, { threshold: 0, rootMargin: '0px 0px -25% 0px' });
   secs.forEach(function (s) { io.observe(s); });
 })();
 

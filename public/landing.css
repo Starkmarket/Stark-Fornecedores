@@ -92,3 +92,34 @@ img.sw{animation:pnsw .6s both}@keyframes pnsw{from{opacity:0;transform:translat
 .fb-card footer{color:#fff}.fb-card footer b{color:#fff}
 .fb-card img.av{width:44px;height:44px;object-fit:cover;background:none}
 @media(max-width:600px){.fb-dots i{width:5px;height:5px}.fb-dots i.on{width:14px}.fb-dots{gap:6px}}
+
+/* Demonstração, operação e planos (nova estrutura) */
+.dm{display:grid;gap:56px;margin-top:44px}
+.dm-i{margin:0;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:40px;align-items:center}
+.dm-i:nth-child(even){grid-template-columns:minmax(0,8fr) minmax(0,4fr)}.dm-i:nth-child(even) figcaption{order:2}
+.dm-i figcaption span{display:inline-block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#77a8ff;border:1px solid #223a66;border-radius:99px;padding:5px 12px}
+.dm-i figcaption p{margin:16px 0 0;font-size:22px;line-height:1.35;letter-spacing:-.02em;color:#fff;max-width:360px}
+.dm-hero figcaption p{font-size:26px}
+.dm-s,.op-s{border:1px solid #232733;border-radius:14px;overflow:hidden;background:#0a0a0a;box-shadow:0 30px 70px -30px rgba(37,99,235,.35)}
+.dm-hero .dm-s{border-color:#2f4b86;box-shadow:0 30px 90px -20px rgba(37,99,235,.55)}
+.dm-s img,.op-s img{display:block;width:100%;height:auto}
+.dm-m{display:none!important}
+.op-s{margin-top:36px}
+.op-c{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.op-c li{border-top:2px solid var(--blue);padding-top:14px}
+.op-c b{display:block;font-size:17px;letter-spacing:-.02em}.op-c span{display:block;margin-top:6px;color:var(--soft);font-size:14.5px;line-height:1.55}
+.op-f{margin:30px 0 0;font-size:20px;line-height:1.45;letter-spacing:-.02em;max-width:640px;color:#fff}
+.plans .pl .lim{margin:0 0 14px;color:var(--t2);font-size:15px}
+.plans .pl.hl{border-color:var(--blue);box-shadow:none;animation:none}
+@media(max-width:800px){
+ .dm{gap:44px}.dm-i,.dm-i:nth-child(even){grid-template-columns:1fr;gap:18px}.dm-i:nth-child(even) figcaption{order:0}
+ .dm-i figcaption p{font-size:19px}.dm-hero figcaption p{font-size:21px}
+ .dm-d{display:none!important}.dm-m{display:block!important;max-width:340px;margin:0 auto}
+ .dm-s,.op-s{max-width:360px;margin-inline:auto}.op-s{margin-top:28px}
+ .op-c{grid-template-columns:1fr}.op-f{font-size:18px}
+}
+
+/* demo: legenda acima, print em largura total */
+.dm-i,.dm-i:nth-child(even){grid-template-columns:1fr;gap:20px}.dm-i:nth-child(even) figcaption{order:0}
+.dm-i figcaption{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.dm-i figcaption p{margin:0;max-width:none;font-size:22px}.dm-hero figcaption p{font-size:24px}
+@media(max-width:800px){.dm-i figcaption{display:block}.dm-i figcaption p{margin-top:12px;font-size:19px}}
