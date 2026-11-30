@@ -9,3 +9,21 @@
 @media(prefers-reduced-motion:reduce){.lp-motion .lp-reveal{opacity:1;transform:none;transition:none}.lp-journey .lp-journey-steps i:after{transform:scaleX(1)}.lp-scroll-progress{transition:none}}
 
 @media(max-width:600px){.lp-swipe-controls{flex-wrap:wrap}.lp-swipe-dots button{width:44px;height:44px;padding:18px}.lp-swipe-dots{gap:0}}
+
+/* Cada área ocupa a tela inteira, com entrada animada */
+html{scroll-snap-type:y proximity;scroll-behavior:smooth}
+.vsl,.landing-content>section.sec{min-height:100svh;scroll-snap-align:start;scroll-snap-stop:normal}
+.landing-content>section.sec{display:flex;align-items:center;box-sizing:border-box}
+.landing-content>section.sec>.wrap{width:100%}
+.landing-content section{scroll-margin-top:0}
+.js .sec .wrap>*{opacity:0;transform:translateY(34px);transition:opacity .8s cubic-bezier(.22,1,.36,1),transform .8s cubic-bezier(.22,1,.36,1);transition-delay:calc(var(--k,0)*110ms)}
+.js .sec.seen .wrap>*{opacity:1;transform:none}
+.rail{position:fixed;right:max(14px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);display:grid;gap:12px;z-index:30}
+.rail a{width:8px;height:8px;border-radius:50%;background:#3a4252;transition:.3s;display:block}
+.rail a.on{background:#2563eb;transform:scale(1.5)}
+.rail a:focus-visible{outline:2px solid #8ab4ff;outline-offset:3px}
+@media(max-width:600px){.rail{right:8px;gap:10px}.rail a{width:6px;height:6px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto;scroll-snap-type:none}.js .sec .wrap>*{opacity:1;transform:none;transition:none}}
+html{scroll-padding-top:60px}
+.landing-content>section.sec{min-height:calc(100svh - 60px)}
+@media(max-width:600px){.rail{display:none}}

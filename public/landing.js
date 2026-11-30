@@ -60,3 +60,29 @@
   window.addEventListener('scroll', function () { if (!scheduled) { scheduled = true; requestAnimationFrame(updateProgress); } }, { passive: true });
   window.addEventListener('resize', updateProgress); updateProgress();
 })();
+
+(function () {
+  var secs = Array.prototype.slice.call(document.querySelectorAll('.vsl, .landing-content > section.sec'));
+  if (!secs.length) return;
+  var ids = ['inicio', 'faz', 'passo', 'calculadora', 'avaliacoes', 'painel', 'planos', 'faq', 'final'];
+  secs.forEach(function (s, i) {
+    if (!s.id) s.id = ids[i] || 's' + i;
+    Array.prototype.forEach.call(s.querySelectorAll(':scope > .wrap > *'), function (c, k) { c.style.setProperty('--k', k); });
+  });
+  var rail = document.createElement('nav');
+  rail.className = 'rail';
+  rail.setAttribute('aria-label', 'Áreas da página');
+  rail.innerHTML = secs.map(function (s, i) { return '<a href="#' + s.id + '" aria-label="Área ' + (i + 1) + '"></a>'; }).join('');
+  document.body.appendChild(rail);
+  var dots = rail.children;
+  if (!('IntersectionObserver' in window)) { secs.forEach(function (s) { s.classList.add('seen'); }); return; }
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('seen');
+      var i = secs.indexOf(e.target);
+      Array.prototype.forEach.call(dots, function (d, n) { d.classList.toggle('on', n === i); });
+    });
+  }, { threshold: 0.35 });
+  secs.forEach(function (s) { io.observe(s); });
+})();
