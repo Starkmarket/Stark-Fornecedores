@@ -91,3 +91,4 @@ img.sw{animation:pnsw .6s both}@keyframes pnsw{from{opacity:0;transform:translat
 .landing-content>section.sec[hidden]{display:none}
 .fb-card footer{color:#fff}.fb-card footer b{color:#fff}
 .fb-card img.av{width:44px;height:44px;object-fit:cover;background:none}
+@media(max-width:600px){.fb-dots i{width:5px;height:5px}.fb-dots i.on{width:14px}.fb-dots{gap:6px}}

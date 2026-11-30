@@ -7,11 +7,25 @@
   "foto": "/feedbacks/v1.jpg"
  },
  {
+  "nome": "Matheus Henrique",
+  "info": "Cliente Stark",
+  "nota": 5,
+  "texto": "Queria uma renda extra, mas não tinha dinheiro para investir em estoque. A Stark me mostrou uma maneira muito mais acessível de começar a vender pela internet.",
+  "foto": "/feedbacks/v7.jpg"
+ },
+ {
   "nome": "Camila Rodrigues",
   "info": "Cliente Stark",
   "nota": 5,
   "texto": "Eu perdia horas procurando fornecedores e criando anúncios. Hoje consigo fazer tudo em poucos minutos, dentro de uma única plataforma.",
   "foto": "/feedbacks/v2.jpg"
+ },
+ {
+  "nome": "Pedro Almeida",
+  "info": "Cliente Stark",
+  "nota": 5,
+  "texto": "O maior diferencial é descobrir o que as pessoas estão comprando antes de escolher o que vender. Isso economiza tempo e evita investir nos produtos errados.",
+  "foto": "/feedbacks/v8.jpg"
  },
  {
   "nome": "Fernanda Oliveira",
@@ -21,11 +35,25 @@
   "foto": "/feedbacks/v3.jpg"
  },
  {
+  "nome": "Gustavo Moreira",
+  "info": "Cliente Stark",
+  "nota": 5,
+  "texto": "Trabalho o dia inteiro e não tenho tempo para ficar criando anúncios. Poder automatizar boa parte da minha operação foi o que mais me chamou atenção.",
+  "foto": "/feedbacks/v9.jpg"
+ },
+ {
   "nome": "Isabela Ribeiro",
   "info": "Cliente Stark",
   "nota": 5,
   "texto": "Não entendia praticamente nada sobre vendas online. A Stark me mostrou que começar uma operação no Mercado Livre pode ser muito mais simples do que eu imaginava.",
   "foto": "/feedbacks/v4.jpg"
+ },
+ {
+  "nome": "Felipe Andrade",
+  "info": "Cliente Stark",
+  "nota": 5,
+  "texto": "Eu achava que precisava de milhares de reais para começar no Mercado Livre. A possibilidade de vender sem estoque próprio mudou completamente minha visão.",
+  "foto": "/feedbacks/v10.jpg"
  },
  {
   "nome": "Amanda Carvalho",
@@ -35,10 +63,24 @@
   "foto": "/feedbacks/v5.jpg"
  },
  {
+  "nome": "Ricardo Gomes",
+  "info": "Cliente Stark",
+  "nota": 5,
+  "texto": "Encontrar produtos em alta, fornecedores e calcular minha margem de lucro em uma única plataforma é exatamente o que eu procurava para crescer no Mercado Livre.",
+  "foto": "/feedbacks/v11.jpg"
+ },
+ {
   "nome": "Larissa Almeida",
   "info": "Cliente Stark",
   "nota": 5,
   "texto": "Finalmente encontrei uma plataforma que reúne tudo que preciso para vender sem estoque. Pelo preço da mensalidade, a quantidade de ferramentas é surpreendente.",
   "foto": "/feedbacks/v6.jpg"
+ },
+ {
+  "nome": "Leonardo Santos",
+  "info": "Cliente Stark",
+  "nota": 5,
+  "texto": "Já tentei diversas formas de ganhar dinheiro pela internet. O que me chamou atenção na Stark foi poder montar uma operação de vendas sem precisar comprar estoque antecipadamente.",
+  "foto": "/feedbacks/v12.jpg"
  }
 ]
