@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="pt-BR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Painel · Stark Dropship</title><meta name="theme-color" content="#0A0A0A">
+<title>Painel · Stark Fornecedores</title><meta name="theme-color" content="#0A0A0A">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
 </head><body>
-<nav><div class="wrap"><a class="logo" href="/">Stark <span>Dropship</span></a><span class="muted" id="who"></span></div></nav>
-<main class="wrap panel">
+<nav><div class="wrap"><a class="brand" href="/" aria-label="Stark"><img src="/stark-logo.png" alt="Stark" width="72" height="22" style="height:22px"></a><span class="muted" id="who"></span></div></nav>
+<main class="wrap pn">
  <h1 style="margin:0;font-size:28px;letter-spacing:-.02em">Fornecedores</h1>
  <p class="muted" style="margin:6px 0 0">Digite um nicho ou produto. Mostramos só vendedores Gold/Platinum com 500+ vendas e 95%+ de avaliações positivas.</p>
  <form class="bar" id="f"><input type="text" id="q" placeholder="ex.: fone bluetooth, organizador de cozinha" aria-label="Nicho ou produto"><button class="btn" type="submit">Buscar</button></form>
@@ -26,12 +26,12 @@ async function api(p,o){const r=await fetch(p,o);const d=await r.json().catch(()
 async function init(){const m=await fetch('/api/me').then(r=>r.json());if(!m.connected){location.href='/api/ml/auth';return}$('#who').textContent=m.nickname;loadCat()}
 $('#f').onsubmit=async e=>{e.preventDefault();const q=$('#q').value.trim();if(q.length<2)return;say('Buscando fornecedores...');$('#sup').innerHTML='';$('#items').innerHTML='';
  try{const d=await api('/api/suppliers?q='+encodeURIComponent(q));say(d.suppliers.length?'':'Nenhum fornecedor passou no corte para esse termo. Tente outro nicho.');
-  if(d.suppliers.length)$('#sup').innerHTML='<div class="tablewrap"><table><thead><tr><th>Vendedor</th><th>Nível</th><th>Nota</th><th>Vendas</th><th>Positivas</th></tr></thead><tbody>'+d.suppliers.map(s=>`<tr><td>${esc(s.nickname)}</td><td><span class="pill">${esc(s.level)}</span></td><td><b>${s.score}</b></td><td>${s.completed.toLocaleString('pt-BR')}</td><td>${Math.round(s.positive*100)}%</td></tr>`).join('')+'</tbody></table></div>';
+  if(d.suppliers.length)$('#sup').innerHTML='<div class="tw"><table><thead><tr><th>Vendedor</th><th>Nível</th><th>Nota</th><th>Vendas</th><th>Positivas</th></tr></thead><tbody>'+d.suppliers.map(s=>`<tr><td>${esc(s.nickname)}</td><td><span class="pill">${esc(s.level)}</span></td><td><b>${s.score}</b></td><td>${s.completed.toLocaleString('pt-BR')}</td><td>${Math.round(s.positive*100)}%</td></tr>`).join('')+'</tbody></table></div>';
   $('#items').innerHTML=d.items.map(i=>`<div class="it"><img src="${esc(i.thumbnail)}" alt="" loading="lazy"><b>${esc(i.title)}</b><span class="p">${brl(i.price)}</span><button class="btn btn--sm" data-id="${esc(i.id)}">Importar</button></div>`).join('')}catch(err){say(err.message,'err')}};
 $('#items').onclick=async e=>{const b=e.target.closest('button[data-id]');if(!b)return;const m=prompt('Margem sobre o preço do fornecedor (%)','30');if(m===null)return;b.disabled=true;
  try{const d=await api('/api/import',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({item_id:b.dataset.id,markup_pct:Number(m)})});say('Importado. Preço de venda: '+brl(d.sale_price),'ok');loadCat()}catch(err){say(err.message,'err')}b.disabled=false};
 async function loadCat(){const d=await api('/api/catalog');if(!d.items.length)return;
- $('#cat').innerHTML='<div class="tablewrap"><table><thead><tr><th>Produto</th><th>Custo</th><th>Venda</th><th>Status</th><th></th></tr></thead><tbody>'+d.items.map(i=>`<tr><td>${esc(i.title)}</td><td>${brl(i.source_price)}</td><td>${brl(i.sale_price)}</td><td><span class="pill">${esc(i.status)}</span></td><td>${i.status==='published'?'':`<button class="btn btn--sm" data-pub="${esc(i.id)}">Publicar</button>`}</td></tr>`).join('')+'</tbody></table></div>'}
+ $('#cat').innerHTML='<div class="tw"><table><thead><tr><th>Produto</th><th>Custo</th><th>Venda</th><th>Status</th><th></th></tr></thead><tbody>'+d.items.map(i=>`<tr><td>${esc(i.title)}</td><td>${brl(i.source_price)}</td><td>${brl(i.sale_price)}</td><td><span class="pill">${esc(i.status)}</span></td><td>${i.status==='published'?'':`<button class="btn btn--sm" data-pub="${esc(i.id)}">Publicar</button>`}</td></tr>`).join('')+'</tbody></table></div>'}
 $('#cat').onclick=async e=>{const b=e.target.closest('button[data-pub]');if(!b)return;if(!confirm('Publicar este anúncio na sua conta do Mercado Livre?'))return;b.disabled=true;
  try{const d=await api('/api/publish',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:b.dataset.pub})});say('Publicado: '+d.permalink,'ok');loadCat()}catch(err){say(err.message,'err');b.disabled=false}};
 init();
