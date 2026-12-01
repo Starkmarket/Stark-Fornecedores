@@ -1,0 +1,76 @@
+/* Fluxo de cadastro: padrão Stripe em preto, azul e branco. Carregado por último. */
+body.flowpage{--ink:#0A0D14;--blue:#2563EB;--blue-h:#1D4ED8;--line:#D9DFEA;--line2:#C3CCDC;--t2:#4B566B;--text:#0A0D14;background:#F6F8FB;color:var(--ink);-webkit-font-smoothing:antialiased}
+body.flowpage .flowtop{background:#0A0D14;border-bottom:0;color:#fff}
+body.flowpage .flowtop>div>span{color:#9AA7C0;border-left-color:#2A3346}
+body.flowpage .flowtop>div>a:last-child{color:#9DB8FF}
+body.flowpage .flowtop img{display:block;filter:none}
+body.flowpage .onboarding-aside{background:#0A0D14;border-radius:8px}
+body.flowpage .onboarding-aside h2,body.flowpage .onboarding-aside strong{color:#fff}
+body.flowpage .onboarding-aside>p{color:#B7C1D6}
+/* progresso */
+body.flowpage .onboarding-progress>div:first-child{font:600 12px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--blue)}
+body.flowpage .onboarding-progress>div:first-child span:last-child{color:#6B778E;letter-spacing:0;text-transform:none;font-weight:500}
+body.flowpage .prog{height:4px;background:#DCE2EE;border-radius:2px}body.flowpage .prog i{background:var(--blue);border-radius:2px}
+/* títulos */
+body.flowpage .fcard h1{color:var(--ink);font-weight:600;letter-spacing:-.03em}
+body.flowpage .fcard .sub{color:var(--t2)}
+body.flowpage .step{color:var(--blue);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:12px}
+/* opções e blocos */
+body.flowpage .tile,body.flowpage .opt,body.flowpage .pc{border:1px solid var(--line);border-radius:6px;background:#fff;box-shadow:0 1px 1px rgba(10,13,20,.04);transform:none!important;color:var(--ink)}
+body.flowpage .tile:hover,body.flowpage .opt:hover,body.flowpage .pc:hover{border-color:var(--line2);box-shadow:0 2px 6px rgba(10,13,20,.08)}
+body.flowpage .tile.on,body.flowpage .opt.on,body.flowpage .pc.on{background:#fff;border-color:var(--blue);box-shadow:0 0 0 1px var(--blue),0 2px 8px rgba(37,99,235,.14)}
+body.flowpage .opt strong,body.flowpage .opt b{font-weight:600;color:var(--ink)}
+body.flowpage .opt small,body.flowpage .tile small{color:var(--t2)}
+body.flowpage .opt .rd,body.flowpage .opt i{border-color:var(--line2)}
+body.flowpage .opt.on .rd,body.flowpage .opt.on i{border-color:var(--blue);background:var(--blue);box-shadow:inset 0 0 0 3px #fff}
+/* botões */
+body.flowpage .btn,body.flowpage .cta2 .btn{border-radius:6px;background:var(--blue);box-shadow:0 1px 2px rgba(10,13,20,.25);min-height:46px;font-size:15px}
+body.flowpage .btn:hover{background:var(--blue-h)}
+body.flowpage .back{border:0;background:none;color:var(--t2);box-shadow:none;border-radius:6px;font-weight:600;padding:10px 14px}
+body.flowpage .back:hover{color:var(--ink);background:#EDF1F7}
+/* campos */
+body.flowpage input:not([type=checkbox]):not([type=radio]),body.flowpage select{border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);box-shadow:0 1px 1px rgba(10,13,20,.04);min-height:44px;font-size:15px}
+body.flowpage input::placeholder{color:#8A94A8}
+body.flowpage input:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.18)}
+/* ---------- Pagamento ---------- */
+body.flowpage .payhead h1{font-size:22px;margin:0 0 14px}
+body.flowpage .paysum{background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 1px 1px rgba(10,13,20,.04);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+body.flowpage .paysum small{display:block;color:var(--t2);font-size:12.5px;font-weight:500}
+body.flowpage .paysum b{display:block;color:var(--ink);font-size:15px;font-weight:600;margin-top:2px}
+body.flowpage .paysum strong{font-size:22px;font-weight:600;color:var(--ink);letter-spacing:-.02em;white-space:nowrap}
+body.flowpage .paysum strong small{display:inline;font-size:13px;color:var(--t2);font-weight:500}
+body.flowpage .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+body.flowpage .tab{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);font-weight:600;font-size:14.5px;box-shadow:0 1px 1px rgba(10,13,20,.04)}
+body.flowpage .tab.on{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue);background:#fff;color:var(--ink)}
+body.flowpage .tab svg,body.flowpage .tab img{flex:none}
+body.flowpage .pixsteps{background:#fff;border:1px solid var(--line);border-radius:6px;padding:16px;box-shadow:0 1px 1px rgba(10,13,20,.04)}
+body.flowpage .pixh{display:flex;align-items:center;gap:10px;margin-bottom:12px}body.flowpage .pixh b{font-size:15px;font-weight:600;color:var(--ink)}
+body.flowpage .pixsteps ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+body.flowpage .pixsteps li{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;color:var(--t2)}
+body.flowpage .pixsteps li span{flex:none;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font-size:11.5px;font-weight:600;display:grid;place-items:center;margin-top:1px}
+body.flowpage .pixsteps p{margin:12px 0 0;padding-top:12px;border-top:1px solid #E6EAF2;font-size:12.5px;color:#6B778E}
+body.flowpage .grp{margin:0 0 12px}
+body.flowpage .gl{display:block;font-size:13px;font-weight:600;color:var(--ink);margin:0 0 6px}
+body.flowpage .cbox,body.flowpage .abox{border-radius:6px;box-shadow:0 1px 1px rgba(10,13,20,.04)}
+body.flowpage .cbox input,body.flowpage .abox input{box-shadow:none;border-radius:0;margin:0;width:100%;box-sizing:border-box}
+body.flowpage .cnum{position:relative}
+body.flowpage .cnum input{border-radius:6px 6px 0 0;padding-right:112px}
+body.flowpage .cnum .brands{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;gap:4px;pointer-events:none}
+body.flowpage .crow{display:grid;grid-template-columns:1fr 1fr}
+body.flowpage .crow input{margin-top:-1px}
+body.flowpage .crow input:first-child{border-radius:0 0 0 6px}
+body.flowpage .crow input:last-child{border-radius:0 0 6px 0;margin-left:-1px;width:calc(100% + 1px)}
+body.flowpage .abox>input:first-child{border-radius:6px 6px 0 0}
+body.flowpage .arow{display:grid;grid-template-columns:1fr 84px}
+body.flowpage .arow input{margin-top:-1px}body.flowpage .arow input+input{margin-left:-1px;width:calc(100% + 1px)}
+body.flowpage .arow2{grid-template-columns:1fr 1fr 64px}
+body.flowpage .arow2 input:first-child{border-radius:0 0 0 6px}
+body.flowpage .arow2 input:last-child{border-radius:0 0 6px 0}
+body.flowpage .cbox input:focus,body.flowpage .abox input:focus{position:relative;z-index:2}
+body.flowpage .solo{width:100%;box-sizing:border-box}
+body.flowpage .secure{display:flex;align-items:center;justify-content:center;gap:6px;color:#6B778E;font-size:12.5px;text-align:center;margin:12px 0 0}
+body.flowpage .err{color:#B42318;font-size:13.5px}
+/* planos */
+body.flowpage .pc{padding:14px 16px}
+body.flowpage .cbox input,body.flowpage .abox input,body.flowpage .solo{padding:0 12px}
+body.flowpage .cnum input{padding-right:112px}
