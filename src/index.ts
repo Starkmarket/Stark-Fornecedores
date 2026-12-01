@@ -130,6 +130,14 @@ const worker = {
         const acct = await accountId(req, env);
         if (!acct) return json({ error: 'Entre na sua conta' }, 401);
 
+        if (p === '/api/quiz' && req.method === 'POST') {
+          const b = (await req.json().catch(() => ({}))) as { niche?: string; quiz?: unknown };
+          const niche = String(b.niche ?? '').trim().slice(0, 80);
+          if (niche.length < 2) return json({ error: 'Responda as perguntas para continuar' }, 400);
+          await env.DB.prepare('UPDATE accounts SET niche=?, quiz=? WHERE id=?').bind(niche, JSON.stringify(b.quiz ?? {}).slice(0, 1000), acct).run();
+          return json({ ok: true });
+        }
+
         if (p === '/api/me') {
           const a = await env.DB.prepare('SELECT name,email,niche,auto_answer FROM accounts WHERE id=?').bind(acct).first<{ name: string; email: string; niche: string; auto_answer: number }>();
           if (!a) return json({ error: 'Entre na sua conta' }, 401);
