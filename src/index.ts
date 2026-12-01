@@ -6,6 +6,7 @@ import { accountId, checkPassword, clearCookie, hashPassword, sessionCookie, val
 import { safeEqual, signCallback, subscribeCard, subscribePix, type Address } from './applyfy.ts';
 import { draft } from './ai.ts';
 import { operations, syncCatalog } from './operations.ts';
+import { googleAuth, pendingGoogle, clearGooglePending } from './google-auth.ts';
 
 const json = (data: unknown, status = 200, headers: HeadersInit = {}) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', ...headers } });
 const attrs = 'Path=/; HttpOnly; Secure; SameSite=Lax';
@@ -59,6 +60,8 @@ const worker = {
     const url = new URL(req.url); const p = url.pathname;
     try {
       if (p === '/api/plans') return json({ plans: PLANS });
+      const googleResponse = await googleAuth(req, env);
+      if (googleResponse) return googleResponse;
 
       const wh = p.match(/^\/api\/applyfy\/webhook\/([^/]+)\/([a-f0-9]+)$/);
       if (wh && req.method === 'POST') {
@@ -69,7 +72,9 @@ const worker = {
 
       if (p === '/api/signup' && req.method === 'POST') {
         const b = (await req.json()) as Record<string, string>;
-        const name = String(b.name ?? '').trim(), email = String(b.email ?? '').trim().toLowerCase(), phone = digits(b.phone), cpf = digits(b.cpf), pw = String(b.password ?? '');
+        const google = b.google ? await pendingGoogle(req, env) : null;
+        if (b.google && (!google || req.headers.get('origin') !== new URL(env.APP_URL).origin)) return json({ error: 'Confirme sua conta Google novamente.' }, 401);
+        const name = String(b.name ?? '').trim(), email = google ? google.email : String(b.email ?? '').trim().toLowerCase(), phone = digits(b.phone), cpf = digits(b.cpf), pw = google ? crypto.randomUUID() + crypto.randomUUID() : String(b.password ?? '');
         if (name.length < 3) return json({ error: 'Informe seu nome completo' }, 400);
         if (!validEmail(email)) return json({ error: 'E-mail inválido' }, 400);
         if (phone.length < 10 || phone.length > 11) return json({ error: 'Telefone inválido' }, 400);
@@ -78,9 +83,14 @@ const worker = {
         const exists = await env.DB.prepare('SELECT 1 FROM accounts WHERE email=?').bind(email).first();
         if (exists) return json({ error: 'Já existe uma conta com esse e-mail. Entre.' }, 409);
         const { salt, hash } = await hashPassword(pw); const id = crypto.randomUUID();
-        await env.DB.prepare('INSERT INTO accounts (id,name,email,phone,document,pass_salt,pass_hash,niche,quiz,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)')
-          .bind(id, name, email, phone, cpf, salt, hash, String(b.niche ?? '').slice(0, 80), JSON.stringify(b.quiz ?? {}).slice(0, 1000), Date.now()).run();
-        return json({ ok: true }, 200, { 'set-cookie': await sessionCookie(env, id) });
+        const create = env.DB.prepare('INSERT INTO accounts (id,name,email,phone,document,pass_salt,pass_hash,niche,quiz,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)')
+          .bind(id, name, email, phone, cpf, salt, hash, String(b.niche ?? '').slice(0, 80), JSON.stringify(b.quiz ?? {}).slice(0, 1000), Date.now());
+        if (google) await env.DB.batch([create, env.DB.prepare('INSERT INTO google_identities (google_sub,account_id,created_at) VALUES (?,?,?)').bind(google.sub, id, Date.now())]);
+        else await create.run();
+        const headers = new Headers({ 'content-type': 'application/json', 'cache-control': 'no-store' });
+        headers.append('set-cookie', await sessionCookie(env, id));
+        if (google) headers.append('set-cookie', clearGooglePending());
+        return new Response(JSON.stringify({ ok: true }), { headers });
       }
       if (p === '/api/login' && req.method === 'POST') {
         const b = (await req.json()) as Record<string, string>;

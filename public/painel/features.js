@@ -8,7 +8,7 @@ window.starkFeatures = function (app) {
   var oldHome = V.inicio;
   V.inicio = function (m) {
     oldHome(m);
-    m.insertAdjacentHTML('afterbegin', '<div class="workspace-banner"><div><div class="eyebrow">Sua operação, em um lugar</div><h2>O próximo passo da sua loja.</h2><p>Encontre produtos, cuide da margem e acompanhe cada entrega.</p></div>' + logo + '</div>');
+    m.insertAdjacentHTML('afterbegin', '<div class="workspace-banner"><div><h2>O próximo passo da sua loja.</h2><p>Encontre produtos, cuide da margem e acompanhe cada entrega.</p></div>' + logo + '</div>');
     m.insertAdjacentHTML('beforeend', '<h2 class="section-title">Tudo para sua rotina</h2><div class="tool-grid">' + [
       ['fornecedores', 'Importação em 1 clique', 'Fotos reais dos anúncios e reputação do fornecedor.'],
       ['calculadora', 'Calculadora mágica', 'Preço sugerido com custos, taxas e margem líquida.'],

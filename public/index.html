@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="/light.css">
 <link rel="stylesheet" href="/workflow.css?v=20261201-stark-blue">
 <link rel="stylesheet" href="/pricing.css?v=1">
+<link rel="stylesheet" href="/suppliers.css?v=1">
 </head><body>
 
 <section class="vsl" aria-label="Vídeo de apresentação">
@@ -114,17 +115,37 @@
   <div class="fb-nav"><button type="button" id="fbp" aria-label="Anterior">←</button><div class="fb-dots" id="fbd"></div><button type="button" id="fbn" aria-label="Próximo">→</button></div></div>
 </div></section>
 
-<section class="sec" id="fornecedores"><div class="wrap">
- <p class="eyebrow">FORNECEDORES</p>
- <h2>A Stark encontra o fornecedor <span>e conecta à sua loja.</span></h2>
- <p class="lp-intro">Você não precisa procurar quem vende. A Stark busca fornecedores de boa reputação, liga cada produto à sua loja e organiza a entrega até o cliente.</p>
- <ol class="sup-flow" aria-label="Como a Stark conecta fornecedor, loja e entrega">
-  <li><span class="sf-n">1</span><h3>Procura</h3><p>Analisa fornecedores do Mercado Livre e mantém só os de boa reputação (Gold ou Platinum, 95%+ de avaliações positivas).</p><div class="sf-ui"><b>Fornecedor aprovado</b><small>Reputação Platinum · 98/100</small></div></li>
-  <li><span class="sf-n">2</span><h3>Conecta</h3><p>Liga o produto do fornecedor ao anúncio da sua loja, com custo e estoque acompanhados.</p><div class="sf-ui"><b>Fornecedor → Sua loja</b><small>Custo e estoque sincronizados</small></div></li>
-  <li><span class="sf-n">3</span><h3>Organiza a entrega</h3><p>Quando o pedido entra, a Stark reúne os dados de entrega do cliente para o fornecedor enviar.</p><div class="sf-ui"><b>Pedido #2041 pronto</b><small>Dados de entrega reunidos</small></div></li>
-  <li><span class="sf-n">4</span><h3>Acompanha</h3><p>Você vê o status de cada envio até o produto chegar na mão do cliente.</p><div class="sf-ui ok"><b>A caminho · Entregue</b><small>Rastreamento no painel</small></div></li>
+<section class="sec" id="fornecedores" aria-labelledby="supplier-title"><div class="wrap">
+ <div class="supplier-heading"><h2 id="supplier-title">Um bom fornecedor.<br><span>Uma conexão que simplifica tudo.</span></h2><p>A Stark encontra fornecedores no Mercado Livre e vincula o produto ao seu catálogo. Da origem ao pedido, você acompanha tudo no mesmo lugar.</p></div>
+ <div class="supplier-stage" role="group" aria-label="Exemplo de conexão entre fornecedor, Stark e sua loja">
+  <article class="supplier-sheet supplier-source">
+   <div class="supplier-sheet-top"><img src="/integracoes-logos/mercadolivre.png" alt="Mercado Livre" width="100" height="26" loading="lazy"><span>Anúncio de origem</span></div>
+   <div class="supplier-product"><img src="/shots/products/headphones.jpg" alt="Headphone preto do fornecedor" width="96" height="96" loading="lazy"><div><small>Produto do fornecedor</small><h3>Headphone Bluetooth</h3><p>Cor: preto · Sem fio</p></div></div>
+   <div class="supplier-reputation"><div><strong>MercadoLíder Platinum</strong><span>Exemplo</span></div><div class="supplier-rating" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><p>Reputação analisada pela Stark</p></div>
+   <dl class="supplier-metrics"><div><dt>Avaliações positivas</dt><dd>98%</dd></div><div><dt>Vendas concluídas</dt><dd>+1.000</dd></div></dl>
+   <div class="supplier-sheet-foot">Fornecedor dentro dos critérios de seleção</div>
+  </article>
+  <div class="supplier-bridge">
+   <div class="supplier-transfer" aria-hidden="true"><i></i></div>
+   <div class="supplier-hub"><img src="/stark-logo.png" alt="Stark" width="76" height="22" loading="lazy"><span>Conexão do produto</span></div>
+   <p>Fotos e descrição<br>Custo e disponibilidade</p>
+   <div class="supplier-transfer supplier-transfer-out" aria-hidden="true"><i></i></div>
+   <span class="supplier-connected">Produto vinculado</span>
+  </div>
+  <article class="supplier-sheet supplier-destination">
+   <div class="supplier-sheet-top"><strong>Sua loja</strong><span class="supplier-status">No catálogo</span></div>
+   <div class="supplier-product"><img src="/shots/products/headphones.jpg" alt="Mesmo headphone no catálogo da loja" width="96" height="96" loading="lazy"><div><small>Pronto para sua revisão</small><h3>Headphone Bluetooth</h3><p>Fotos e descrição importadas</p></div></div>
+   <dl class="supplier-data"><div><dt>Origem do produto</dt><dd>Fornecedor vinculado</dd></div><div><dt>Custo do fornecedor</dt><dd>Acompanhado no painel</dd></div><div><dt>Sincronização de estoque</dt><dd>Você ativa por produto</dd></div></dl>
+   <div class="supplier-sheet-foot">Você define o preço e publica na sua loja</div>
+  </article>
+  <div class="supplier-order"><div><strong>Vendeu? O próximo passo já está organizado.</strong><span>Pedido, dados de entrega e link do fornecedor reunidos no painel.</span></div><ol aria-label="Etapas após a venda"><li>Pedido recebido</li><li>Você faz a compra</li><li>Acompanha o envio</li></ol></div>
+ </div>
+ <ol class="supplier-explainer">
+  <li><span>01</span><div><h3>Uma seleção com critérios.</h3><p>Fornecedores Gold ou Platinum, com pelo menos 500 vendas e 95% de avaliações positivas.</p></div></li>
+  <li><span>02</span><div><h3>O mesmo produto, conectado.</h3><p>Importe o anúncio e acompanhe o custo de origem. Ative a sincronização de estoque quando quiser.</p></div></li>
+  <li><span>03</span><div><h3>Do pedido à entrega.</h3><p>A Stark organiza os dados. Você finaliza a compra com o fornecedor e acompanha o rastreamento no painel.</p></div></li>
  </ol>
- <p class="sup-note">Exemplos ilustrativos. Você também pode cadastrar no painel os fornecedores com quem já trabalha.</p>
+ <p class="supplier-disclosure">Demonstração ilustrativa, com dados de exemplo. Você também pode cadastrar os fornecedores com quem já trabalha. A Stark é independente do Mercado Livre.</p>
 </div></section>
 
 <section class="sec panel" id="planos"><div class="wrap">
@@ -151,7 +172,6 @@
 </main>
 
 <footer><div class="wrap"><img src="/stark-logo.png" alt="Stark" width="66" height="20"><a href="/entrar" style="color:inherit;text-decoration:underline">Entrar</a><span>Stark Fornecedores. Não somos afiliados ao Mercado Livre. Marcas pertencem aos respectivos donos.</span></div></footer>
-<div class="dock" id="dock"><a class="btn" href="#planos">Ver planos <span aria-hidden="true">↓</span></a></div>
 <script>
 (function(){
  var v=document.getElementById('v'),s=document.getElementById('snd'),ic=document.getElementById('sndi');
@@ -163,9 +183,6 @@ var vb=document.getElementById('vb');v.addEventListener('timeupdate',function(){
  
 
 
- var dock=document.getElementById('dock'),buy=document.getElementById('buy');
- var vs=document.querySelector('.vsl');
- new IntersectionObserver(function(e){dock.classList.toggle('show',!e[0].isIntersecting)},{threshold:.2}).observe(vs);
 })();
 </script>
 <script src="/landing.js?v=20261201-clean"></script>
