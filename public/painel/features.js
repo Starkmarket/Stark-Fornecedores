@@ -88,4 +88,25 @@ window.starkFeatures = function (app) {
       list.innerHTML = data[0].plans.map(function (p) { return '<article class="plan-card ' + (p.highlight ? 'featured' : '') + '"><span class="badge">' + (current && current.plan === p.id ? 'Seu plano atual' : p.highlight ? 'Para crescer' : 'Stark') + '</span><h2 class="section-title">' + esc(p.name) + '</h2><p class="m">' + esc(p.tagline) + '</p><div class="price">' + money(p.price_cents / 100) + '<small class="m"> /mês</small></div><ul>' + p.details.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul><a class="btn btn--ghost" href="#conta">Ver minha assinatura</a></article>'; }).join('') + '<p class="m">A troca de uma assinatura ativa precisa ser tratada pelo suporte. Nenhuma nova cobrança será criada por esta tela.</p>';
     }).catch(function (e) { failure(list, e); });
   };
+
+  /* ---------- Integrações ---------- */
+  V.integracoes = function (m) {
+    var chans = [
+      ['Mercado Livre', 'Publique anúncios, receba pedidos e responda perguntas pela sua conta.', '/mercado-livre.png', 'M', true],
+      ['Shopee', 'Venda os mesmos produtos na Shopee com pedidos no mesmo painel.', '', 'S', false],
+      ['Shopify', 'Conecte sua loja Shopify e sincronize catálogo e pedidos.', '/integracoes-logos/shopify.png', 'S', false],
+      ['Nuvemshop', 'Leve seus produtos para a Nuvemshop e acompanhe as vendas.', '/integracoes-logos/nuvemshop.png', 'N', false],
+      ['Amazon', 'Anuncie na Amazon e centralize a operação na Stark.', '', 'A', false]
+    ];
+    function card(c, on) {
+      var lg = c[2] ? '<img src="' + c[2] + '" alt="' + esc(c[0]) + '" loading="lazy">' : esc(c[3]);
+      var st = c[4] ? (on ? '<span class="dot on">Conectado</span>' : '<span class="dot">Não conectado</span>') : '<span class="dot">Em breve</span>';
+      var bt = c[4] ? '<a class="btn' + (on ? ' btn--ghost' : '') + '" href="/api/ml/auth">' + (on ? 'Reconectar' : 'Conectar') + '</a>' : '<button class="btn btn--ghost" type="button" disabled>Em breve</button>';
+      return '<div class="integ"><div class="hd"><span class="lg">' + lg + '</span><div><div class="nm">' + esc(c[0]) + '</div>' + st + '</div></div><p>' + esc(c[1]) + '</p><div class="ft">' + bt + '</div></div>';
+    }
+    m.innerHTML = head('Integrações') + intro('Conecte os canais onde você vende. A Stark centraliza produtos, pedidos e entregas em um lugar só.') + '<div class="integ-grid" id="ig"></div><div class="note-line">Mercado Livre já funciona. Shopee, Shopify, Nuvemshop e Amazon estão a caminho e vão aparecer aqui quando forem liberados.</div>';
+    function draw(on) { document.getElementById('ig').innerHTML = chans.map(function (c) { return card(c, on); }).join(''); }
+    draw(false);
+    api('/api/dashboard').then(function (d) { if (m.isConnected) draw(!!d.connected); }).catch(function () {});
+  };
 };
