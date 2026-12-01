@@ -1,7 +1,8 @@
 import { merchantToken, mlGet, type Env } from './ml.ts';
+import { notify } from './notify.ts';
 
 const json = (data: unknown, status = 200) => Response.json(data, { status });
-export type MonitoredItem = { id: string; merchant_id: string; source_item_id: string; source_price: number; published_item_id: string | null; stock_sync: number };
+export type MonitoredItem = { id: string; merchant_id: string; source_item_id: string; source_price: number; published_item_id: string | null; stock_sync: number; title?: string; source_stock?: number | null };
 
 export async function operationsReady(env: Env): Promise<boolean> {
   const state = await env.DB.prepare(`SELECT (
@@ -29,6 +30,9 @@ export async function syncItem(env: Env, row: MonitoredItem) {
     }
     await env.DB.prepare('UPDATE catalog SET previous_price=CASE WHEN source_price<>? THEN source_price ELSE previous_price END,source_price=?,source_stock=?,checked_at=?,sync_error=NULL WHERE id=? AND merchant_id=?')
       .bind(source.price, source.price, stock, Date.now(), row.id, row.merchant_id).run();
+    const day = new Date().toISOString().slice(0, 10);
+    if (row.title && source.price > row.source_price) await notify(env, row.merchant_id, 'cost_up', { ref: day, data: { title: row.title, from: row.source_price, to: source.price } });
+    if (row.title && stock === 0 && (row.source_stock ?? 1) > 0) await notify(env, row.merchant_id, 'out_of_stock', { ref: day, data: { title: row.title } });
     return true;
   } catch (error) {
     await env.DB.prepare('UPDATE catalog SET checked_at=?,sync_error=? WHERE id=? AND merchant_id=?')
@@ -105,6 +109,6 @@ async function mySuppliers(req: Request, env: Env, acct: string, p: string): Pro
 
 export async function syncCatalog(env: Env) {
   if (!(await operationsReady(env))) return;
-  const rows = (await env.DB.prepare("SELECT c.id,c.merchant_id,c.source_item_id,c.source_price,c.published_item_id,c.stock_sync FROM catalog c JOIN subscriptions s ON s.account_id=c.merchant_id JOIN ml_connections m ON m.account_id=c.merchant_id WHERE s.status='active' AND s.paid_until>? ORDER BY COALESCE(c.checked_at,0) ASC LIMIT 20").bind(Date.now() - 3 * 86400000).all()).results as MonitoredItem[];
+  const rows = (await env.DB.prepare("SELECT c.id,c.merchant_id,c.source_item_id,c.source_price,c.published_item_id,c.stock_sync,c.title,c.source_stock FROM catalog c JOIN subscriptions s ON s.account_id=c.merchant_id JOIN ml_connections m ON m.account_id=c.merchant_id WHERE s.status='active' AND s.paid_until>? ORDER BY COALESCE(c.checked_at,0) ASC LIMIT 20").bind(Date.now() - 3 * 86400000).all()).results as MonitoredItem[];
   for (const row of rows) await syncItem(env, row);
 }

@@ -32,11 +32,11 @@ export async function sendReset(env: Env, email: string): Promise<void> {
 }
 
 /** Troca a senha se o token for válido. Devolve true em caso de sucesso. */
-export async function applyReset(env: Env, token: string, password: string): Promise<boolean> {
-  if (!/^[a-f0-9]{64}$/.test(token)) return false;
+export async function applyReset(env: Env, token: string, password: string): Promise<string | null> {
+  if (!/^[a-f0-9]{64}$/.test(token)) return null;
   const h = await sha(token);
   const row = await env.DB.prepare('SELECT account_id,expires_at FROM password_resets WHERE token_hash=?').bind(h).first<{ account_id: string; expires_at: number }>();
-  if (!row || row.expires_at < Date.now()) return false;
+  if (!row || row.expires_at < Date.now()) return null;
   const { salt, hash } = await hashPassword(password);
   const stmts = [
     env.DB.prepare('UPDATE accounts SET pass_salt=?, pass_hash=? WHERE id=?').bind(salt, hash, row.account_id),
@@ -44,5 +44,5 @@ export async function applyReset(env: Env, token: string, password: string): Pro
   ];
   await env.DB.batch(stmts);
   try { await env.DB.prepare('UPDATE accounts SET email_verified=1 WHERE id=?').bind(row.account_id).run(); } catch { /* migração 0009 ausente */ }
-  return true;
+  return row.account_id;
 }

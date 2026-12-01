@@ -1,6 +1,7 @@
 import { notify } from './notify.ts';
+import { runLifecycle } from './lifecycle.ts';
 import { appToken, authUrl, exchangeCode, merchantToken, mlGet, mlPost, type Env } from './ml.ts';
-import { getCookie } from './session.ts';
+import { getCookie, readCookie } from './session.ts';
 import { isEligible, scoreSeller, type SellerReputation } from './score.ts';
 import { PLANS, planById, planAllows } from './plans.ts';
 import { applyReset, sendReset } from './reset.ts';
@@ -85,6 +86,13 @@ const worker = {
         return json({ ok: true });
       }
 
+      if (p === '/api/unsubscribe' && req.method === 'GET') {
+        const v = await readCookie(env.SESSION_SECRET, url.searchParams.get('t') ?? '');
+        const ok = Boolean(v?.startsWith('unsub:'));
+        if (ok) { try { await env.DB.prepare('UPDATE accounts SET mail_optout=1 WHERE id=?').bind(v!.slice(6)).run(); } catch { /* migração 0013 ausente */ } }
+        const msg = ok ? 'Pronto. Você não vai mais receber e-mails opcionais da Stark. Avisos de cobrança e segurança continuam chegando.' : 'Este link é inválido ou expirou.';
+        return new Response(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stark</title><body style="margin:0;font-family:Inter,Arial,sans-serif;background:#F6F8FB;color:#0B1B3A;display:grid;place-items:center;min-height:100vh"><div style="max-width:420px;margin:16px;background:#fff;border:1px solid #E3E8EF;border-radius:8px;padding:32px"><h1 style="margin:0 0 12px;font-size:22px">${ok ? 'Preferência salva' : 'Link inválido'}</h1><p style="margin:0 0 20px;color:#3C4A66;line-height:1.6">${msg}</p><a href="/" style="display:block;text-align:center;background:#2563EB;color:#fff;text-decoration:none;font-weight:600;padding:14px;border-radius:6px">Ir para a Stark</a></div>`, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+      }
       if (p === '/api/signup' && req.method === 'POST') {
         const b = (await req.json()) as Record<string, string>;
         const google = b.google ? await pendingGoogle(req, env) : null;
@@ -109,6 +117,7 @@ const worker = {
           const sent = await sendVerification(env, id, email, name);
           return json({ ok: true, verify: true, email, sent: sent === 'sent' }, 200, { 'cache-control': 'no-store' });
         }
+        await notify(env, id, 'welcome');
         const headers = new Headers({ 'content-type': 'application/json', 'cache-control': 'no-store' });
         headers.append('set-cookie', await sessionCookie(env, id));
         if (google) headers.append('set-cookie', clearGooglePending());
@@ -127,6 +136,7 @@ const worker = {
         if (!acct) return Response.redirect(`${env.APP_URL}/entrar/?verificacao=invalido`, 302);
         const h = new Headers({ location: `${env.APP_URL}/comecar/?email=confirmado`, 'cache-control': 'no-store' });
         h.append('set-cookie', await sessionCookie(env, acct));
+        await notify(env, acct, 'welcome');
         return new Response(null, { status: 302, headers: h });
       }
       if (p === '/api/resend-verification' && req.method === 'POST') {
@@ -148,7 +158,9 @@ const worker = {
         const b = (await req.json().catch(() => ({}))) as Record<string, string>;
         const pw = String(b.password ?? '');
         if (pw.length < 8 || pw.length > 128) return json({ error: 'A senha precisa de 8 caracteres ou mais' }, 400);
-        if (!(await applyReset(env, String(b.token ?? ''), pw))) return json({ error: 'Este link expirou ou já foi usado. Peça um novo.' }, 400);
+        const who = await applyReset(env, String(b.token ?? ''), pw);
+        if (!who) return json({ error: 'Este link expirou ou já foi usado. Peça um novo.' }, 400);
+        await notify(env, who, 'password_changed', { ref: String(Date.now()) });
         return json({ ok: true });
       }
       if (p === '/api/logout') return json({ ok: true }, 200, { 'set-cookie': clearCookie() });
@@ -407,6 +419,7 @@ const worker = {
   /** Cron (a cada 5 min): responde perguntas das contas com atendimento automático ligado. */
   async scheduled(_e: ScheduledController, env: Env): Promise<void> {
     await cleanupLimits(env);
+    if (new Date().getUTCMinutes() < 5) await runLifecycle(env);
     try { await syncCatalog(env); }
     catch (e) { console.error('[catalog-sync]', e instanceof Error ? e.message : e); }
     const rows = (await env.DB.prepare('SELECT a.id FROM accounts a JOIN subscriptions s ON s.account_id=a.id JOIN ml_connections m ON m.account_id=a.id WHERE a.auto_answer=1 AND s.status=\'active\' LIMIT 50').all()).results as { id: string }[];
