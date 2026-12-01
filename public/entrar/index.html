@@ -1,20 +1,84 @@
 <!doctype html>
 <html lang="pt-BR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Entrar · Stark Fornecedores</title><meta name="theme-color" content="#0A0A0A"><link rel="icon" href="/favicon.png">
+<title>Entrar · Stark Fornecedores</title><meta name="theme-color" content="#F6F8FD"><link rel="icon" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css">
-<style>#google-login[hidden]{display:none}</style>
-</head><body class="flowpage">
-<div class="flowtop"><a href="/"><img src="/stark-logo.png" alt="Stark" width="70" height="20"></a><a href="/comecar/">Criar conta</a></div>
-<div class="flowbody"><form class="fcard" id="f"><h1>Entrar</h1><p class="sub">Acesse o painel da sua loja.</p>
-<a class="btn btn--ghost" id="google-login" href="/api/auth/google/start" style="width:100%;margin-bottom:22px" hidden>Continuar com Google</a>
-<div class="fld"><label for="e">E-mail</label><input id="e" type="email" autocomplete="email" inputmode="email" required></div>
-<div class="fld"><label for="p">Senha</label><input id="p" type="password" autocomplete="current-password" required></div>
-<div class="cta2"><button class="btn" id="b" type="submit">Entrar</button></div><div class="err" id="er" role="alert"></div></form></div>
+<style>
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:"Inter Tight",Inter,Arial,sans-serif;color:#0B1B3A;background:#F6F8FD;min-height:100dvh;-webkit-font-smoothing:antialiased}
+.auth{display:grid;grid-template-columns:1fr 1fr;min-height:100dvh}
+.left{display:flex;flex-direction:column;min-width:0;background:#F6F8FD}
+.left header{height:64px;padding:16px 32px;display:flex;justify-content:flex-end;align-items:center}
+.left header a{font-size:15px;font-weight:600;color:#1D4ED8;text-decoration:none}
+.center{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:12px 32px 40px}
+.brand{font-size:48px;font-weight:600;letter-spacing:-.075em;line-height:1;color:#0B1B3A;text-align:center;text-decoration:none;margin-bottom:18px}
+.brand span{display:block;font-size:15px;font-weight:400;letter-spacing:0;line-height:1.5;margin-top:14px;color:#33466B}
+.card{width:100%;max-width:400px;padding:32px;background:#fff;border:1px solid #C9D6EC;border-radius:16px;box-shadow:0 12px 36px rgba(30,64,140,.1)}
+.card h1{font-size:24px;font-weight:500;line-height:1.3;letter-spacing:-.02em;margin:0 0 20px}
+.f{display:block;width:100%;height:48px;border:1px solid #AFC0DE;border-radius:12px;background:#fff;padding:0 16px;font:inherit;font-size:16px;color:#0B1B3A;outline:none;margin-bottom:12px}
+.f::placeholder{color:#4A5E83}.f:focus{border-color:#2563EB;box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+.pw{position:relative}.pw .f{padding-right:84px}
+.pw button{position:absolute;right:10px;top:8px;border:0;background:transparent;font:inherit;font-size:13px;font-weight:600;color:#33466B;padding:6px 8px;border-radius:8px;cursor:pointer}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:48px;border:0;border-radius:999px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;text-decoration:none;transition:background .15s,transform .15s}
+.btn:active{transform:scale(.99)}
+.primary{background:#2563EB;color:#fff;box-shadow:0 10px 26px rgba(37,99,235,.25)}.primary:hover{background:#1D4ED8}
+.primary:disabled{cursor:wait;opacity:1;filter:saturate(.85)}
+.google{background:#0B1B3A;color:#fff}.google:hover{background:#142A55}
+.google[aria-disabled=true]{cursor:not-allowed}
+.line{display:flex;align-items:center;gap:12px;margin:14px 0;font-size:13px;color:#4A5E83}.line:before,.line:after{content:"";flex:1;height:1px;background:#D5E0F3}
+.sw{text-align:center;font-size:14px;color:#33466B;margin:14px 0 0}.sw a{color:#1D4ED8;font-weight:600;text-decoration:none}
+.err{color:#B4372D;font-size:14px;line-height:1.45;margin:0 0 12px}.err:empty{display:none}
+.ok{background:#E3EDFD;border-left:3px solid #2563EB;border-radius:0 12px 12px 0;padding:11px 14px;font-size:14px;margin:0 0 12px}
+.ghost{background:#fff;color:#0B1B3A;border:1px solid #AFC0DE;margin-bottom:12px;display:none}
+.note{font-size:13px;color:#33466B;margin:8px 0 0;text-align:center}
+.foot{font-size:13px;color:#33466B;margin-top:16px}
+.right{position:relative;background:#0B1B3A;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:64px;min-height:100dvh}
+.right h2{font-size:clamp(34px,3.6vw,52px);font-weight:600;letter-spacing:-.045em;line-height:1.08;margin:0 0 18px;max-width:520px}
+.right p{font-size:17px;line-height:1.6;color:#E3EAF8;max-width:460px;margin:0 0 36px}
+.right ul{list-style:none;margin:0 0 40px;padding:0;display:grid;gap:14px;max-width:460px}
+.right li{display:flex;gap:12px;font-size:16px;color:#fff}.right li:before{content:"✓";color:#7FB0FF;font-weight:700}
+.logos{display:flex;flex-wrap:wrap;gap:8px}.logos img{height:40px;width:82px;object-fit:contain;padding:8px 10px;border:1px solid #3A5384;border-radius:10px;background:#0B1B3A}
+@media(max-width:860px){.auth{grid-template-columns:1fr}.right{display:none}.left header{padding:18px 20px;height:64px}.center{padding:8px 20px 32px}.brand{font-size:44px}.card{padding:26px 22px}}
+</style>
+</head><body>
+<main class="auth">
+ <section class="left">
+  <header><a href="/comecar/">Criar conta</a></header>
+  <div class="center">
+   <a class="brand" href="/" aria-label="Stark, voltar ao início">stark<span>Sua loja vendendo no automático.</span></a>
+   <form class="card" id="f" novalidate>
+    <h1>Entre para acessar o seu painel</h1>
+    <div class="ok" id="okm" hidden></div>
+    <input class="f" id="e" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="E-mail" aria-label="E-mail" required>
+    <div class="pw"><input class="f" id="p" type="password" autocomplete="current-password" maxlength="128" placeholder="Senha" aria-label="Senha" required><button type="button" id="sp">Mostrar</button></div>
+    <div class="err" id="er" role="alert"></div>
+    <button class="btn ghost" id="rs" type="button">Reenviar e-mail de confirmação</button>
+    <button class="btn primary" id="b" type="submit">Entrar</button>
+    <p class="sw">Primeira vez na Stark? <a href="/comecar/">Crie sua conta</a></p>
+    <div class="line">ou</div>
+    <a class="btn google" id="google-login" href="/api/auth/google/start"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.3l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5Z"/><path fill="#FBBC05" d="M10.5 28.6A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.9-4.6l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.7l7.9-6.1Z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.1C6.5 42.6 14.6 48 24 48Z"/></svg>Continuar com o Google</a>
+    <p class="note" id="gn" hidden>Login com Google disponível após a ativação. Por enquanto, use e-mail e senha.</p>
+   </form>
+   <p class="foot">Seu negócio. Seu espaço. Stark.</p>
+  </div>
+ </section>
+ <aside class="right" aria-label="Sobre a Stark">
+  <h2>Menos tarefas. Mais espaço para crescer.</h2>
+  <p>A Stark procura os produtos, conecta o fornecedor, publica na sua loja e cuida do atendimento.</p>
+  <ul><li>Encontre o que vender</li><li>Prepare seu catálogo em minutos</li><li>Acompanhe pedidos e entregas</li></ul>
+  <div class="logos"><img src="/integracoes-logos/mercadolivre.png" alt="Mercado Livre"><img src="/integracoes-logos/shopee.png" alt="Shopee"><img src="/integracoes-logos/shopify.png" alt="Shopify"><img src="/integracoes-logos/nuvemshop.png" alt="Nuvemshop"><img src="/integracoes-logos/amazon.png" alt="Amazon"></div>
+ </aside>
+</main>
 <script>
-fetch('/api/auth/google/status').then(function(r){return r.json()}).then(function(d){if(d.enabled)document.getElementById('google-login').hidden=false}).catch(function(){});
-document.getElementById('f').onsubmit=function(e){e.preventDefault();var b=document.getElementById('b'),er=document.getElementById('er');b.disabled=true;er.textContent='';
- fetch('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:document.getElementById('e').value,password:document.getElementById('p').value})}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||'Erro');location.href='/painel/'})}).catch(function(x){er.textContent=x.message;b.disabled=false})};
+var q=new URLSearchParams(location.search),okm=document.getElementById('okm'),er=document.getElementById('er'),rs=document.getElementById('rs'),pw=document.getElementById('p');
+if(q.get('verificacao')==='invalido')er.textContent='Este link de confirmação expirou ou já foi usado. Entre com sua senha para pedir um novo.';
+var ge=q.get('google_error');if(ge)er.textContent=({existing:'Este e-mail já tem conta com senha. Entre com e-mail e senha.',canceled:'Login cancelado. Tente novamente.',unavailable:'O login com Google ainda não foi ativado.'})[ge]||'Não foi possível entrar com Google. Tente novamente.';
+fetch('/api/auth/google/status').then(function(r){return r.json()}).then(function(d){if(!d.enabled){var a=document.getElementById('google-login');a.setAttribute('aria-disabled','true');a.removeAttribute('href');a.style.opacity='.75';document.getElementById('gn').hidden=false}}).catch(function(){});
+document.getElementById('sp').onclick=function(){var s=pw.type==='password';pw.type=s?'text':'password';this.textContent=s?'Ocultar':'Mostrar'};
+document.getElementById('f').onsubmit=function(e){e.preventDefault();var b=document.getElementById('b');er.textContent='';rs.style.display='none';okm.hidden=true;
+ var em=document.getElementById('e').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){er.textContent='Informe um e-mail válido.';return}if(!pw.value){er.textContent='Informe a sua senha.';return}
+ b.disabled=true;b.textContent='Verificando...';
+ fetch('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:em,password:pw.value})}).then(function(r){return r.json().catch(function(){return {}}).then(function(d){if(!r.ok){var x=new Error(d.error||'Erro '+r.status);x.code=d.code;throw x}location.href='/painel/'})}).catch(function(x){er.textContent=x.message;if(x.code==='unverified')rs.style.display='flex';b.disabled=false;b.textContent='Entrar'})};
+rs.onclick=function(){rs.disabled=true;fetch('/api/resend-verification',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:document.getElementById('e').value})}).then(function(){okm.textContent='Se o e-mail existir e ainda não foi confirmado, enviamos um novo link. Verifique também o spam.';okm.hidden=false;setTimeout(function(){rs.disabled=false},30000)})};
 </script></body></html>

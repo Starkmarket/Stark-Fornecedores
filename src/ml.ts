@@ -4,7 +4,7 @@ const AUTH = 'https://auth.mercadolivre.com.br/authorization';
 export type Env = {
   DB: D1Database; ASSETS: Fetcher; APP_URL: string;
   ML_CLIENT_ID: string; ML_CLIENT_SECRET: string; SESSION_SECRET: string;
-  GOOGLE_CLIENT_ID?: string; GOOGLE_CLIENT_SECRET?: string;
+  RESEND_API_KEY?: string; EMAIL_FROM?: string; GOOGLE_CLIENT_ID?: string; GOOGLE_CLIENT_SECRET?: string;
   APPLYFY_PUBLIC_KEY?: string; APPLYFY_SECRET_KEY?: string; ANTHROPIC_API_KEY?: string; ANTHROPIC_MODEL?: string;
 };
 

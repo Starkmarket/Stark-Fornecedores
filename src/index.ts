@@ -6,6 +6,7 @@ import { accountId, checkPassword, clearCookie, hashPassword, sessionCookie, val
 import { safeEqual, signCallback, subscribeCard, subscribePix, type Address } from './applyfy.ts';
 import { draft } from './ai.ts';
 import { operations, syncCatalog } from './operations.ts';
+import { consumeToken, mailConfigured, sendVerification, verifyReady } from './verify.ts';
 import { googleAuth, pendingGoogle, clearGooglePending } from './google-auth.ts';
 
 const json = (data: unknown, status = 200, headers: HeadersInit = {}) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', ...headers } });
@@ -83,10 +84,17 @@ const worker = {
         const exists = await env.DB.prepare('SELECT 1 FROM accounts WHERE email=?').bind(email).first();
         if (exists) return json({ error: 'Já existe uma conta com esse e-mail. Entre.' }, 409);
         const { salt, hash } = await hashPassword(pw); const id = crypto.randomUUID();
-        const create = env.DB.prepare('INSERT INTO accounts (id,name,email,phone,document,pass_salt,pass_hash,niche,quiz,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)')
-          .bind(id, name, email, phone, cpf, salt, hash, String(b.niche ?? '').slice(0, 80), JSON.stringify(b.quiz ?? {}).slice(0, 1000), Date.now());
+        const needVerify = !google && (await verifyReady(env)) && mailConfigured(env);
+        const hasCol = await verifyReady(env);
+        const create = hasCol
+          ? env.DB.prepare('INSERT INTO accounts (id,name,email,phone,document,pass_salt,pass_hash,niche,quiz,created_at,email_verified) VALUES (?,?,?,?,?,?,?,?,?,?,?)').bind(id, name, email, phone, cpf, salt, hash, String(b.niche ?? '').slice(0, 80), JSON.stringify(b.quiz ?? {}).slice(0, 1000), Date.now(), needVerify ? 0 : 1)
+          : env.DB.prepare('INSERT INTO accounts (id,name,email,phone,document,pass_salt,pass_hash,niche,quiz,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)').bind(id, name, email, phone, cpf, salt, hash, String(b.niche ?? '').slice(0, 80), JSON.stringify(b.quiz ?? {}).slice(0, 1000), Date.now());
         if (google) await env.DB.batch([create, env.DB.prepare('INSERT INTO google_identities (google_sub,account_id,created_at) VALUES (?,?,?)').bind(google.sub, id, Date.now())]);
         else await create.run();
+        if (needVerify) {
+          const sent = await sendVerification(env, id, email, name);
+          return json({ ok: true, verify: true, email, sent: sent === 'sent' }, 200, { 'cache-control': 'no-store' });
+        }
         const headers = new Headers({ 'content-type': 'application/json', 'cache-control': 'no-store' });
         headers.append('set-cookie', await sessionCookie(env, id));
         if (google) headers.append('set-cookie', clearGooglePending());
@@ -94,9 +102,27 @@ const worker = {
       }
       if (p === '/api/login' && req.method === 'POST') {
         const b = (await req.json()) as Record<string, string>;
-        const a = await env.DB.prepare('SELECT id,pass_salt,pass_hash FROM accounts WHERE email=?').bind(String(b.email ?? '').trim().toLowerCase()).first<{ id: string; pass_salt: string; pass_hash: string }>();
+        const vr = await verifyReady(env);
+        const a = await env.DB.prepare(`SELECT id,name,email,pass_salt,pass_hash${vr ? ',email_verified' : ''} FROM accounts WHERE email=?`).bind(String(b.email ?? '').trim().toLowerCase()).first<{ id: string; name: string; email: string; pass_salt: string; pass_hash: string; email_verified?: number }>();
         if (!a || !(await checkPassword(String(b.password ?? ''), a.pass_salt, a.pass_hash))) return json({ error: 'E-mail ou senha incorretos' }, 401);
+        if (vr && a.email_verified === 0) return json({ error: 'Confirme seu e-mail para entrar. Enviamos um link para a sua caixa de entrada.', code: 'unverified', email: a.email }, 403);
         return json({ ok: true }, 200, { 'set-cookie': await sessionCookie(env, a.id) });
+      }
+      if (p === '/api/verify-email' && req.method === 'GET') {
+        const acct = await consumeToken(env, new URL(req.url).searchParams.get('token') ?? '');
+        if (!acct) return Response.redirect(`${env.APP_URL}/entrar/?verificacao=invalido`, 302);
+        const h = new Headers({ location: `${env.APP_URL}/comecar/?email=confirmado`, 'cache-control': 'no-store' });
+        h.append('set-cookie', await sessionCookie(env, acct));
+        return new Response(null, { status: 302, headers: h });
+      }
+      if (p === '/api/resend-verification' && req.method === 'POST') {
+        const b = (await req.json().catch(() => ({}))) as Record<string, string>;
+        const email = String(b.email ?? '').trim().toLowerCase();
+        if (validEmail(email) && (await verifyReady(env)) && mailConfigured(env)) {
+          const a = await env.DB.prepare('SELECT id,name FROM accounts WHERE email=? AND email_verified=0').bind(email).first<{ id: string; name: string }>();
+          if (a) await sendVerification(env, a.id, email, a.name);
+        }
+        return json({ ok: true });
       }
       if (p === '/api/logout') return json({ ok: true }, 200, { 'set-cookie': clearCookie() });
 
