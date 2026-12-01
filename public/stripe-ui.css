@@ -1,0 +1,21 @@
+/* Botões no estilo Stripe: cantos 6px, linha fina, sombra mínima, mesma altura. Carregar por último. */
+:root{--sr:6px;--sh:46px}
+.btn,.btn--ghost,.btn--sm,.cta2 .btn,.dock .btn,.landing-content .btn,.vsl .vauth a,.vwrap .btn,.vsl .ui .btn,
+.tab,.tabsx button,.ftabs button,.chip2,.fb-nav button,.pw button,.google,.back,
+.pl .btn,#planos .pl .btn,.ghost,.primary{border-radius:var(--sr)!important}
+.btn,.cta2 .btn,.dock .btn,.landing-content .btn,.vwrap .btn,.vsl .ui .btn{min-height:var(--sh);font-weight:600;font-size:15px;box-shadow:0 1px 2px rgba(11,27,58,.22)!important;letter-spacing:0}
+.btn:not(.btn--ghost):not(.ghost):hover{box-shadow:0 1px 3px rgba(11,27,58,.28)!important}
+.btn--sm{min-height:36px;font-size:13.5px;padding:0 14px}
+.btn--ghost,.btn.ghost{background:#fff;color:var(--text,#0B1B3A);border:1px solid var(--line2,#AFC0DE);box-shadow:0 1px 1px rgba(11,27,58,.06)!important}
+.btn--ghost:hover,.btn.ghost:hover{border-color:var(--text,#0B1B3A)}
+.dock .btn{transform:none}
+.vsl .vauth a{height:40px;box-shadow:0 1px 2px rgba(11,27,58,.25)}
+.vsl .va-in{box-shadow:none}
+.vsl .va-up{box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.tabsx button,.ftabs button,.chip2{padding:9px 16px}
+.fb-nav button{width:40px;height:40px}
+.sf-ch a,.sf-social a{border-radius:var(--sr)}
+@media(max-width:640px){.vsl .vauth a{height:36px}}
+#final .cta .btn{height:var(--sh)!important;min-height:var(--sh)!important;font-size:15px!important}
+input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{border-radius:var(--sr)!important}
+.card,.panel,.lcard{border-radius:10px}
