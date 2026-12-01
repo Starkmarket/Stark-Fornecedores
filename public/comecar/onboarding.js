@@ -9,7 +9,7 @@
  var el=$('#c');
  function prog(){$('#pg').style.width=((S.i+1)/STEPS.length*100)+'%';$('.prog').setAttribute('aria-valuenow',S.i+1);$('#progress-count').textContent=(S.i+1)+' de '+STEPS.length;$('#progress-label').textContent=S.i<6?'Seu perfil':S.i===6?'Seu plano de ação':S.i===7?'Sua conta':S.i===8?'Seu plano':'Pagamento';}
  function go(n){S.i=n;save();prog();render();window.scrollTo(0,0)}
- function api(p,b){return fetch(p,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{}).then(function(r){return r.json().catch(function(){return {}}).then(function(d){if(!r.ok)throw new Error(d.error||'Erro '+r.status);return d})})}
+ function api(p,b){return fetch(p,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{}).then(function(r){return r.json().catch(function(){return {}}).then(function(d){if(!r.ok){var e=new Error(d.error||'Erro '+r.status);e.status=r.status;throw e}return d})})}
  function opts(list,cur,key){return '<div class="opts">'+list.map(function(o,i){return '<button type="button" class="opt'+(cur===o[0]?' on':'')+'" style="--i:'+i+'" data-k="'+key+'" data-v="'+esc(o[0])+'"><span class="rd"></span><span>'+esc(o[0])+(o[1]?'<small>'+esc(o[1])+'</small>':'')+'</span></button>'}).join('')+'</div>'}
  function nav(canNext,label,back){return '<div class="cta2"><button class="btn" id="nx" type="button"'+(canNext?'':' disabled style="opacity:.5"')+'>'+(label||'Continuar')+'</button>'+(back?'<button class="back" id="bk" type="button">Voltar</button>':'')+'</div><div class="err" id="er" role="alert"></div>'}
  function wire(next,back){var n=$('#nx');if(n)n.onclick=next;var b=$('#bk');if(b)b.onclick=back||function(){go(S.i-1)}}
@@ -112,7 +112,7 @@
    if(d.status==='active')return done();
    if(d.pix)return showPix(d.pix);
    waiting('Confirmando seu pagamento...');
-  }).catch(function(x){err(x.message);btn.disabled=false;btn.textContent=old})
+  }).catch(function(x){btn.disabled=false;btn.textContent=old;if(body.method==='card'&&x&&x.status===402)return refused(x.message,true);err(x.message)})
  }
  function showPix(px){
   var qr='';try{var q=qrcode(0,'M');q.addData(px.code);q.make();qr=q.createSvgTag({cellSize:4,margin:0,scalable:true}).replace('<svg','<svg class="qr"')}catch(e){}
@@ -126,11 +126,21 @@
  }
  function waiting(t){el.innerHTML='<div class="pixbox"><h1>'+esc(t)+'</h1><div class="wait"><i></i>Isso leva alguns segundos</div></div>';poll()}
  var tick;var timer;function poll(){clearInterval(timer);var n=0;timer=setInterval(function(){n++;api('/api/subscription/status').then(function(d){if(d.active){clearInterval(timer);done()}else if(d.status==='past_due'||d.status==='canceled'){clearInterval(timer)}}).catch(function(){});if(n>400)clearInterval(timer)},4000)}
+ function overlay(kind,inner){var o=document.getElementById('payov');if(o)o.remove();o=document.createElement('div');o.id='payov';o.className='payov '+kind;o.setAttribute('role',kind==='ok'?'status':'alert');o.setAttribute('aria-live','polite');o.innerHTML=inner;document.body.appendChild(o);return o}
+ var CHK='<svg class="pv-ic" width="38" height="38" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path class="pv-p" d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ var XIC='<svg class="pv-ic" width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path class="pv-p" d="M6 6l12 12" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path class="pv-p pv-p2" d="M18 6L6 18" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>';
  function done(){
-  clearInterval(timer);clearInterval(tick);var p=plan();
-  var conf='';for(var i=0;i<24;i++){conf+='<i style="--x:'+(Math.round(Math.random()*200-100))+'px;--r:'+(Math.round(Math.random()*720-360))+'deg;--d:'+(Math.random()*0.35).toFixed(2)+'s;--c:'+(['#2563EB','#0A0D14','#7DA2FF','#FFFFFF'][i%4])+'"></i>'}
-  el.innerHTML='<div class="ok-wrap"><div class="ok-conf" aria-hidden="true">'+conf+'</div><div class="ok-badge"><svg viewBox="0 0 52 52" aria-hidden="true"><circle class="ok-c" cx="26" cy="26" r="24"/><path class="ok-p" d="M15 27l7.5 7.5L37 19"/></svg></div><div class="ok-t" role="heading" aria-level="1">Pagamento confirmado</div><p class="sub ok-s">Sua assinatura da Stark está ativa. Enviamos o comprovante por e-mail.</p><div class="ok-sum"><div><span>Plano</span><b>Stark '+esc(p.name)+'</b></div><div><span>Valor</span><b>'+brl(p.price_cents)+' / mês</b></div><div><span>Forma de pagamento</span><b>'+(S.method==='pix'?'Pix':'Cartão de crédito')+'</b></div></div><a class="btn ok-b" href="/painel/">Ir para o painel</a><div class="ok-bar" aria-hidden="true"><i></i></div><small class="ok-n">Redirecionando em instantes…</small></div>';
-  setTimeout(function(){location.href='/painel/'},6000)
+  clearInterval(timer);clearInterval(tick);if(document.getElementById('payov'))return;
+  var lines=['Pagamento aprovado!','Ativando sua assinatura...','Abrindo seu painel...'],i=0;
+  var o=overlay('ok','<div class="pv-ring"><i></i><i class="spin"></i>'+CHK+'</div><p class="pv-t" id="pvt">'+lines[0]+'</p><p class="pv-s">Não feche esta página.</p>');
+  var t=setInterval(function(){i++;if(i>=lines.length){clearInterval(t);return}var e=document.getElementById('pvt');if(!e)return clearInterval(t);e.classList.remove('in');void e.offsetWidth;e.textContent=lines[i];e.classList.add('in')},1100);
+  setTimeout(function(){location.href='/painel/'},3600)
+ }
+ function refused(msg,fromCard){
+  clearInterval(timer);clearInterval(tick);
+  var o=overlay('bad','<div class="pv-ring"><i></i>'+XIC+'</div><p class="pv-t in">Pagamento recusado</p><p class="pv-s">'+esc(msg||'Não foi possível concluir o pagamento.')+'</p><div class="pv-btns"><button type="button" class="pv-b" id="pv1">'+(fromCard?'Tentar com outro cartão':'Tentar novamente')+'</button>'+(fromCard?'<button type="button" class="pv-b ghost" id="pv2">Pagar com Pix</button>':'')+'</div>');
+  $('#pv1').onclick=function(){o.remove();S.method='card';rPay()};
+  var p2=$('#pv2');if(p2)p2.onclick=function(){o.remove();S.method='pix';rPay()}
  }
 
  Promise.all([fetch('/api/plans').then(function(r){return r.json()}),fetch('/api/session').then(function(r){return r.ok?r.json():null}).catch(function(){return null}),fetch('/api/auth/google/status').then(function(r){return r.ok?r.json():null}).catch(function(){return null})]).then(function(r){
