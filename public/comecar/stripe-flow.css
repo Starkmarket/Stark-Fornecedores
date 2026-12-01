@@ -429,3 +429,10 @@ body.flowpage .co2 #cor #nx{background:#000!important;height:52px!important;filt
 body.flowpage .co2 .chip img{height:10px}
 body.flowpage .co2 #cor input:focus{border-color:#1a1a1a!important;box-shadow:0 0 0 2px rgba(0,0,0,.08)!important;outline:0}
 body.flowpage .co2 #cor input::placeholder{font-size:13px!important;color:#8f8f8f}
+body.flowpage .co2 .wal{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 20px}
+body.flowpage .co2 .wb{height:55px;border:0;border-radius:6px;cursor:default;display:flex;align-items:center;justify-content:center;font-family:Inter,system-ui,sans-serif;font-size:24px;font-weight:600;letter-spacing:-.02em;padding:0}
+body.flowpage .co2 .wb.ap{background:#000;color:#fff}
+body.flowpage .co2 .wb.lk{background:#00d66f;color:#0a2e1a;font-weight:700}
+body.flowpage .co2 .wor{display:flex;align-items:center;gap:14px;margin:0 0 28px;font-size:11px;color:#6b6b6b;letter-spacing:.02em}
+body.flowpage .co2 .wor::before,body.flowpage .co2 .wor::after{content:"";flex:1;height:1px;background:#e0e0e0}
+body.flowpage .co2 .wb,body.flowpage .co2 .wb span{text-decoration:none!important}
