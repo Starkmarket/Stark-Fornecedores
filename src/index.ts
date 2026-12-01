@@ -154,8 +154,9 @@ const worker = {
         }
 
         if (p === '/api/me' || p === '/api/session') {
-          const a = await env.DB.prepare('SELECT name,email,niche,auto_answer FROM accounts WHERE id=?').bind(acct).first<{ name: string; email: string; niche: string; auto_answer: number }>();
-          if (!a) return json({ error: 'Entre na sua conta' }, 401);
+          const a0 = await env.DB.prepare('SELECT name,email,niche,quiz,auto_answer FROM accounts WHERE id=?').bind(acct).first<{ name: string; email: string; niche: string; quiz: string | null; auto_answer: number }>();
+          if (!a0) return json({ error: 'Entre na sua conta' }, 401);
+          const { quiz: qz, ...a } = a0; (a as Record<string, unknown>).quiz_done = quizDone(a0.niche, qz);
           const s = await getSub(env, acct); const ml = await mlConn(env, acct);
           return json({ account: a, subscription: s ? { plan: s.plan, method: s.method, status: s.status, paid_until: s.paid_until, renewal_url: s.renewal_url, active: isActive(s) } : null, ml: ml ? { nickname: ml.nickname } : null });
         }
@@ -165,6 +166,8 @@ const worker = {
           const plan = planById(String(b.plan)); if (!plan) return json({ error: 'Plano inválido' }, 400);
           const a = await env.DB.prepare('SELECT name,email,phone,document FROM accounts WHERE id=?').bind(acct).first<{ name: string; email: string; phone: string; document: string }>();
           if (!a) return json({ error: 'Conta não encontrada' }, 404);
+          const qr = await env.DB.prepare('SELECT niche,quiz FROM accounts WHERE id=?').bind(acct).first<{ niche: string; quiz: string | null }>();
+          if (!qr || !quizDone(qr.niche, qr.quiz)) return json({ error: 'Responda as perguntas antes de escolher o plano' }, 409);
           const cur = await getSub(env, acct);
           if (isActive(cur)) return json({ error: 'Você já tem uma assinatura ativa' }, 409);
           const amount = plan.price_cents / 100; const identifier = `${acct}-${Date.now()}`;
@@ -415,6 +418,11 @@ const SEC: Record<string, string> = {
   'referrer-policy': 'strict-origin-when-cross-origin',
   'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=()',
 };
+
+function quizDone(niche: string | null, quiz: string | null): boolean {
+  if (!niche || niche.trim().length < 2) return false;
+  try { const q = JSON.parse(quiz || '{}') as { goal?: unknown }; return !!q.goal; } catch { return false; }
+}
 
 export default {
   async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {

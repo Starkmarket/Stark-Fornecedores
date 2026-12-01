@@ -126,7 +126,7 @@
 
  Promise.all([fetch('/api/plans').then(function(r){return r.json()}),fetch('/api/session').then(function(r){return r.ok?r.json():null}).catch(function(){return null}),fetch('/api/auth/google/status').then(function(r){return r.ok?r.json():null}).catch(function(){return null})]).then(function(r){
   S.plans=r[0].plans;if(!Array.isArray(S.plans)||!S.plans.length)throw new Error('Planos indisponíveis');if(!S.plans.some(function(p){return p.id===S.plan}))S.plan='pro';var me=r[1];
-  if(me&&me.account){S.logged=true;S.active=!!(me.subscription&&me.subscription.active);if(!me.account.niche){S.needQuiz=true;go(S.niche&&S.goal?7:0);return}if(S.active){location.href='/painel/';return}S.niche=me.account.niche;go(8);return}
+  if(me&&me.account){S.logged=true;S.active=!!(me.subscription&&me.subscription.active);if(!me.account.niche||!me.account.quiz_done){S.needQuiz=true;go(S.niche&&S.goal?7:0);return}if(S.active){location.href='/painel/';return}S.niche=me.account.niche;go(8);return}
   S.googleEnabled=!!(r[2]&&r[2].enabled);S.googleProfile=r[2]&&r[2].profile;
   if(S.googleProfile&&!(S.niche&&S.goal)){go(0);return}
   if(S.googleProfile||new URLSearchParams(location.search).has('google_error')){go(7);return}

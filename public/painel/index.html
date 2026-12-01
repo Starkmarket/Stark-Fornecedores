@@ -123,7 +123,7 @@
  window.starkFeatures({VIEWS:VIEWS,api:api,esc:esc,brl:brl,head:head,toast:toast});
  function route(){clearInterval(timer);var h=(location.hash||'#inicio').slice(1);if(!VIEWS[h])h='inicio';navs(h);var m=$('#m');m.innerHTML='';VIEWS[h](m);window.scrollTo(0,0)}
  window.addEventListener('hashchange',route);
- api('/api/session').then(function(d){me=d;if(!d.account||!d.subscription||!d.subscription.active||!d.account.niche){location.href='/comecar/';return}route()}).catch(function(){})
+ api('/api/session').then(function(d){me=d;if(!d.account||!d.subscription||!d.subscription.active||!d.account.niche||!d.account.quiz_done){location.href='/comecar/';return}route()}).catch(function(){})
 })();
 </script>
 </body></html>
