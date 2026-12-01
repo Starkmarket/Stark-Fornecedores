@@ -14,6 +14,6 @@ $cfg = $cfg -replace '"APP_URL":\s*"[^"]*"', ('"APP_URL": "https://' + $Domain +
 if ($cfg -notmatch '"routes"') { $cfg = $cfg -replace '"triggers"', ('"routes": [{ "pattern": "' + $Domain + '", "custom_domain": true }],' + "`n  " + '"triggers"') }
 Set-Content wrangler.jsonc $cfg -NoNewline
 npx wrangler d1 migrations apply stark-dropship --remote
-foreach ($s in 'ML_CLIENT_ID','ML_CLIENT_SECRET','SESSION_SECRET','APPLYFY_PUBLIC_KEY','APPLYFY_SECRET_KEY') { Write-Host "Cole o valor de $s:"; npx wrangler secret put $s }
+foreach ($s in 'ML_CLIENT_ID','ML_CLIENT_SECRET','SESSION_SECRET','APPLYFY_PUBLIC_KEY','APPLYFY_SECRET_KEY') { Write-Host "Cole o valor de ${s}:"; npx wrangler secret put $s }
 npx wrangler deploy
 Write-Host "Pronto. No app do Mercado Livre use o Redirect URI: https://$Domain/api/ml/callback"
