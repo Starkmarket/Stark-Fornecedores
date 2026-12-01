@@ -92,11 +92,11 @@ window.starkFeatures = function (app) {
   /* ---------- Integrações ---------- */
   V.integracoes = function (m) {
     var chans = [
-      ['Mercado Livre', 'Publique anúncios, receba pedidos e responda perguntas pela sua conta.', '/mercado-livre.png', 'M', true],
-      ['Shopee', 'Venda os mesmos produtos na Shopee com pedidos no mesmo painel.', '', 'S', false],
+      ['Mercado Livre', 'Publique anúncios, receba pedidos e responda perguntas pela sua conta.', '/integracoes-logos/mercadolivre.png', 'M', true],
+      ['Shopee', 'Venda os mesmos produtos na Shopee com pedidos no mesmo painel.', '/integracoes-logos/shopee.png', 'S', false],
       ['Shopify', 'Conecte sua loja Shopify e sincronize catálogo e pedidos.', '/integracoes-logos/shopify.png', 'S', false],
       ['Nuvemshop', 'Leve seus produtos para a Nuvemshop e acompanhe as vendas.', '/integracoes-logos/nuvemshop.png', 'N', false],
-      ['Amazon', 'Anuncie na Amazon e centralize a operação na Stark.', '', 'A', false]
+      ['Amazon', 'Anuncie na Amazon e centralize a operação na Stark.', '/integracoes-logos/amazon.png', 'A', false]
     ];
     function card(c, on) {
       var lg = c[2] ? '<img src="' + c[2] + '" alt="' + esc(c[0]) + '" loading="lazy">' : esc(c[3]);
