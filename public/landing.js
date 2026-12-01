@@ -110,6 +110,7 @@
     document.getElementById('fbn').onclick = function () { show(cur + 1); reset(); };
     function reset() { clearInterval(timer); if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; timer = setInterval(function () { show(cur + 1); }, 5500); }
     mark(); reset();
-    tr.addEventListener('pointerdown', function () { clearInterval(timer); });
+    ['pointerdown','mouseenter','focusin'].forEach(function (e) { tr.addEventListener(e, function () { clearInterval(timer); }); });
+    ['pointerup','mouseleave','focusout'].forEach(function (e) { tr.addEventListener(e, reset); });
   }).catch(function () {});
 })();
