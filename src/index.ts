@@ -1,7 +1,7 @@
 import { appToken, authUrl, exchangeCode, merchantToken, mlGet, mlPost, type Env } from './ml.ts';
 import { getCookie } from './session.ts';
 import { isEligible, scoreSeller, type SellerReputation } from './score.ts';
-import { PLANS, planById } from './plans.ts';
+import { PLANS, planById, planAllows } from './plans.ts';
 import { accountId, checkPassword, clearCookie, hashPassword, sessionCookie, validCpf, validEmail } from './auth.ts';
 import { safeEqual, signCallback, subscribeCard, subscribePix, type Address } from './applyfy.ts';
 import { draft } from './ai.ts';
@@ -282,6 +282,7 @@ const worker = {
           return json({ connected: true, nickname: ml.nickname, today: paid.reduce((s, r) => s + r.total_amount, 0), orders: paid.length, hours, last: paid.slice(0, 8).map((r) => ({ id: r.id, amount: r.total_amount, at: r.date_created, title: r.order_items?.[0]?.item.title ?? '' })), at: Date.now() });
         }
 
+        if ((p === '/api/auto' || p.startsWith('/api/reviews')) && !planAllows((await getSub(env, acct))?.plan, p === '/api/auto' ? 'auto_answer' : 'reviews')) return json({ error: 'Recurso disponível nos planos Pro e Escala. Faça upgrade para usar.' }, 403);
         if (p === '/api/questions' && req.method === 'GET') {
           const ml = await mlConn(env, acct); if (!ml) return json({ items: [] });
           const token = await merchantToken(env, acct);
