@@ -63,3 +63,17 @@ footer{background:#0A0A0A}
 #demo .qa u{text-decoration:none;color:#E6A91C;letter-spacing:2px}
 #demo .qa span{font-size:14px;line-height:1.45}
 #demo .qa.me{background:#E3EDFD;margin-left:auto}
+/* Área de fornecedores (landing) */
+#fornecedores{background:#101012;border-top:1px solid #1c1f26}
+#planos{border-top:1px solid #1c1f26}
+.sup-lp{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.sup-lp-ui{background:#12223D;border-radius:20px;padding:22px;display:grid;gap:12px}
+.sup-lp-ex{margin:0;font-size:12px;color:#9FB2D6}
+.sup-lp-card{background:#fff;color:#0B1B3A;border-radius:14px;padding:16px 18px}
+.sup-lp-card>div{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.sup-lp-card strong{font-size:16px}
+.sup-lp-card .chip{background:#E3EDFD;color:#2459C7;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600}
+.sup-lp-card p{margin:8px 0 2px;font-size:14px;color:#33466B}
+.sup-lp-card small{color:#4A5E83;font-size:13px}
+.sup-lp-card.add{background:#2563EB;color:#fff;text-align:center;font-weight:600;display:flex;gap:8px;justify-content:center}
+@media(max-width:800px){.sup-lp{grid-template-columns:1fr;gap:32px}}

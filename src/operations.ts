@@ -39,7 +39,8 @@ export async function syncItem(env: Env, row: MonitoredItem) {
 
 export async function operations(req: Request, env: Env, acct: string): Promise<Response | null> {
   const p = new URL(req.url).pathname;
-  if (!['/api/monitor', '/api/monitor/sync', '/api/supplier-feedback', '/api/notes'].includes(p) && !p.startsWith('/api/notes/')) return null;
+  if (!['/api/monitor', '/api/monitor/sync', '/api/supplier-feedback', '/api/notes', '/api/my-suppliers'].includes(p) && !p.startsWith('/api/notes/') && !p.startsWith('/api/my-suppliers/')) return null;
+  if (p.startsWith('/api/my-suppliers')) return mySuppliers(req, env, acct, p);
   if (!(await operationsReady(env))) return json({ error: 'Esta área está pronta e aguarda a configuração do banco de dados. Os demais recursos continuam disponíveis.', code: 'migration_pending' }, 503);
   if (p === '/api/monitor' && req.method === 'GET') return json({ items: (await env.DB.prepare('SELECT id,title,picture,source_price,previous_price,sale_price,source_stock,stock_sync,checked_at,sync_error,published_item_id FROM catalog WHERE merchant_id=? ORDER BY created_at DESC LIMIT 200').bind(acct).all()).results });
   if (p === '/api/monitor' && req.method === 'POST') {
@@ -75,6 +76,31 @@ export async function operations(req: Request, env: Env, acct: string): Promise<
     return result.meta.changes ? json({ ok: true }) : json({ error: 'Nota não encontrada' }, 404);
   }
   return null;
+}
+
+/** Fornecedores cadastrados pelo próprio lojista (contato, prazo, observações). */
+async function mySuppliers(req: Request, env: Env, acct: string, p: string): Promise<Response> {
+  const t = await env.DB.prepare("SELECT 1 ok FROM sqlite_master WHERE type='table' AND name='my_suppliers'").first();
+  if (!t) return json({ error: 'Esta área está pronta e aguarda a configuração do banco de dados. Os demais recursos continuam disponíveis.', code: 'migration_pending' }, 503);
+  if (p === '/api/my-suppliers' && req.method === 'GET') return json({ items: (await env.DB.prepare('SELECT id,name,contact,link,category,lead_days,note,created_at FROM my_suppliers WHERE account_id=? ORDER BY created_at DESC LIMIT 200').bind(acct).all()).results });
+  if (p === '/api/my-suppliers' && req.method === 'POST') {
+    const b = await req.json() as { name?: string; contact?: string; link?: string; category?: string; lead_days?: number | string; note?: string };
+    const name = String(b.name ?? '').trim(), contact = String(b.contact ?? '').trim(), category = String(b.category ?? '').trim(), note = String(b.note ?? '').trim();
+    let link = String(b.link ?? '').trim();
+    if (!name || name.length > 80 || contact.length > 120 || category.length > 60 || note.length > 2000) return json({ error: 'Informe o nome do fornecedor (até 80 caracteres) e revise os campos.' }, 400);
+    if (link) { if (!/^https?:\/\//i.test(link)) link = 'https://' + link; try { const u = new URL(link); if (!/^https?:$/.test(u.protocol)) throw 0; link = u.toString().slice(0, 300); } catch { return json({ error: 'Link inválido' }, 400); } }
+    const lead = b.lead_days === '' || b.lead_days == null ? null : Number(b.lead_days);
+    if (lead !== null && (!Number.isInteger(lead) || lead < 0 || lead > 365)) return json({ error: 'Prazo deve ser de 0 a 365 dias' }, 400);
+    const n = (await env.DB.prepare('SELECT COUNT(*) n FROM my_suppliers WHERE account_id=?').bind(acct).first<{ n: number }>())?.n ?? 0;
+    if (n >= 200) return json({ error: 'Limite de 200 fornecedores atingido' }, 403);
+    await env.DB.prepare('INSERT INTO my_suppliers(id,account_id,name,contact,link,category,lead_days,note,created_at) VALUES (?,?,?,?,?,?,?,?,?)').bind(crypto.randomUUID(), acct, name, contact, link, category, lead, note, Date.now()).run();
+    return json({ ok: true });
+  }
+  if (p.startsWith('/api/my-suppliers/') && req.method === 'DELETE') {
+    const r = await env.DB.prepare('DELETE FROM my_suppliers WHERE id=? AND account_id=?').bind(p.split('/').pop(), acct).run();
+    return r.meta.changes ? json({ ok: true }) : json({ error: 'Fornecedor não encontrado' }, 404);
+  }
+  return json({ error: 'Não encontrado' }, 404);
 }
 
 export async function syncCatalog(env: Env) {
