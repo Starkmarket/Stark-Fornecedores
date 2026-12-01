@@ -327,3 +327,105 @@ body.flowpage .co2 #nx{height:42px;min-height:42px!important}
 .co2 .co2-lg{font-size:11.5px;line-height:1.4;margin-top:8px}
 .co2 .secure{margin-top:6px;font-size:12px}
 @media(max-width:860px){.co2-r{padding-top:6px}.co2 .co2-h{margin:10px 0 5px}.co2 #pfoot>.co2-h{margin-top:10px}}
+
+/* ===== v3: réplica do checkout de referência ===== */
+body.flowpage .co2{font-size:13px;color:#1a1a1a;overflow:auto}
+body.flowpage .co2-l{flex:1 1 50%;padding:44px 80px 40px 0;display:block}
+body.flowpage .co2-in{width:380px;max-width:100%;margin-left:auto}
+body.flowpage .co2-l>*{max-width:none}
+body.flowpage .co2-top{display:flex;align-items:center;gap:8px;margin:0 0 38px 0;grid-column:auto}
+body.flowpage .co2-top img{display:block;height:auto}
+body.flowpage .co2-back{width:auto;height:auto;border:0;background:none;color:#8a8a8a;padding:0 6px 0 0;border-radius:0}
+body.flowpage .co2-lg0{width:28px;height:28px;border-radius:50%;overflow:hidden;display:block;background:#fff}
+body.flowpage .co2-lg0 img{width:100%;height:100%;object-fit:cover}
+body.flowpage .co2-top b{font-size:13px;font-weight:600;color:#fff}
+body.flowpage .co2-dt{display:none}
+body.flowpage .co2-sum small{font-size:14px;font-weight:600;color:#b8b8b8;margin:0 0 10px;display:block}
+body.flowpage .co2-sum strong{display:block;font-size:36px;font-weight:700;letter-spacing:-.01em;line-height:1.1;color:#fff}
+body.flowpage .co2-sum span{display:block;margin-top:6px;font-size:13px;font-weight:600;color:#a8a8a8}
+body.flowpage .co2-tg{display:none}
+body.flowpage .co2-det{display:block;margin-top:56px}
+body.flowpage .co2-it{padding:0 0 20px;border:0;font-size:13px}
+body.flowpage .co2-it b{font-size:13px;font-weight:600;color:#fff}
+body.flowpage .co2-it small,body.flowpage .co2-ir small{font-size:12px;color:#b0b0b0;margin-top:6px;font-weight:400;display:block}
+body.flowpage .co2-ln{font-size:13px;color:#fff;padding:0}
+body.flowpage .co2-ln.sub{border-top:1px solid #2a2a2a;border-bottom:0;padding:18px 0 14px;font-weight:600}
+body.flowpage .co2-ln.mut{border:0;padding:16px 0 20px;color:#fff;font-weight:600}
+body.flowpage .co2-ln.mut span:last-child{color:#a8a8a8;font-weight:400}
+body.flowpage .co2-ln.tot{border-top:1px solid #2a2a2a;padding:18px 0 0;font-weight:600;margin:0}
+body.flowpage .co2-r{flex:1 1 50%;padding:44px 0 28px 80px;display:block}
+body.flowpage #cor{width:380px;max-width:100%}
+body.flowpage .co2 .co2-h{font-size:13px;font-weight:600;color:#1a1a1a;margin:0 0 12px;letter-spacing:0}
+body.flowpage .co2 .co2-h.bill{margin-top:34px}
+body.flowpage .co2 .co2-f{margin:0 0 34px}
+body.flowpage .co2 .co2-l2{font-size:13px;font-weight:400;color:#1a1a1a;margin:0 0 6px;display:block}
+body.flowpage .co2 input,body.flowpage .co2 select{height:38px;font-size:13px;border:1px solid #e0e0e0;border-radius:6px;padding:0 12px;box-shadow:0 1px 1px rgba(0,0,0,.03);color:#1a1a1a;background:#fff}
+body.flowpage .co2 input::placeholder{color:#8f8f8f}
+body.flowpage .co2 input[readonly]{background:#f0f0f0;color:#6b6b6b;border-color:#ececec}
+body.flowpage .co2 .pms{border:1px solid #e0e0e0;border-radius:6px;box-shadow:0 1px 1px rgba(0,0,0,.03)}
+body.flowpage .co2 .pmh{min-height:52px;padding:14px 16px;gap:12px;font-size:13px}
+body.flowpage .co2 .pml b{font-size:13px;font-weight:600}
+body.flowpage .co2 .pm+.pm{border-top:1px solid #e8e8e8}
+body.flowpage .co2 .rd{width:14px;height:14px;border:1px solid #6b6b6b;box-sizing:border-box}
+body.flowpage .co2 .pm.on .pmh .rd{border:4px solid #1a1a1a;background:#fff}
+body.flowpage .co2 .pmb{padding:6px 15px 18px!important}
+body.flowpage .co2 .pxi,body.flowpage .co2 .pmh>svg,body.flowpage .co2 .pmh>img{width:20px;height:20px}
+body.flowpage .co2 .hb{display:flex;gap:4px;margin-left:auto;position:static;transform:none}
+body.flowpage .co2 .chip{display:inline-flex;align-items:center;justify-content:center;width:32px;height:20px;border-radius:3px;overflow:hidden}
+body.flowpage .co2 .chip img{height:12px;width:auto}
+body.flowpage .co2 .pxn{display:flex;gap:16px;align-items:center;margin:16px 0 14px}
+body.flowpage .co2 .pxn p{margin:0;font-size:12.5px;line-height:1.5;color:#6b6b6b}
+body.flowpage .co2 .pxs{margin:0 0 14px;font-size:11px;line-height:1.55;color:#6b6b6b}
+body.flowpage .co2 .pxb{margin:0;font-size:13px;line-height:1.55;color:#6b6b6b}
+body.flowpage .co2 .bbox{border:1px solid #e0e0e0;border-radius:6px;overflow:hidden;box-shadow:0 1px 1px rgba(0,0,0,.03)}
+body.flowpage .co2 .bbox input,body.flowpage .co2 .bbox select{border:0;border-radius:0;box-shadow:none;width:100%;display:block;height:38px}
+body.flowpage .co2 .bbox>*+*{border-top:1px solid #e8e8e8}
+body.flowpage .co2 .bbox select{background-color:#f0f0f0;color:#6b6b6b;opacity:1}
+body.flowpage .co2 .abox2 input{border-radius:0}
+body.flowpage .co2 .abox2 .arow{display:grid;grid-template-columns:1fr 72px;margin:0}
+body.flowpage .co2 .abox2 .arow2{grid-template-columns:1fr 1fr 60px}
+body.flowpage .co2 .abox2 .arow input+input{border-left:1px solid #e8e8e8}
+body.flowpage .co2 .abox2>*+*{border-top:1px solid #e8e8e8}
+body.flowpage .co2 .cbox{margin:0}
+body.flowpage .co2 .cnum input{border-radius:6px 6px 0 0}
+body.flowpage .co2 .crow{display:grid;grid-template-columns:1fr 1fr;margin-top:-1px}
+body.flowpage .co2 .crow input:first-child{border-radius:0 0 0 6px}
+body.flowpage .co2 .crow input:last-child{border-radius:0 0 6px 0;margin-left:-1px}
+body.flowpage .co2 .cta2{margin:28px 0 0}
+body.flowpage .co2 #nx{height:52px;min-height:52px!important;font-size:14px;font-weight:600;border-radius:6px}
+body.flowpage .co2 .co2-lg{margin:16px 0 0;font-size:11px;line-height:1.5;color:#6b6b6b;text-align:center}
+body.flowpage .co2 .co2-lg+.co2-lg{margin-top:12px}
+body.flowpage .co2 .co2-lg a{color:#4a4a4a;text-decoration:underline}
+body.flowpage .co2 .co2-pw{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:22px;font-size:11px;color:#6b6b6b}
+body.flowpage .co2 .co2-pw img{height:14px;width:auto}
+body.flowpage .co2 .co2-pw i{width:1px;height:16px;background:#e0e0e0;display:block;margin:0 4px}
+body.flowpage .co2 .co2-pw a{color:#6b6b6b;text-decoration:none}
+@media(max-width:860px){
+ body.flowpage .co2{display:block}
+ body.flowpage .co2-l{padding:14px 20px 20px;display:block}
+ body.flowpage .co2-in{width:100%}
+ body.flowpage .co2-top{margin:0 0 22px;position:relative}
+ body.flowpage .co2-dt{display:inline-flex;align-items:center;gap:4px;margin-left:auto;background:none;border:0;color:#fff;font:inherit;font-size:13px;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer;padding:0}
+ body.flowpage .co2-sum{text-align:center}
+ body.flowpage .co2-sum small{margin-bottom:8px}
+ body.flowpage .co2-sum strong{font-size:30px}
+ body.flowpage .co2-tg{display:flex;align-items:center;justify-content:center;gap:8px;margin:18px auto 0;background:#1c1c1c;color:#fff;border:0;border-radius:6px;padding:10px 16px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+ body.flowpage .co2-det{display:none;margin-top:22px}
+ body.flowpage .co2-det.open{display:block}
+ body.flowpage .co2-r{padding:20px 20px 28px}
+ body.flowpage #cor{width:100%}
+}
+body.flowpage .co2 #cor input,body.flowpage .co2 #cor select{font-size:13px!important;height:38px!important;border:1px solid #e0e0e0!important;box-shadow:0 1px 1px rgba(0,0,0,.03)!important;border-radius:6px!important;background-color:#fff;color:#1a1a1a;padding:0 12px!important}
+body.flowpage .co2 #cor input[readonly]{background-color:#f0f0f0!important;color:#6b6b6b!important;border-color:#ececec!important}
+body.flowpage .co2 #cor .bbox input,body.flowpage .co2 #cor .bbox select{border:0!important;box-shadow:none!important;border-radius:0!important}
+body.flowpage .co2 #cor .bbox>*+*{border-top:1px solid #e8e8e8!important}
+body.flowpage .co2 #cor .bbox select{background-color:#f0f0f0!important;color:#6b6b6b!important}
+body.flowpage .co2 #cor .abox2 .arow input+input{border-left:1px solid #e8e8e8!important}
+body.flowpage .co2 #cor .abox2>*+*{border-top:1px solid #e8e8e8!important}
+body.flowpage .co2 #cor .cnum input{border-radius:6px 6px 0 0!important}
+body.flowpage .co2 #cor .crow input:first-child{border-radius:0 0 0 6px!important}
+body.flowpage .co2 #cor .crow input:last-child{border-radius:0 0 6px 0!important;margin-left:-1px}
+body.flowpage .co2 #cor #nx{background:#000!important;height:52px!important;filter:none!important;opacity:1}
+body.flowpage .co2 .chip img{height:10px}
+body.flowpage .co2 #cor input:focus{border-color:#1a1a1a!important;box-shadow:0 0 0 2px rgba(0,0,0,.08)!important;outline:0}
+body.flowpage .co2 #cor input::placeholder{font-size:13px!important;color:#8f8f8f}

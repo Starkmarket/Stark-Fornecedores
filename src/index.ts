@@ -180,7 +180,7 @@ const worker = {
         }
 
         if (p === '/api/me' || p === '/api/session') {
-          const a0 = await env.DB.prepare('SELECT name,email,niche,quiz,auto_answer FROM accounts WHERE id=?').bind(acct).first<{ name: string; email: string; niche: string; quiz: string | null; auto_answer: number }>();
+          const a0 = await env.DB.prepare('SELECT name,email,document,niche,quiz,auto_answer FROM accounts WHERE id=?').bind(acct).first<{ name: string; email: string; document: string; niche: string; quiz: string | null; auto_answer: number }>();
           if (!a0) return json({ error: 'Entre na sua conta' }, 401);
           const { quiz: qz, ...a } = a0; (a as Record<string, unknown>).quiz_done = quizDone(a0.niche, qz);
           const s = await getSub(env, acct); const ml = await mlConn(env, acct);
@@ -188,7 +188,7 @@ const worker = {
         }
 
         if (p === '/api/subscribe' && req.method === 'POST') {
-          const b = (await req.json()) as { plan?: string; method?: string; card?: { number: string; owner: string; expiresAt: string; cvv: string }; address?: Address };
+          const b = (await req.json()) as { plan?: string; method?: string; document?: string; card?: { number: string; owner: string; expiresAt: string; cvv: string }; address?: Address };
           const plan = planById(String(b.plan)); if (!plan) return json({ error: 'Plano inválido' }, 400);
           const a = await env.DB.prepare('SELECT name,email,phone,document FROM accounts WHERE id=?').bind(acct).first<{ name: string; email: string; phone: string; document: string }>();
           if (!a) return json({ error: 'Conta não encontrada' }, 404);
@@ -198,6 +198,8 @@ const worker = {
           if (isActive(cur)) return json({ error: 'Você já tem uma assinatura ativa' }, 409);
           const amount = plan.price_cents / 100; const identifier = `${acct}-${Date.now()}`;
           const callbackUrl = `${env.APP_URL}/api/applyfy/webhook/${acct}/${await signCallback(env, acct)}`;
+          const docIn = digits(b.document);
+          if (docIn && docIn !== digits(a.document)) { if (!(docIn.length === 11 ? validCpf(docIn) : docIn.length === 14)) return json({ error: 'CPF ou CNPJ inválido' }, 400); a.document = docIn; }
           const client = { name: a.name, email: a.email, phone: a.phone, document: a.document };
           let r;
           if (b.method === 'pix') r = await subscribePix(env, { identifier, amount, planId: plan.id, planName: plan.name, client, callbackUrl, orderId: acct });
