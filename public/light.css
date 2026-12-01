@@ -1,7 +1,7 @@
 /* Landing: seções claras no padrão Stark Checkout (azul no lugar do verde). A primeira área (vídeo) e a faixa de canais continuam escuras. */
 .landing-content>section.sec,footer,.dock{--bg:#F6F8FD;--s1:#FFFFFF;--s2:#FFFFFF;--line:#D5DFEF;--line2:#B9C7E0;--text:#0B1B3A;--t2:#46587A;--t3:#5F7194;--soft:#46587A;--blue2:#2459C7;--ok:#1D4ED8}
 .landing-content>section.sec{background:#fff;color:var(--text);border-bottom:1px solid var(--line)}
-.landing-content>section.sec:nth-of-type(even),#operacao,#planos{background:var(--bg)}
+
 .landing-content .sec h2,.landing-content .sec h3{color:var(--text);font-weight:600;letter-spacing:-.035em}
 .landing-content .sec h2 span{color:#5F7194}
 .eyebrow{color:var(--blue2)}.eyebrow:before{background:var(--blue2)}
@@ -53,3 +53,12 @@ footer{background:#fff;color:var(--t2);border-top:1px solid var(--line)}footer i
 .landing-content .op-f{color:var(--text)}
 .res{background:#DCE8FB!important;border:1px solid #BFD0EE;color:var(--text)!important}
 .res,.res *{color:var(--text)!important}.res b,.res strong{color:#1D4ED8!important}
+
+/* ritmo de fundos: branco, azul pastel, branco, azul claro, branco, azul pastel */
+#faz,#operacao,#faq,#feedbacks{background:#FFFFFF}
+#demo{background:#EAF1FE}
+#planos{background:#F1F5FD}
+#final{background:#DCE8FB}
+#demo .dc,#demo .oc,#planos .pl{background:#fff!important}
+#faz .lp-feature{background:#F6F8FD}#faz .lp-feature.featured{background:#E8F0FD!important}
+.landing-content>section.sec{border-bottom:0}
