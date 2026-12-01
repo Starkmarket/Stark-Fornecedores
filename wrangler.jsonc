@@ -3,7 +3,8 @@
   "main": "src/index.ts",
   "compatibility_date": "2025-11-01",
   "assets": { "directory": "./public", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*"] },
-  "d1_databases": [{ "binding": "DB", "database_name": "stark-dropship", "database_id": "TROCAR_PELO_ID_DO_D1", "migrations_dir": "migrations" }],
-  "vars": { "APP_URL": "https://dropship.starkia.cloud" },
+  "d1_databases": [{ "binding": "DB", "database_name": "stark-dropship", "database_id": "d862305f-5bfd-465e-ac6b-1edf84c130d7", "migrations_dir": "migrations" }],
+  "vars": { "APP_URL": "https://starkdrop.online" },
+  "routes": [{ "pattern": "starkdrop.online", "custom_domain": true }],
   "triggers": { "crons": ["*/5 * * * *"] }
 }
