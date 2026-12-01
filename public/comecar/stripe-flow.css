@@ -121,3 +121,49 @@ body.flowpage .pxp .back{align-self:center;font-size:13px}
 @keyframes pvfade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.payov,.pv-ring,.pv-t.in{animation:none}.pv-ring>i.spin{animation:none;border-top-color:rgba(255,255,255,.8)}.pv-p{animation:none;stroke-dashoffset:0}}
 .payov .pv-b.ghost{color:#fff!important;background:transparent!important;border:1px solid rgba(255,255,255,.55)!important}.payov .pv-b.ghost:hover{background:rgba(255,255,255,.12)!important}
+/* ---------- Checkout (padrão Stripe): resumo + formas de pagamento em lista ---------- */
+body.paystep.flowpage .fcard{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+body.flowpage .co-sum{padding:0 0 18px;border-bottom:1px solid #E3E8F0;margin-bottom:18px}
+body.flowpage .co-sum>small{display:block;font-size:14px;font-weight:500;color:var(--t2)}
+body.flowpage .co-sum>strong{display:block;font-size:36px;line-height:1.1;font-weight:600;letter-spacing:-.035em;color:var(--ink);margin:4px 0 14px}
+body.flowpage .co-sum>strong span{font-size:15px;font-weight:500;color:var(--t2);letter-spacing:0}
+body.flowpage .co-line{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--t2);padding:6px 0}
+body.flowpage .co-line b{color:var(--ink);font-weight:500}
+body.flowpage .co-line.tot{border-top:1px solid #E3E8F0;margin-top:6px;padding-top:12px;color:var(--ink);font-weight:600}
+body.flowpage .co-line.tot b{font-weight:600}
+body.flowpage .co-h{font-size:14px;font-weight:600;color:var(--ink);margin:0 0 10px}
+body.flowpage .pms{border:1px solid var(--line);border-radius:8px;background:#fff;box-shadow:0 1px 2px rgba(10,13,20,.05);overflow:hidden}
+body.flowpage .pm+.pm{border-top:1px solid var(--line)}
+body.flowpage .pm.on{box-shadow:inset 3px 0 0 var(--blue)}
+body.flowpage .pmh{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:12px 16px;background:none;border:0;border-radius:0;text-align:left;cursor:pointer;color:var(--ink);box-shadow:none!important}
+body.flowpage .pmh:hover{background:#F8FAFD}
+body.flowpage .pmh .rd{flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid #AEB8CB;background:#fff;box-sizing:border-box}
+body.flowpage .pm.on .pmh .rd{border:5px solid var(--blue)}
+body.flowpage .pmh>svg,body.flowpage .pmh>img{flex:none;width:22px;height:22px}
+body.flowpage .pml{display:flex;flex-direction:column;gap:2px;min-width:0}
+body.flowpage .pml b{font-size:15px;font-weight:600;color:var(--ink)}
+body.flowpage .pml small{font-size:12.5px;color:#6B778E;font-weight:400}
+body.flowpage .pmb{padding:4px 16px 18px;background:#fff}
+body.flowpage .pmb .pixsteps{border:0;box-shadow:none;padding:0;background:none}
+body.flowpage .pmb .pixh{display:none}
+body.flowpage .pmb .cta2{margin-top:16px}
+body.flowpage .tab.pmh.on{box-shadow:none}
+body.flowpage .pmh,body.flowpage .tab.pmh{justify-content:flex-start;text-align:left}
+body.flowpage .pml{align-items:flex-start}
+@media(max-width:760px),(max-height:860px){
+ body.flowpage .co-sum{padding-bottom:12px;margin-bottom:12px}
+ body.flowpage .co-sum>strong{font-size:30px;margin:2px 0 0}
+ body.flowpage .co-line{display:none}
+ body.flowpage .co-h{margin-bottom:8px}
+ body.flowpage .pmh{min-height:52px;padding:10px 14px}
+ body.flowpage .pmb{padding:2px 14px 14px}
+ body.flowpage .pixsteps ol{gap:8px}
+}
+/* Celular: o pagamento ocupa a tela toda, alinhado ao topo, sem cartão flutuando */
+@media(max-width:760px){
+ body.paystep.flowpage .onboarding-layout{align-items:flex-start;min-height:0;padding:16px 16px 28px}
+ body.paystep.flowpage .flowbody{justify-content:flex-start;width:100%}
+ body.paystep.flowpage .onboarding-progress{display:block;margin:0 0 14px}
+ body.paystep.flowpage .fcard{padding:0!important;margin:0}
+}
+@media(max-width:760px){body.paystep.flowpage .onboarding-layout{justify-content:flex-start;align-content:flex-start}}
