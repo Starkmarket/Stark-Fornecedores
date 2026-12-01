@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="/landing.css?v=20261201-clean">
 <link rel="stylesheet" href="/light.css">
 <link rel="stylesheet" href="/workflow.css?v=20261201-stark-blue">
+<link rel="stylesheet" href="/pricing.css?v=1">
 </head><body>
 
 <section class="vsl" aria-label="Vídeo de apresentação">
@@ -114,8 +115,8 @@
 </div></section>
 
 <section class="sec panel" id="planos"><div class="wrap">
- <h2 class="rv" style="--i:1">Escolha pelo tamanho <span>do seu catálogo.</span></h2>
- <p class="lp-intro">Todos os planos têm os mesmos recursos. O que muda é o limite de produtos, incluindo rascunhos.</p>
+ <h2 class="rv" style="--i:1">Seu próximo passo.<br><span>O plano certo para sua loja.</span></h2>
+ <p class="lp-intro">Todos os recursos, desde o primeiro plano. Escolha o espaço que seu catálogo precisa para crescer.</p>
  <div class="plans" id="plans" aria-live="polite"><p class="note">Carregando planos…</p></div>
  <div class="paym" aria-label="Formas de pagamento aceitas"><span class="paym-t">Pague com</span><span class="bd" title="Pix"><img src="/payments/pix.png" alt="Pix" loading="lazy"></span><span class="bd" title="Visa"><img src="/payments/visa.png" alt="Visa" loading="lazy"></span><span class="bd" title="Mastercard"><img src="/payments/mastercard.png" alt="Mastercard" loading="lazy"></span><span class="bd" title="Elo"><img src="/payments/elo.png" alt="Elo" loading="lazy"></span><span class="bd" title="Hipercard"><img src="/payments/hipercard.png" alt="Hipercard" loading="lazy"></span><span class="paym-n">Pix com renovação por link ou cartão com renovação automática mensal.</span></div>
 </div></section>
@@ -152,11 +153,8 @@ var vb=document.getElementById('vb');v.addEventListener('timeupdate',function(){
  var dock=document.getElementById('dock'),buy=document.getElementById('buy');
  var vs=document.querySelector('.vsl');
  new IntersectionObserver(function(e){dock.classList.toggle('show',!e[0].isIntersecting)},{threshold:.2}).observe(vs);
- var brl=function(c){return (c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})};
- fetch('/api/plans').then(function(r){return r.json()}).then(function(d){
-  document.getElementById('plans').innerHTML=d.plans.map(function(p){return '<div class="pl rv in'+(p.highlight?' hl':'')+'"><h3>'+p.name+'</h3><div class="pr">'+brl(p.price_cents)+'<small> /mês</small></div><p class="lim">'+(p.max_products?'Até '+p.max_products+' produtos':'Produtos ilimitados')+'</p><a class="btn" href="/comecar?plano='+p.id+'">Escolher '+p.name+'</a></div>'}).join('')
- }).catch(function(){document.getElementById("plans").innerHTML='<p class="note">Não foi possível carregar os planos. <a href="/comecar/">Tentar pelo cadastro</a></p>'});
 })();
 </script>
 <script src="/landing.js?v=20261201-clean"></script>
+<script src="/pricing.js?v=1"></script>
 </body></html>

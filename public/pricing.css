@@ -1,0 +1,35 @@
+#planos{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#planos h2{max-width:800px;font-size:clamp(30px,3.5vw,44px);font-weight:500;line-height:1.14;letter-spacing:-.045em}
+#planos h2 span{color:#969da9}
+#planos .lp-intro{max-width:590px;font-size:16px;line-height:1.65;color:#abb2be;margin-top:20px}
+#planos .plans{gap:16px;margin-top:40px;align-items:stretch}
+#planos .pl{position:relative;border:1px solid #282d36;border-radius:12px;background:#111317;padding:28px;gap:0;animation:none;box-shadow:none}
+#planos .pl.hl{border-color:#4280ee;background:#101b2f!important}
+#planos .plan-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:28px}
+#planos .plan-heading h3{font-size:20px;font-weight:500;letter-spacing:-.03em;margin:0}
+#planos .plan-badge{color:#9bc1ff;background:#1c3558;border:1px solid #2d4c78;border-radius:5px;padding:4px 8px;font-size:10px;white-space:nowrap}
+#planos .plan-tagline{font-size:12px;color:#a1aaba;margin:9px 0 0;line-height:1.5}
+#planos .pr{display:flex;align-items:baseline;gap:5px;margin:27px 0 24px;font-size:clamp(34px,3.1vw,42px);font-weight:500;letter-spacing:-.055em;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+#planos .pr .plan-currency{font-size:16px;letter-spacing:-.02em;align-self:flex-start;margin-top:6px;color:#d2d9e4}
+#planos .pr small{font-size:12px;letter-spacing:0;color:#99a4b6;margin-left:3px}
+#planos .plan-capacity{font-size:13px;color:#d0d8e5;line-height:1.6;margin-bottom:24px}
+#planos .plan-capacity strong{font-weight:600;color:#fff}
+#planos .plan-capacity small{display:block;font-size:10px;color:#99a4b6;margin-top:4px}
+#planos .pl .btn{width:100%;border-radius:6px;min-height:46px;font-size:13px;font-weight:500;justify-content:space-between;background:#1c222d;border:1px solid #384354;margin:0;transform:none;transition:background .15s}
+#planos .pl .btn:hover{background:#273346;transform:none}
+#planos .pl.hl .btn{background:#2563eb;border-color:#2563eb}
+#planos .pl.hl .btn:hover{background:#1d4ed8}
+#planos .plan-included{margin-top:26px;padding-top:22px;border-top:1px solid #2a3342}
+#planos .plan-included>p{font-size:11px;font-weight:500;color:#d3dbe7;margin:0 0 16px}
+#planos .pl ul{gap:13px;margin:0;color:#aab5c6;font-size:11px;line-height:1.55}
+#planos .pl li{gap:9px}
+#planos .pl li:before{content:'✓';width:auto;height:auto;margin:0;background:none;border-radius:0;font-size:11px;color:#79a8f6}
+#planos .paym{justify-content:center;border-top:1px solid #242a33;margin-top:30px;padding-top:23px;gap:8px}
+#planos .paym-t{font-size:10px;text-transform:none;letter-spacing:0;margin-right:10px;color:#a1aaba}
+#planos .bd{width:44px;height:29px;border-radius:4px;padding:5px 7px}
+#planos .paym-n{font-size:10px;text-align:center;color:#8f9aaa;margin-top:9px}
+#planos .note{grid-column:1/-1;padding:24px;border:1px solid #2a3342;border-radius:8px;color:#b6c2d4}
+@media(min-width:1200px){#planos>.wrap{max-width:1200px}}
+@media(min-width:701px){#planos .plans{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:701px) and (max-width:950px){#planos .pl{padding:20px 16px}#planos .pr{font-size:32px}#planos .plan-heading{flex-wrap:wrap;align-content:center;min-height:54px}#planos .plan-tagline{min-height:36px}}
+@media(max-width:700px){#planos .plans{grid-template-columns:1fr;gap:18px;margin-top:28px}#planos .pl{padding:26px}#planos .pr{font-size:42px}#planos .pl ul{font-size:12px}#planos .paym-t{width:auto}#planos .paym-n{max-width:300px;line-height:1.6}#planos .lp-intro{font-size:15px}}
