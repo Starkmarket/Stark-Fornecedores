@@ -100,11 +100,11 @@ window.starkFeatures = function (app) {
     ];
     function card(c, on) {
       var lg = c[2] ? '<img src="' + c[2] + '" alt="' + esc(c[0]) + '" loading="lazy">' : esc(c[3]);
-      var st = c[4] ? (on ? '<span class="dot on">Conectado</span>' : '<span class="dot">Não conectado</span>') : '<span class="dot">Em breve</span>';
-      var bt = c[4] ? '<a class="btn' + (on ? ' btn--ghost' : '') + '" href="/api/ml/auth">' + (on ? 'Reconectar' : 'Conectar') + '</a>' : '<button class="btn btn--ghost" type="button" disabled>Em breve</button>';
+      var st = c[4] ? (on ? '<span class="dot on">Conectado</span>' : '') : '';
+      var bt = c[4] ? '<a class="btn' + (on ? ' btn--ghost' : '') + '" href="/api/ml/auth">' + (on ? 'Reconectar' : 'Conectar') + '</a>' : '<button class="btn btn--ghost" type="button" disabled>Conectar</button>';
       return '<div class="integ"><div class="hd"><span class="lg">' + lg + '</span><div><div class="nm">' + esc(c[0]) + '</div>' + st + '</div></div><p>' + esc(c[1]) + '</p><div class="ft">' + bt + '</div></div>';
     }
-    m.innerHTML = head('Integrações') + intro('Conecte os canais onde você vende. A Stark centraliza produtos, pedidos e entregas em um lugar só.') + '<div class="integ-grid" id="ig"></div><div class="note-line">Mercado Livre já funciona. Shopee, Shopify, Nuvemshop e Amazon estão a caminho e vão aparecer aqui quando forem liberados.</div>';
+    m.innerHTML = head('Integrações') + intro('Conecte os canais onde você vende. A Stark centraliza produtos, pedidos e entregas em um lugar só.') + '<div class="integ-grid" id="ig"></div>';
     function draw(on) { document.getElementById('ig').innerHTML = chans.map(function (c) { return card(c, on); }).join(''); }
     draw(false);
     api('/api/dashboard').then(function (d) { if (m.isConnected) draw(!!d.connected); }).catch(function () {});

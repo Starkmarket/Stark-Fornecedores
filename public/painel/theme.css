@@ -27,7 +27,7 @@ body{background:var(--bg);color:var(--text)}
 .empty{border-style:dashed;background:transparent;color:var(--t2)}
 .tool-grid a{transition:border-color .15s,transform .15s,box-shadow .15s}.tool-grid a:hover{border-color:var(--blue);transform:translateY(-2px);box-shadow:var(--shadow)}
 .tool-grid span,.plan-card ul{color:var(--t2)}
-.workspace-banner{background:linear-gradient(120deg,#E4EDFD,#F6F8FD);border:1px solid var(--line);border-radius:18px}
+.workspace-banner{background:#E3EDFD;border:1px solid var(--line);border-radius:18px}
 .workspace-banner p{color:var(--t2)}
 .eyebrow{color:var(--blue2)}.eyebrow:before{background:var(--blue2)}
 .calc-result{background:#E8EFFB;border-color:#BFD0EE}
@@ -68,3 +68,4 @@ a.lk,.lk{color:var(--blue2)}
 .note-line{margin-top:22px;padding:16px 18px;border:1px dashed var(--line2);border-radius:14px;color:var(--t2);font-size:14px}
 @media(max-width:700px){.integ-grid{grid-template-columns:1fr}.main{padding:22px 16px 110px}}
 @media(prefers-reduced-motion:reduce){.main>*,.list>*,.tool-grid>*,.integ-grid>*{animation:none}.dot.on:before{animation:none}}
+.th{background:#E3EDFD!important}.workspace-banner{background-image:none!important}

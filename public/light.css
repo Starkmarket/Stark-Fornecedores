@@ -1,0 +1,55 @@
+/* Landing: seções claras no padrão Stark Checkout (azul no lugar do verde). A primeira área (vídeo) e a faixa de canais continuam escuras. */
+.landing-content>section.sec,footer,.dock{--bg:#F6F8FD;--s1:#FFFFFF;--s2:#FFFFFF;--line:#D5DFEF;--line2:#B9C7E0;--text:#0B1B3A;--t2:#46587A;--t3:#5F7194;--soft:#46587A;--blue2:#2459C7;--ok:#1D4ED8}
+.landing-content>section.sec{background:#fff;color:var(--text);border-bottom:1px solid var(--line)}
+.landing-content>section.sec:nth-of-type(even),#operacao,#planos{background:var(--bg)}
+.landing-content .sec h2,.landing-content .sec h3{color:var(--text);font-weight:600;letter-spacing:-.035em}
+.landing-content .sec h2 span{color:#5F7194}
+.eyebrow{color:var(--blue2)}.eyebrow:before{background:var(--blue2)}
+.lp-intro,.lp-points,.lp-feature p,.lp-review p{color:var(--t2)}
+/* botões em pílula */
+.landing-content .sec .btn,.landing-content .sec a.btn,.dock .btn,.final .btn{border-radius:999px;background:#2563EB;color:#fff;font-weight:600;box-shadow:0 10px 30px rgba(37,99,235,.22);transition:background .15s,transform .15s,box-shadow .15s}
+.landing-content .sec .btn:hover,.dock .btn:hover{background:#1D4ED8;transform:translateY(-1px);box-shadow:0 14px 34px rgba(37,99,235,.3)}
+.landing-content .sec .btn--ghost,.lp-heading>a{background:#fff;color:var(--text);border:1px solid var(--line2);box-shadow:none;border-radius:999px}
+.lp-heading>a:hover{background:#E8EFFB;border-color:#2563EB}
+/* cartões de recursos */
+.lp-feature{background:#fff;border:1px solid var(--line);box-shadow:none}
+.lp-feature.featured{background:#E8F0FD}
+.lp-feature .num{color:var(--blue2)}.lp-feature a{color:var(--blue2)}.lp-feature:hover{border-color:#2563EB;transform:translateY(-3px);box-shadow:0 20px 50px rgba(30,64,140,.1)}
+.lp-photo,.lp-preview{border-color:var(--line);background:#fff}
+.lp-points li:before{color:#2563EB}
+.lp-journey,.lp-calc,.lp-quiz{background:#fff;border-color:var(--line)}
+.lp-calc input{background:#fff;border-color:var(--line2);color:var(--text)}
+.lp-result{background:#E8EFFB}.lp-result small,.lp-result p{color:#46587A}
+.lp-live{color:#2459C7}.lp-live:before{background:#2563EB}
+.lp-journey-steps i{background:#DCE5F5}.lp-journey-steps i:after{background:#2563EB}
+.lp-review article{background:#fff}
+/* demonstrações #demo e #operacao */
+#demo .dm,#operacao .op{background:transparent}
+.dc,.oc{background:#fff;border-color:var(--line);box-shadow:0 18px 50px rgba(30,64,140,.08)}
+/* planos */
+.landing-content .plans .pl{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:none;transition:border-color .15s,transform .15s,box-shadow .15s}
+.landing-content .plans .pl:hover{transform:translateY(-3px);border-color:#2563EB;box-shadow:0 20px 50px rgba(30,64,140,.1)}
+.landing-content .plans .pl.hl{border-color:#2563EB;box-shadow:0 0 0 1px #2563EB,0 24px 60px rgba(37,99,235,.14)}
+.landing-content .plans .pl ul,.landing-content .plans .pl>span{color:var(--t2)}
+.lp-payment span{background:#fff;border-color:var(--line);border-radius:999px;color:var(--t2)}
+/* faq */
+.landing-content details{border-color:var(--line)}.landing-content summary{color:var(--text)}.landing-content details p{color:var(--t2)}
+/* chamada final em azul pastel */
+.landing-content>section.final{background:#DCE8FB;color:var(--text);border-bottom:0}
+.landing-content>section.final h2{color:var(--text)}
+.landing-content>section.final h2 span{color:#2459C7}
+.landing-content>section.final .btn{background:#2563EB;color:#fff}
+/* cores sólidas pastel, sem degradê */
+.pn-stage{background:#E3EDFD!important}.pn-stage:before{display:none}
+.dc-hero{background:#E3EDFD!important;border-color:#BFD0EE!important;box-shadow:none!important}
+.dc-hero,.dc-hero *{color:var(--text)}
+.dc-hero [class*="green"],.dc-hero .pos,.dc-hero b:last-child{color:#1D4ED8}
+.dc,.oc{background:#fff!important}
+.landing-content .plans .pl.hl{background:#EAF1FE!important}
+.th{background:#E3EDFD!important}
+.lp-feature.featured{background:#E8F0FD!important}
+footer{background:#fff;color:var(--t2);border-top:1px solid var(--line)}footer img{filter:brightness(0);opacity:.85}footer a{color:var(--t2)}
+.dock{background:rgba(255,255,255,.94);border-top:1px solid var(--line);backdrop-filter:blur(12px)}
+.landing-content .op-f{color:var(--text)}
+.res{background:#DCE8FB!important;border:1px solid #BFD0EE;color:var(--text)!important}
+.res,.res *{color:var(--text)!important}.res b,.res strong{color:#1D4ED8!important}
