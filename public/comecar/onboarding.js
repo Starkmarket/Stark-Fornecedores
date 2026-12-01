@@ -1,0 +1,124 @@
+(function(){
+ var $=function(s,r){return (r||document).querySelector(s)};
+ var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+ var brl=function(c){return (c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})};
+ var S={rec:'',i:0,niche:'',ml:'',pick:'',publish:'',care:'',goal:'',plan:new URLSearchParams(location.search).get('plano')||'pro',method:'pix',plans:[],logged:false,googleEnabled:false,googleProfile:null};
+ var STEPS=['niche','ml','pick','publish','care','goal','summary','account','plan','pay'];
+ try{var saved=JSON.parse(sessionStorage.getItem('stark-quiz')||'null');if(saved){['niche','ml','pick','publish','care','goal'].forEach(function(k){if(typeof saved[k]==='string')S[k]=saved[k]});if(!new URLSearchParams(location.search).has('plano')&&typeof saved.plan==='string')S.plan=saved.plan;if(Number.isInteger(saved.i))S.i=Math.max(0,Math.min(6,saved.i));}}catch(e){}
+ function save(){try{sessionStorage.setItem('stark-quiz',JSON.stringify({i:S.i,niche:S.niche,ml:S.ml,pick:S.pick,publish:S.publish,care:S.care,goal:S.goal,plan:S.plan}))}catch(e){}}
+ var el=$('#c');
+ function prog(){$('#pg').style.width=((S.i+1)/STEPS.length*100)+'%';$('.prog').setAttribute('aria-valuenow',S.i+1);$('#progress-count').textContent=(S.i+1)+' de '+STEPS.length;$('#progress-label').textContent=S.i<6?'Seu perfil':S.i===6?'Seu plano de ação':S.i===7?'Sua conta':S.i===8?'Seu plano':'Pagamento';}
+ function go(n){S.i=n;save();prog();render();window.scrollTo(0,0)}
+ function api(p,b){return fetch(p,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{}).then(function(r){return r.json().catch(function(){return {}}).then(function(d){if(!r.ok)throw new Error(d.error||'Erro '+r.status);return d})})}
+ function opts(list,cur,key){return '<div class="opts">'+list.map(function(o,i){return '<button type="button" class="opt'+(cur===o[0]?' on':'')+'" style="--i:'+i+'" data-k="'+key+'" data-v="'+esc(o[0])+'"><span class="rd"></span><span>'+esc(o[0])+(o[1]?'<small>'+esc(o[1])+'</small>':'')+'</span></button>'}).join('')+'</div>'}
+ function nav(canNext,label,back){return '<div class="cta2"><button class="btn" id="nx" type="button"'+(canNext?'':' disabled style="opacity:.5"')+'>'+(label||'Continuar')+'</button>'+(back?'<button class="back" id="bk" type="button">Voltar</button>':'')+'</div><div class="err" id="er" role="alert"></div>'}
+ function wire(next,back){var n=$('#nx');if(n)n.onclick=next;var b=$('#bk');if(b)b.onclick=back||function(){go(S.i-1)}}
+ function err(m){var e=$('#er');if(e)e.textContent=m||''}
+ function render(){var s=STEPS[S.i];if(Q[s])rQ(s);else ({niche:rNiche,summary:rSummary,account:rAccount,plan:rPlan,pay:rPay})[s]();var h=el.querySelector('h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
+
+
+ var NICHES=['Casa e cozinha','Beleza','Pet shop','Fitness','Eletrônicos','Infantil','Automotivo','Moda','Ferramentas'];
+ function rNiche(){
+  el.innerHTML='<div class="step">Passo 1</div><h1>O que você quer vender?</h1><p class="sub">Escolha uma categoria para direcionar sua pesquisa de produtos e fornecedores.</p><div class="tiles">'+NICHES.map(function(x,i){return '<button type="button" class="tile'+(S.niche===x?' on':'')+'" style="--i:'+i+'" data-v="'+x+'">'+x+'</button>'}).join('')+'<button type="button" class="tile" id="oth" style="--i:9">Outro</button></div><div class="fld" id="ow" style="display:none"><input id="ni" type="text" maxlength="60" placeholder="Digite seu nicho" autocomplete="off"></div><div id="nw"></div>';
+  el.querySelectorAll('.tile[data-v]').forEach(function(b){b.onclick=function(){S.niche=b.dataset.v;go(1)}});
+  $('#oth').onclick=function(){$('#ow').style.display='block';$('#ni').focus();$('#nw').innerHTML=nav(true,'Continuar',false);wire(function(){var v=$('#ni').value.trim();if(v.length<2)return err('Digite o nicho');S.niche=v;go(1)})}
+ }
+ var Q={
+  ml:{n:2,t:'Onde você quer fazer sua próxima venda?',s:'Escolha seu canal principal, mesmo que ainda esteja começando.',o:[
+   ['Mercado Livre','Marketplace','Conecte sua conta pelo painel para usar a integração de produtos e pedidos.'],
+   ['Shopee','Marketplace','Vamos registrar seu interesse na Shopee. A conexão automática com esse canal ainda não está disponível nesta versão.'],
+   ['Amazon','Marketplace','Vamos registrar seu interesse na Amazon. A conexão automática com esse canal ainda não está disponível nesta versão.'],
+   ['Shopify ou Nuvemshop','Minha própria loja','Planeje seu catálogo e fornecedores aqui. A conexão automática com essas lojas ainda não está disponível nesta versão.'],
+   ['Ainda vou escolher','Quero estruturar minha loja primeiro','Comece pela categoria e pela seleção de produtos. Consulte as conexões disponíveis no painel antes de contratar.']]},
+  pick:{n:3,t:'Como quer encontrar seu próximo produto?',s:'Troque a busca sem direção por uma seleção com critérios.',o:[
+   ['A Stark escolhe','Quero uma seleção para analisar','A Stark pesquisa produtos do nicho e classifica fornecedores pela reputação pública.|Compare fornecedores e produtos antes de decidir.|Considere custo, taxas e margem antes de publicar.'],
+   ['Eu escolho','Quero ver e decidir cada um','Você navega pelo ranking de produtos e escolhe os que quiser. A Stark mostra vendas, nota do fornecedor e margem.']]},
+  publish:{n:4,t:'Menos trabalho para colocar um produto no ar?',s:'Importe fotos e descrição originais. Escolha como quer revisar seus anúncios.',o:[
+   ['Publicar na importação','Quero agilizar produtos já conferidos','No canal compatível, ative a publicação ao executar a importação. Esta resposta não publica nada nem ativa uma automação.'],
+   ['Eu reviso antes','Aprovo cada anúncio','A Stark deixa tudo pronto como rascunho. Você confere, ajusta o que quiser e publica com 1 toque.']]},
+  care:{n:5,t:'Como você quer ganhar tempo no atendimento?',s:'Respostas mais rápidas, com o nível de controle que faz sentido para você.',o:[
+   ['Stark responde','Perguntas automáticas, avaliações com revisão','Perguntas podem ser enviadas automaticamente depois que você ativa o recurso. Para avaliações, a Stark prepara sugestões para copiar.'],
+   ['Eu respondo','Quero controlar as respostas','A Stark prepara a resposta e você só revisa e envia.']]},
+  goal:{n:6,t:'Qual é o próximo passo da sua loja?',s:'Vamos sugerir um ponto de partida. Você compara os planos antes de contratar.',o:[
+   ['Renda extra','Começar com um catálogo enxuto','Comece com menos produtos para avaliar procura, custos e margem. Você escolhe o plano adequado ao seu catálogo.'],
+   ['Faturar todo mês','Loja como negócio principal','Você acompanha o faturamento em tempo real e vê o que mais vende.'],
+   ['Escalar o que já vendo','Ampliar meu catálogo','Compare a capacidade dos planos com a quantidade de produtos que pretende trabalhar. Você escolhe quanto espaço precisa.']]}
+ };
+ function rQ(k){
+  var q=Q[k],cur=S[k];if(!q.o.some(function(o){return o[0]===cur})){cur='';S[k]=''}
+  el.innerHTML='<div class="step">Passo '+q.n+'</div><h1>'+q.t+'</h1><p class="sub">'+q.s+'</p>'+opts(q.o.map(function(o){return [o[0],o[1]]}),cur,k)+'<div id="inf"></div>'+nav(!!cur,'Continuar',true);
+  if(cur){var o=q.o.filter(function(x){return x[0]===cur})[0];var parts=o[2].split('|');$('#inf').innerHTML='<div class="info"><i>Stark</i><p>'+esc(parts[0])+'</p>'+(parts.length>1?'<ul>'+parts.slice(1).map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':'')+'</div>'}
+  bindOpts(function(){rQ(k);var selected=el.querySelector('.opt.on');if(selected)selected.focus({preventScroll:true})});
+  wire(function(){go(S.i+1)})
+ }
+ function bindOpts(re){el.querySelectorAll('.opt[data-k]').forEach(function(b){b.setAttribute('aria-pressed',String(b.classList.contains('on')));b.onclick=function(){S[b.dataset.k]=b.dataset.v;save();re()}})}
+ function rSummary(){
+  var recommended=S.goal==='Escalar o que já vendo'?'escala':S.goal==='Renda extra'?'start':'pro';S.rec=recommended;if(!new URLSearchParams(location.search).has('plano'))S.plan=recommended;
+  el.innerHTML='<div class="step">Seu plano de ação</div><h1>Uma operação do seu jeito.</h1><p class="sub">Nicho: '+esc(S.niche)+'. Objetivo: '+esc(S.goal)+'. Recomendação: '+esc(recommended==='start'?'Start':recommended==='pro'?'Pro':'Escala')+' — você pode trocar antes de pagar.</p><div class="flow">'+[
+   ['1','Defina seu canal',S.ml==='Mercado Livre'?'Conecte sua conta pelo painel para usar a integração disponível.':'Canal de interesse: '+S.ml+'. Confira as conexões disponíveis no painel antes de contratar.'],
+   ['2',S.pick==='Eu escolho'?'Você escolhe os produtos':'Pesquise os produtos do nicho','Importe fotos originais e descrições de '+S.niche+'. '+(S.publish==='Eu reviso antes'?'Revise os rascunhos antes de publicar.':'Ative a publicação ao executar a importação.')],
+   ['3',S.care==='Eu respondo'?'Revise suas respostas':'Configure o atendimento',S.care==='Eu respondo'?'Use sugestões e envie as respostas que aprovar.':'Ative respostas automáticas a perguntas no painel. Avaliações recebem sugestões para copiar.'],
+   ['4','Você acompanha as vendas','Faturamento em tempo real e cada pedido pronto para o fornecedor.']].map(function(x,i){return '<div class="fs" style="--i:'+i+'"><b>'+x[0]+'</b><div><strong>'+x[1]+'</strong><span>'+esc(x[2])+'</span></div></div>'}).join('')+'</div>'+nav(true,'Criar minha conta',true);
+  wire(function(){go(S.i+1)})
+ }
+ function mask(v,t){v=v.replace(/\D/g,'');if(t==='cpf')return v.slice(0,11).replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');if(t==='tel'){v=v.slice(0,11);return v.length>10?v.replace(/(\d{2})(\d{5})(\d{4})/,'($1) $2-$3'):v.replace(/(\d{2})(\d{4})(\d{0,4})/,'($1) $2-$3')}return v}
+ function rAccount(){
+  if(S.logged){go(8);return}
+  var profile=S.googleProfile;
+  el.innerHTML='<h1>'+(profile?'Só faltam alguns dados.':'Sua loja começa aqui.')+'</h1><p class="sub">'+(profile?'Sua identidade Google foi confirmada. Complete os dados necessários para a assinatura.':'Crie sua conta para continuar. Você escolhe o plano e confere o valor antes de pagar.')+'</p>'+(profile?'<div class="google-confirmed">Conectado com Google · '+esc(profile.email)+'</div>':'<button class="google-button" id="google" type="button"'+(S.googleEnabled?'':' disabled')+'>Continuar com Google</button>'+(S.googleEnabled?'':'<p class="google-note">Google estará disponível após a ativação. Por enquanto, continue com e-mail.</p>')+'<div class="account-divider"><span>ou use seu e-mail</span></div>')+'<form id="account-form"><div class="fld"><label for="n">Nome completo</label><input id="n" autocomplete="name" required minlength="3" value="'+esc(profile?profile.name:'')+'"></div><div class="fld"><label for="e">E-mail</label><input id="e" type="email" autocomplete="email" inputmode="email" required value="'+esc(profile?profile.email:'')+'"'+(profile?' readonly':'')+'></div><div class="two"><div class="fld"><label for="t">Telefone</label><input id="t" inputmode="tel" autocomplete="tel" required placeholder="(11) 99999-9999"></div><div class="fld"><label for="d">CPF</label><input id="d" inputmode="numeric" required placeholder="000.000.000-00"></div></div>'+(profile?'':'<div class="fld"><label for="p">Senha</label><input id="p" type="password" autocomplete="new-password" required minlength="8" placeholder="Pelo menos 8 caracteres"></div>')+'<p class="account-help">Telefone e CPF são usados no cadastro da assinatura.</p>'+nav(true,'Criar conta e ver planos',true)+'</form>';
+  $('#t').oninput=function(){this.value=mask(this.value,'tel')};$('#d').oninput=function(){this.value=mask(this.value,'cpf')};
+  var google=$('#google');if(google)google.onclick=function(){save();location.href='/api/auth/google/start'};
+  $('#nx').type='submit';$('#bk').onclick=function(){go(6)};
+  $('#account-form').onsubmit=function(event){event.preventDefault();var b=$('#nx');if(b.disabled)return;b.disabled=true;err('');b.textContent='Criando sua conta…';api('/api/signup',{google:!!profile,name:$('#n').value,email:$('#e').value,phone:$('#t').value,cpf:$('#d').value,password:profile?'':$('#p').value,niche:S.niche,quiz:{channel:S.ml,ml:S.ml,pick:S.pick,publish:S.publish,care:S.care,goal:S.goal}}).then(function(){S.logged=true;go(8)}).catch(function(x){err(x.message);b.disabled=false;b.textContent='Criar conta e ver planos'})};
+  var reason=new URLSearchParams(location.search).get('google_error');if(reason){err(({existing:'Este e-mail já tem uma conta. Use “Já tenho conta” e entre com sua senha.',canceled:'Conexão cancelada. Você pode tentar novamente ou usar seu e-mail.',expired:'A conexão expirou. Tente novamente.',unavailable:'O Google ainda não foi ativado. Continue com seu e-mail.'})[reason]||'Não foi possível confirmar o Google. Tente novamente ou use seu e-mail.')}
+ }
+ function rPlan(){
+  var shared=(S.plans[0].details||[]).slice(1);
+  el.innerHTML='<div class="step">Último passo</div><h1>Escolha seu plano.</h1><p class="sub">Compare recursos, capacidade e valor mensal. Você confere tudo antes de contratar.</p><div class="plan3">'+S.plans.map(function(p,i){var on=S.plan===p.id;return '<button type="button" role="radio" aria-checked="'+on+'" class="opt pc'+(on?' on':'')+'" style="--i:'+i+'" data-id="'+p.id+'"><span class="rd"></span><span class="pcn"><b>'+esc(p.name)+'</b>'+(p.id===S.rec?'<span class="badge">Recomendado</span>':(p.highlight?'<span class="badge">Em destaque</span>':''))+'</span><span class="pcp"><b>'+brl(p.price_cents)+'</b><small>/mês</small></span><ul class="pcf">'+(p.details||p.features||[]).map(function(f){return '<li>'+esc(f)+'</li>'}).join('')+'</ul></button>'}).join('')+'</div><div class="inc" style="--i:3"><span class="lb">Incluso em todos os planos</span><ul>'+shared.map(function(f){return '<li>'+esc(f)+'</li>'}).join('')+'</ul></div>'+nav(S.plans.length>0,'Continuar para o pagamento',false);
+  el.querySelectorAll('.opt[data-id]').forEach(function(b){b.onclick=function(){S.plan=b.dataset.id;rPlan()}});
+  wire(function(){go(9)})
+ }
+ function plan(){return S.plans.filter(function(p){return p.id===S.plan})[0]||S.plans[0]}
+ function rPay(){
+  var p=plan();
+  el.innerHTML='<h1>Pagamento</h1><p class="sub">Assinatura mensal do plano '+esc(p.name)+'.</p><div class="sum"><span>Plano '+esc(p.name)+' · todo mês</span><b>'+brl(p.price_cents)+'</b></div><div class="tabs"><button class="tab'+(S.method==='pix'?' on':'')+'" data-m="pix" type="button">Pix</button><button class="tab'+(S.method==='card'?' on':'')+'" data-m="card" type="button">Cartão</button></div><div id="pf"></div>';
+  el.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){S.method=b.dataset.m;rPay()}});
+  if(S.method==='pix'){$('#pf').innerHTML='<p class="sub" style="margin-bottom:0">Você paga o primeiro mês agora por Pix. Nos meses seguintes enviamos o link de renovação por e-mail.</p>'+nav(true,'Gerar Pix',true);wire(function(){pay({method:'pix'},$('#nx'))},function(){go(8)})}
+  else cardForm()
+ }
+ function cardForm(){
+  $('#pf').innerHTML='<div class="fld"><label for="cn">Número do cartão</label><input id="cn" inputmode="numeric" autocomplete="cc-number" placeholder="0000 0000 0000 0000"></div><div class="fld"><label for="co">Nome impresso no cartão</label><input id="co" autocomplete="cc-name"></div><div class="two"><div class="fld"><label for="cv">Validade</label><input id="cv" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/AA" maxlength="5"></div><div class="fld"><label for="cc">CVV</label><input id="cc" inputmode="numeric" autocomplete="cc-csc" maxlength="4"></div></div><div class="fld"><label for="cz">CEP da fatura</label><input id="cz" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000"></div><div class="fld"><label for="cr">Rua</label><input id="cr" autocomplete="address-line1"></div><div class="two"><div class="fld"><label for="cm">Número</label><input id="cm"></div><div class="fld"><label for="cb">Bairro</label><input id="cb"></div></div><div class="two"><div class="fld"><label for="ci">Cidade</label><input id="ci"></div><div class="fld"><label for="cu">UF</label><input id="cu" maxlength="2"></div></div><p class="sub" style="font-size:13px;margin:0">Cobrança automática todo mês neste cartão. Seus dados são enviados direto ao processador de pagamento e não ficam salvos na Stark.</p>'+nav(true,'Assinar',true);
+  $('#cn').oninput=function(){this.value=this.value.replace(/\D/g,'').slice(0,19).replace(/(.{4})/g,'$1 ').trim()};
+  $('#cv').oninput=function(){var v=this.value.replace(/\D/g,'').slice(0,4);this.value=v.length>2?v.slice(0,2)+'/'+v.slice(2):v};
+  $('#cz').oninput=function(){var v=this.value.replace(/\D/g,'').slice(0,8);this.value=v.length>5?v.slice(0,5)+'-'+v.slice(5):v;if(v.length===8)fetch('https://viacep.com.br/ws/'+v+'/json/').then(function(r){return r.json()}).then(function(d){if(d&&!d.erro){$('#cr').value=d.logradouro||'';$('#cb').value=d.bairro||'';$('#ci').value=d.localidade||'';$('#cu').value=d.uf||''}}).catch(function(){})};
+  wire(function(){
+   var ex=$('#cv').value.split('/');if(ex.length!==2||ex[1].length!==2)return err('Confira a validade do cartão');
+   pay({method:'card',card:{number:$('#cn').value,owner:$('#co').value,expiresAt:'20'+ex[1]+'-'+ex[0],cvv:$('#cc').value},address:{zipCode:$('#cz').value,street:$('#cr').value,number:$('#cm').value,neighborhood:$('#cb').value,city:$('#ci').value,state:$('#cu').value.toUpperCase()}},$('#nx'))
+  },function(){go(8)})
+ }
+ function pay(body,btn){
+  btn.disabled=true;err('');var old=btn.textContent;btn.textContent='Processando...';body.plan=S.plan;
+  api('/api/subscribe',body).then(function(d){
+   if(d.status==='active')return done();
+   if(d.pix)return showPix(d.pix);
+   waiting('Confirmando seu pagamento...');
+  }).catch(function(x){err(x.message);btn.disabled=false;btn.textContent=old})
+ }
+ function showPix(px){
+  var qr='';try{var q=qrcode(0,'M');q.addData(px.code);q.make();qr=q.createSvgTag({cellSize:4,margin:0,scalable:true}).replace('<svg','<svg class="qr"')}catch(e){}
+  el.innerHTML='<div class="pixbox"><h1>Pague com Pix</h1><p class="sub">Abra o app do seu banco e escaneie, ou copie o código.</p>'+qr+'<div class="pixcode" id="pc">'+esc(px.code)+'</div><div class="cta2"><button class="btn" id="cp" type="button">Copiar código Pix</button></div><div class="wait"><i></i>Aguardando o pagamento</div></div>';
+  $('#cp').onclick=function(){navigator.clipboard.writeText(px.code).then(function(){$('#cp').textContent='Código copiado'}).catch(function(){var r=document.createRange();r.selectNodeContents($('#pc'));var s=getSelection();s.removeAllRanges();s.addRange(r)})};
+  poll()
+ }
+ function waiting(t){el.innerHTML='<div class="pixbox"><h1>'+esc(t)+'</h1><div class="wait"><i></i>Isso leva alguns segundos</div></div>';poll()}
+ var timer;function poll(){clearInterval(timer);var n=0;timer=setInterval(function(){n++;api('/api/subscription/status').then(function(d){if(d.active){clearInterval(timer);done()}else if(d.status==='past_due'||d.status==='canceled'){clearInterval(timer)}}).catch(function(){});if(n>400)clearInterval(timer)},4000)}
+ function done(){el.innerHTML='<div class="pixbox"><h1>Tudo certo!</h1><p class="sub">Assinatura ativa. Acesse seu painel para configurar os recursos e as conexões disponíveis.</p><div class="cta2"><a class="btn" href="/painel/">Ir para o painel</a></div></div>';setTimeout(function(){location.href='/painel/'},1800)}
+
+ Promise.all([fetch('/api/plans').then(function(r){return r.json()}),fetch('/api/me').then(function(r){return r.ok?r.json():null}).catch(function(){return null}),fetch('/api/auth/google/status').then(function(r){return r.ok?r.json():null}).catch(function(){return null})]).then(function(r){
+  S.plans=r[0].plans;if(!Array.isArray(S.plans)||!S.plans.length)throw new Error('Planos indisponíveis');if(!S.plans.some(function(p){return p.id===S.plan}))S.plan='pro';var me=r[1];
+  if(me&&me.account){S.logged=true;if(me.subscription&&me.subscription.active){location.href='/painel/';return}if(me.account.niche)S.niche=me.account.niche;go(8);return}
+  S.googleEnabled=!!(r[2]&&r[2].enabled);S.googleProfile=r[2]&&r[2].profile;
+  if(S.googleProfile||new URLSearchParams(location.search).has('google_error')){go(7);return}
+  go(S.i)
+ }).catch(function(){el.innerHTML='<h1>Sem conexão</h1><p class="sub">Recarregue a página para continuar.</p>'});
+})();

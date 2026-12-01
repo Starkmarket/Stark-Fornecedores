@@ -5,13 +5,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
+<style>#google-login[hidden]{display:none}</style>
 </head><body class="flowpage">
 <div class="flowtop"><a href="/"><img src="/stark-logo.png" alt="Stark" width="70" height="20"></a><a href="/comecar/">Criar conta</a></div>
 <div class="flowbody"><form class="fcard" id="f"><h1>Entrar</h1><p class="sub">Acesse o painel da sua loja.</p>
+<a class="btn btn--ghost" id="google-login" href="/api/auth/google/start" style="width:100%;margin-bottom:22px" hidden>Continuar com Google</a>
 <div class="fld"><label for="e">E-mail</label><input id="e" type="email" autocomplete="email" inputmode="email" required></div>
 <div class="fld"><label for="p">Senha</label><input id="p" type="password" autocomplete="current-password" required></div>
 <div class="cta2"><button class="btn" id="b" type="submit">Entrar</button></div><div class="err" id="er" role="alert"></div></form></div>
 <script>
+fetch('/api/auth/google/status').then(function(r){return r.json()}).then(function(d){if(d.enabled)document.getElementById('google-login').hidden=false}).catch(function(){});
 document.getElementById('f').onsubmit=function(e){e.preventDefault();var b=document.getElementById('b'),er=document.getElementById('er');b.disabled=true;er.textContent='';
  fetch('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:document.getElementById('e').value,password:document.getElementById('p').value})}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||'Erro');location.href='/painel/'})}).catch(function(x){er.textContent=x.message;b.disabled=false})};
 </script></body></html>
