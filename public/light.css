@@ -121,3 +121,10 @@ footer{background:#0A0A0A}
  .vsl .logo{left:16px;transform:none}
  .vsl .vauth{right:12px;gap:6px}.vsl .vauth a{height:36px;padding:0 13px;font-size:13px}
 }
+/* Celular: primeira dobra ocupa a tela inteira, conteúdo distribuído */
+@media(max-width:819px){
+ .vsl{min-height:100svh;min-height:100dvh;align-items:stretch;padding:64px 0 max(24px,env(safe-area-inset-bottom));box-sizing:border-box}
+ .vsl .vwrap{justify-content:space-evenly;min-height:calc(100dvh - 64px - 24px)}
+ .vsl .vh{margin-bottom:0}.vsl .vsub{margin:0}.vsl .hint{margin-top:0}
+ .vsl .vtag{margin:0}.vsl{border-bottom:0}
+}
