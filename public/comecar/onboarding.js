@@ -116,13 +116,22 @@
  }
  function showPix(px){
   var qr='';try{var q=qrcode(0,'M');q.addData(px.code);q.make();qr=q.createSvgTag({cellSize:4,margin:0,scalable:true}).replace('<svg','<svg class="qr"')}catch(e){}
-  el.innerHTML='<div class="pixbox"><h1>Pague com Pix</h1><p class="sub">Abra o app do seu banco e escaneie, ou copie o código.</p>'+qr+'<div class="pixcode" id="pc">'+esc(px.code)+'</div><div class="cta2"><button class="btn" id="cp" type="button">Copiar código Pix</button></div><div class="wait"><i></i>Aguardando o pagamento</div></div>';
-  $('#cp').onclick=function(){navigator.clipboard.writeText(px.code).then(function(){$('#cp').textContent='Código copiado'}).catch(function(){var r=document.createRange();r.selectNodeContents($('#pc'));var s=getSelection();s.removeAllRanges();s.addRange(r)})};
+  var p=plan();
+  el.innerHTML='<div class="pxp"><div class="pxp-h"><img src="/payments/pix.png" alt="" width="22" height="22"><span>Pagamento por Pix</span><em id="pxt"></em></div><div class="pxp-amt"><small>Stark '+esc(p.name)+' · primeiro mês</small><strong>'+brl(p.price_cents)+'</strong></div><div class="pxp-qr">'+qr+'</div><p class="pxp-hint">Abra o app do seu banco, escolha pagar com Pix e escaneie o QR code.</p><div class="pxp-or"><span>ou copie o código</span></div><div class="pxp-copy"><code id="pc">'+esc(px.code)+'</code><button type="button" id="cp">Copiar</button></div><div class="pxp-wait"><i></i><span>Aguardando o pagamento</span></div><button class="back" id="bk" type="button">Escolher outra forma de pagamento</button></div>';
+  $('#cp').onclick=function(){var b=$('#cp');var ok=function(){b.textContent='Copiado';b.classList.add('ok');setTimeout(function(){b.textContent='Copiar';b.classList.remove('ok')},2000)};navigator.clipboard.writeText(px.code).then(ok).catch(function(){var r=document.createRange();r.selectNodeContents($('#pc'));var s=getSelection();s.removeAllRanges();s.addRange(r)})};
+  $('#bk').onclick=function(){clearInterval(timer);clearInterval(tick);S.method='card';go(9)};
+  var exp=Date.parse(px.expires_at);clearInterval(tick);
+  if(exp){var t=$('#pxt');var up=function(){var l=Math.max(0,Math.round((exp-Date.now())/1000));t.textContent=l>86400?'':l?'Expira em '+Math.floor(l/60)+':'+String(l%60).padStart(2,'0'):'Código expirado';if(!l)clearInterval(tick)};up();tick=setInterval(up,1000)}
   poll()
  }
  function waiting(t){el.innerHTML='<div class="pixbox"><h1>'+esc(t)+'</h1><div class="wait"><i></i>Isso leva alguns segundos</div></div>';poll()}
- var timer;function poll(){clearInterval(timer);var n=0;timer=setInterval(function(){n++;api('/api/subscription/status').then(function(d){if(d.active){clearInterval(timer);done()}else if(d.status==='past_due'||d.status==='canceled'){clearInterval(timer)}}).catch(function(){});if(n>400)clearInterval(timer)},4000)}
- function done(){el.innerHTML='<div class="pixbox"><h1>Tudo certo!</h1><p class="sub">Assinatura ativa. Acesse seu painel para configurar os recursos e as conexões disponíveis.</p><div class="cta2"><a class="btn" href="/painel/">Ir para o painel</a></div></div>';setTimeout(function(){location.href='/painel/'},1800)}
+ var tick;var timer;function poll(){clearInterval(timer);var n=0;timer=setInterval(function(){n++;api('/api/subscription/status').then(function(d){if(d.active){clearInterval(timer);done()}else if(d.status==='past_due'||d.status==='canceled'){clearInterval(timer)}}).catch(function(){});if(n>400)clearInterval(timer)},4000)}
+ function done(){
+  clearInterval(timer);clearInterval(tick);var p=plan();
+  var conf='';for(var i=0;i<24;i++){conf+='<i style="--x:'+(Math.round(Math.random()*200-100))+'px;--r:'+(Math.round(Math.random()*720-360))+'deg;--d:'+(Math.random()*0.35).toFixed(2)+'s;--c:'+(['#2563EB','#0A0D14','#7DA2FF','#FFFFFF'][i%4])+'"></i>'}
+  el.innerHTML='<div class="ok-wrap"><div class="ok-conf" aria-hidden="true">'+conf+'</div><div class="ok-badge"><svg viewBox="0 0 52 52" aria-hidden="true"><circle class="ok-c" cx="26" cy="26" r="24"/><path class="ok-p" d="M15 27l7.5 7.5L37 19"/></svg></div><div class="ok-t" role="heading" aria-level="1">Pagamento confirmado</div><p class="sub ok-s">Sua assinatura da Stark está ativa. Enviamos o comprovante por e-mail.</p><div class="ok-sum"><div><span>Plano</span><b>Stark '+esc(p.name)+'</b></div><div><span>Valor</span><b>'+brl(p.price_cents)+' / mês</b></div><div><span>Forma de pagamento</span><b>'+(S.method==='pix'?'Pix':'Cartão de crédito')+'</b></div></div><a class="btn ok-b" href="/painel/">Ir para o painel</a><div class="ok-bar" aria-hidden="true"><i></i></div><small class="ok-n">Redirecionando em instantes…</small></div>';
+  setTimeout(function(){location.href='/painel/'},6000)
+ }
 
  Promise.all([fetch('/api/plans').then(function(r){return r.json()}),fetch('/api/session').then(function(r){return r.ok?r.json():null}).catch(function(){return null}),fetch('/api/auth/google/status').then(function(r){return r.ok?r.json():null}).catch(function(){return null})]).then(function(r){
   S.plans=r[0].plans;if(!Array.isArray(S.plans)||!S.plans.length)throw new Error('Planos indisponíveis');if(!S.plans.some(function(p){return p.id===S.plan}))S.plan='pro';var me=r[1];

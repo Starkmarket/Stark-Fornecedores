@@ -74,3 +74,49 @@ body.flowpage .err{color:#B42318;font-size:13.5px}
 body.flowpage .pc{padding:14px 16px}
 body.flowpage .cbox input,body.flowpage .abox input,body.flowpage .solo{padding:0 12px}
 body.flowpage .cnum input{padding-right:112px}
+/* ---------- Tela do Pix ---------- */
+body.flowpage .pxp{display:flex;flex-direction:column;align-items:stretch;text-align:center}
+body.flowpage .pxp-h{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--ink);justify-content:flex-start}
+body.flowpage .pxp-h em{margin-left:auto;font-style:normal;font-weight:500;font-size:12.5px;color:#6B778E;background:#EEF2F8;border-radius:99px;padding:4px 10px;font-variant-numeric:tabular-nums}
+body.flowpage .pxp-h em:empty{display:none}
+body.flowpage .pxp-amt{margin:14px 0 12px}
+body.flowpage .pxp-amt small{display:block;font-size:13px;color:var(--t2)}
+body.flowpage .pxp-amt strong{display:block;font-size:34px;line-height:1.1;font-weight:600;letter-spacing:-.03em;color:var(--ink);margin-top:2px}
+body.flowpage .pxp-qr{align-self:center;padding:12px;border:1px solid var(--line);border-radius:8px;background:#fff;box-shadow:0 1px 2px rgba(10,13,20,.06)}
+body.flowpage .pxp-qr .qr{display:block;width:clamp(150px,34vh,196px);height:auto}
+body.flowpage .pxp-hint{margin:12px auto 0;font-size:13.5px;line-height:1.5;color:var(--t2);max-width:300px}
+body.flowpage .pxp-or{display:flex;align-items:center;gap:10px;margin:14px 0 10px;color:#8A94A8;font-size:12px}
+body.flowpage .pxp-or:before,body.flowpage .pxp-or:after{content:"";flex:1;height:1px;background:#E3E8F0}
+body.flowpage .pxp-copy{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:6px;background:#F8FAFC;overflow:hidden}
+body.flowpage .pxp-copy code{flex:1;min-width:0;padding:11px 12px;font:12px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#33415C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;display:block}
+body.flowpage .pxp-copy button{flex:none;border:0;border-left:1px solid var(--line);background:#fff;color:var(--blue);font:600 13.5px/1 Inter,system-ui,sans-serif;padding:0 18px;cursor:pointer;min-width:84px}
+body.flowpage .pxp-copy button:hover{background:#F1F5FF}
+body.flowpage .pxp-copy button.ok{color:#0A7D3E}
+body.flowpage .pxp-wait{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px 0 6px;font-size:13.5px;color:var(--t2)}
+body.flowpage .pxp-wait i{width:8px;height:8px;border-radius:50%;background:var(--blue);animation:pxp 1.4s ease-in-out infinite}
+@keyframes pxp{0%,100%{box-shadow:0 0 0 0 rgba(37,99,235,.45)}50%{box-shadow:0 0 0 7px rgba(37,99,235,0)}}
+body.flowpage .pxp .back{align-self:center;font-size:13px}
+/* ---------- Pagamento confirmado ---------- */
+body.flowpage .ok-wrap{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 0 4px}
+body.flowpage .ok-badge{width:84px;height:84px;border-radius:50%;background:var(--ink);display:grid;place-items:center;animation:okpop .55s cubic-bezier(.2,1.4,.4,1) both}
+body.flowpage .ok-badge svg{width:52px;height:52px;fill:none;stroke:#fff;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+body.flowpage .ok-c{stroke:#2563EB;stroke-width:2;stroke-dasharray:151;stroke-dashoffset:151;animation:okdraw .7s .1s ease-out forwards}
+body.flowpage .ok-p{stroke-dasharray:40;stroke-dashoffset:40;animation:okdraw .45s .55s ease-out forwards}
+body.flowpage .ok-t{margin:22px 0 6px;font-size:26px;font-weight:600;letter-spacing:-.03em;color:var(--ink);animation:okup .5s .6s ease-out both}
+body.flowpage .ok-s{margin:0 0 20px;max-width:340px;animation:okup .5s .7s ease-out both}
+body.flowpage .ok-sum{align-self:stretch;border:1px solid var(--line);border-radius:6px;background:#fff;text-align:left;animation:okup .5s .8s ease-out both}
+body.flowpage .ok-sum div{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;font-size:14px}
+body.flowpage .ok-sum div+div{border-top:1px solid #E6EAF2}
+body.flowpage .ok-sum span{color:#6B778E}body.flowpage .ok-sum b{color:var(--ink);font-weight:600}
+body.flowpage .ok-b{align-self:stretch;margin-top:18px;text-decoration:none;display:flex;align-items:center;justify-content:center;animation:okup .5s .9s ease-out both}
+body.flowpage .ok-bar{align-self:stretch;height:3px;border-radius:2px;background:#E3E8F0;margin-top:16px;overflow:hidden}
+body.flowpage .ok-bar i{display:block;height:100%;background:var(--blue);width:0;animation:okbar 6s linear forwards}
+body.flowpage .ok-n{margin-top:8px;color:#8A94A8;font-size:12.5px}
+body.flowpage .ok-conf{position:absolute;left:50%;top:42px;width:0;height:0;pointer-events:none}
+body.flowpage .ok-conf i{position:absolute;left:0;top:0;width:7px;height:11px;border-radius:2px;background:var(--c);border:1px solid rgba(10,13,20,.12);opacity:0;animation:okconf 1.5s var(--d) cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes okpop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes okdraw{to{stroke-dashoffset:0}}
+@keyframes okup{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:none}}
+@keyframes okbar{to{width:100%}}
+@keyframes okconf{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--x),150px) rotate(var(--r))}}
+@media (prefers-reduced-motion:reduce){body.flowpage .ok-badge,body.flowpage .ok-t,body.flowpage .ok-s,body.flowpage .ok-sum,body.flowpage .ok-b{animation:none}body.flowpage .ok-c,body.flowpage .ok-p{animation:none;stroke-dashoffset:0}body.flowpage .ok-conf{display:none}body.flowpage .pxp-wait i{animation:none}}
