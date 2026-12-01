@@ -50,18 +50,6 @@
     var reveal = new IntersectionObserver(function (entries) { entries.forEach(function (entry) { if (entry.isIntersecting) { entry.target.classList.add('is-visible'); reveal.unobserve(entry.target); } }); }, { threshold: 0.12 });
     elements.forEach(function (el) { reveal.observe(el); });
   }
-  var progress = document.createElement('div');
-  progress.className = 'lp-scroll-progress'; progress.setAttribute('aria-hidden', 'true'); progress.innerHTML = '<i></i>'; document.body.append(progress);
-  var scheduled = false;
-  function updateProgress() {
-    scheduled = false;
-    var top = root.getBoundingClientRect().top + window.scrollY;
-    var fraction = Math.max(0, Math.min(1, (window.scrollY - top) / Math.max(1, root.scrollHeight - window.innerHeight)));
-    progress.classList.toggle('on', window.scrollY >= top - 60);
-    progress.firstElementChild.style.transform = 'scaleX(' + fraction + ')';
-  }
-  window.addEventListener('scroll', function () { if (!scheduled) { scheduled = true; requestAnimationFrame(updateProgress); } }, { passive: true });
-  window.addEventListener('resize', updateProgress); updateProgress();
 })();
 
 (function () {

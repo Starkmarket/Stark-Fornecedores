@@ -7,9 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
-<link rel="stylesheet" href="/landing.css">
+<link rel="stylesheet" href="/landing.css?v=20261201-clean">
 <link rel="stylesheet" href="/light.css">
-<link rel="stylesheet" href="/workflow.css?v=20261201-dark-photos">
+<link rel="stylesheet" href="/workflow.css?v=20261201-stark-blue">
 </head><body>
 
 <section class="vsl" aria-label="Vídeo de apresentação">
@@ -38,7 +38,7 @@
 
 <main class="landing-content">
 <section class="sec lt" id="faz"><div class="wrap">
- <div class="lp-heading"><div><p class="eyebrow">MENOS TAREFAS. MAIS CONTROLE.</p><h2>Da escolha do produto<br><span>ao próximo pedido.</span></h2><p class="lp-intro">Uma rotina mais simples para vender: encontre fornecedores, importe anúncios, calcule sua margem e acompanhe o que acontece na sua loja.</p></div><a class="btn btn--ghost" href="#demo">Conhecer os recursos ↘</a></div>
+ <div class="lp-heading"><div><h2>Da escolha do produto<br><span>ao próximo pedido.</span></h2><p class="lp-intro">Uma rotina mais simples para vender: encontre fornecedores, importe anúncios, calcule sua margem e acompanhe o que acontece na sua loja.</p></div><a class="btn btn--ghost" href="#demo">Conhecer os recursos ↘</a></div>
  <div class="lp-features">
   <article class="lp-feature featured"><div><span class="num">01 / SEU CATÁLOGO</span><h3>Importação em 1 clique.</h3><p>Traga as fotos originais, o título e a descrição do anúncio para o seu catálogo. Revise, ajuste o preço e publique quando estiver pronto.</p><a href="/comecar/">Encontrar meu nicho ↗</a></div><img class="lp-photo" src="/shots/produtos_m.jpg" alt="Tela de produtos da plataforma Stark" loading="lazy"></article>
   <article class="lp-feature"><span class="num">02 / SUA MARGEM</span><h3>Calculadora mágica</h3><p>Considere o produto, o frete, as taxas e a margem desejada antes de definir seu preço.</p><a href="#demo">Experimentar agora ↗</a></article>
@@ -48,7 +48,6 @@
  </div>
 </div></section>
 <section class="sec" id="demo" aria-labelledby="workflow-title"><div class="wrap">
- <p class="eyebrow">COMO FUNCIONA</p>
  <h2 id="workflow-title">Sua próxima venda<br><span>começa antes do anúncio.</span></h2>
  <p class="workflow-intro">A Stark encontra oportunidades, prepara seus produtos e conecta sua loja ao fornecedor. Todos os dias, sua operação avança.</p>
  <div class="workflow-grid">
@@ -83,7 +82,6 @@
  </div></section>
 
 <section class="sec panel lt" id="operacao"><div class="wrap">
- <p class="eyebrow">OPERAÇÃO</p>
  <h2>Do anúncio ao pedido, <span>tudo em um painel.</span></h2>
  <div class="op">
   <article class="oc"><header><span class="st">Preço e estoque do fornecedor</span></header><p class="cap">Acompanhe a variação de custo e a quantidade informada.</p>
@@ -110,14 +108,12 @@
 </div></section>
 
 <section class="sec lt" id="feedbacks" hidden><div class="wrap">
- <p class="eyebrow rv">AVALIAÇÕES</p>
  <h2 class="rv" style="--i:1">Avaliações reais <span>de quem usa a Stark.</span></h2>
  <div class="fb" id="fb"><div class="fb-track" id="fbt" tabindex="0" aria-label="Depoimentos de vendedores"></div>
   <div class="fb-nav"><button type="button" id="fbp" aria-label="Anterior">←</button><div class="fb-dots" id="fbd"></div><button type="button" id="fbn" aria-label="Próximo">→</button></div></div>
 </div></section>
 
 <section class="sec panel" id="planos"><div class="wrap">
- <p class="eyebrow rv">PLANOS</p>
  <h2 class="rv" style="--i:1">Escolha pelo tamanho <span>do seu catálogo.</span></h2>
  <p class="lp-intro">Todos os planos têm os mesmos recursos. O que muda é o limite de produtos, incluindo rascunhos.</p>
  <div class="plans" id="plans" aria-live="polite"><p class="note">Carregando planos…</p></div>
@@ -125,7 +121,7 @@
 </div></section>
 
 <section class="sec lt" id="faq"><div class="wrap split">
- <div><p class="eyebrow rv">DÚVIDAS</p><h2 class="rv" style="--i:1">Perguntas frequentes</h2></div>
+ <div><h2 class="rv" style="--i:1">Perguntas frequentes</h2></div>
  <div style="border-top:1px solid var(--line)" class="rv">
   <details><summary>Preciso ter estoque próprio?</summary><p>Não. Você importa o produto do fornecedor para o seu catálogo e publica no Mercado Livre. Quando vender, você compra do fornecedor e informa o endereço do seu cliente.</p></details>
   <details><summary>A Stark compra no fornecedor por mim?</summary><p>Não. A Stark organiza o pedido e mostra os dados para a compra: endereço do cliente, link do fornecedor e status. Você finaliza a compra com o fornecedor.</p></details>
@@ -162,5 +158,5 @@ var vb=document.getElementById('vb');v.addEventListener('timeupdate',function(){
  }).catch(function(){document.getElementById("plans").innerHTML='<p class="note">Não foi possível carregar os planos. <a href="/comecar/">Tentar pelo cadastro</a></p>'});
 })();
 </script>
-<script src="/landing.js"></script>
+<script src="/landing.js?v=20261201-clean"></script>
 </body></html>
