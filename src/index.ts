@@ -1,3 +1,4 @@
+import { notify } from './notify.ts';
 import { appToken, authUrl, exchangeCode, merchantToken, mlGet, mlPost, type Env } from './ml.ts';
 import { getCookie } from './session.ts';
 import { isEligible, scoreSeller, type SellerReputation } from './score.ts';
@@ -49,11 +50,22 @@ async function applyWebhook(env: Env, acct: string, body: any) { // eslint-disab
   const next = body?.subscription?.nextChargeAt ? Date.parse(body.subscription.nextChargeAt) : null;
   const set = (status: string, paidUntil?: number | null, renewal?: string | null) =>
     env.DB.prepare('UPDATE subscriptions SET status=?, paid_until=COALESCE(?,paid_until), renewal_url=?, updated_at=? WHERE account_id=?').bind(status, paidUntil ?? null, renewal ?? null, Date.now(), acct).run();
-  if (ev === 'SUBSCRIPTION_STARTED' || ev === 'SUBSCRIPTION_RENEWED') return void (await set('active', next ?? Date.now() + 31 * 86_400_000));
-  if (ev === 'SUBSCRIPTION_RENEWAL_PENDING') return void (await env.DB.prepare('UPDATE subscriptions SET renewal_url=?, updated_at=? WHERE account_id=?').bind(body?.subscription?.renewalUrl ?? null, Date.now(), acct).run());
-  if (ev === 'SUBSCRIPTION_EXPIRED') return void (await set('past_due'));
-  if (ev === 'SUBSCRIPTION_CANCELED') return void (await set('canceled', next));
-  if (ev === 'TRANSACTION_PAID' && body?.transaction?.status === 'COMPLETED' && sub.status === 'pending') await set('active', Date.now() + 31 * 86_400_000);
+  const ctx = { plan: sub.plan, method: sub.method };
+  if (ev === 'SUBSCRIPTION_STARTED' || ev === 'SUBSCRIPTION_RENEWED') {
+    const until = next ?? Date.now() + 31 * 86_400_000; await set('active', until);
+    return void (await notify(env, acct, ev === 'SUBSCRIPTION_STARTED' ? 'paid' : 'renewed', { ...ctx, paidUntil: until }));
+  }
+  if (ev === 'SUBSCRIPTION_RENEWAL_PENDING') {
+    const url = body?.subscription?.renewalUrl ?? null;
+    await env.DB.prepare('UPDATE subscriptions SET renewal_url=?, updated_at=? WHERE account_id=?').bind(url, Date.now(), acct).run();
+    return void (await notify(env, acct, 'renewal_due', { ...ctx, paidUntil: sub.paid_until ?? next, renewalUrl: url }));
+  }
+  if (ev === 'SUBSCRIPTION_EXPIRED') { await set('past_due'); return void (await notify(env, acct, 'expired', { ...ctx, paidUntil: sub.paid_until })); }
+  if (ev === 'SUBSCRIPTION_CANCELED') { await set('canceled', next); return void (await notify(env, acct, 'canceled', { ...ctx, paidUntil: next ?? sub.paid_until })); }
+  if (ev === 'TRANSACTION_FAILED' || ev === 'TRANSACTION_REFUSED') return void (await notify(env, acct, 'payment_failed', { ...ctx, paidUntil: Date.now() }));
+  if (ev === 'TRANSACTION_PAID' && body?.transaction?.status === 'COMPLETED' && sub.status === 'pending') {
+    const until = Date.now() + 31 * 86_400_000; await set('active', until); await notify(env, acct, 'paid', { ...ctx, paidUntil: until });
+  }
 }
 
 /* ---------- handler ---------- */
@@ -187,6 +199,7 @@ const worker = {
           await env.DB.prepare(`INSERT INTO subscriptions (account_id,plan,method,status,applyfy_subscription_id,applyfy_transaction_id,webhook_token,paid_until,updated_at) VALUES (?,?,?,?,?,?,?,?,?)
             ON CONFLICT(account_id) DO UPDATE SET plan=excluded.plan, method=excluded.method, status=excluded.status, applyfy_subscription_id=excluded.applyfy_subscription_id, applyfy_transaction_id=excluded.applyfy_transaction_id, webhook_token=excluded.webhook_token, paid_until=excluded.paid_until, renewal_url=NULL, updated_at=excluded.updated_at`)
             .bind(acct, plan.id, b.method, approved ? 'active' : 'pending', r.subscriptionId, r.transactionId, r.webhookToken, approved ? (r.nextChargeAt ?? Date.now() + 31 * 86_400_000) : null, Date.now()).run();
+          if (approved) await notify(env, acct, 'paid', { plan: plan.id, method: b.method, paidUntil: r.nextChargeAt ?? Date.now() + 31 * 86_400_000 });
           return json({ status: approved ? 'active' : 'pending', pix: r.pixCode ? { code: r.pixCode, expires_at: r.pixExpiresAt } : null, need_three_ds: r.needThreeDs });
         }
         if (p === '/api/subscription/status') { const s = await getSub(env, acct); return json({ active: isActive(s), status: s?.status ?? 'none' }); }
