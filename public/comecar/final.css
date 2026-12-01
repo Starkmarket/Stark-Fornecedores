@@ -1,0 +1,58 @@
+/* Quiz: padrão Stark Checkout (editorial claro, pílulas, raio 16) com a paleta Stark. Texto firme, nada apagado. */
+:root{--text:#0B1B3A;--t2:#33466B;--t3:#4A5E83;--line:#C9D6EC;--line2:#AFC0DE;--blue:#2563EB;--blue-h:#1D4ED8;--navy:#0B1B3A}
+body.flowpage{background:#F6F8FD;color:var(--text)}
+.flowtop{background:#fff;border-bottom:1px solid var(--line)}
+.flowtop>div>span{color:var(--t2);border-left-color:var(--line)}
+.flowtop>div>a:last-child{color:var(--blue-h);font-size:14px;font-weight:600}
+/* painel lateral */
+.onboarding-aside{background:var(--navy);border:0;border-radius:20px}
+.onboarding-aside h2{font-weight:600;font-size:36px;color:#fff}
+.onboarding-aside>p{font-size:15px;color:#E3EAF8}
+.onboarding-benefits li>span{color:#7FB0FF;font-size:13px;font-weight:600}
+.onboarding-benefits strong{font-size:15px;font-weight:600;color:#fff}
+.onboarding-benefits p{font-size:13px;color:#C9D7EE}
+.onboarding-channels{border-top-color:#2A3F66}
+.onboarding-channels>p{font-size:13px;color:#fff;font-weight:500}
+.onboarding-channels img{background:#0B1B3A;border:1px solid #3A5384;border-radius:10px;width:78px;height:40px;padding:8px 10px}
+.onboarding-channels small{font-size:12px;color:#C9D7EE}
+/* progresso e títulos */
+.onboarding-progress>div:first-child{font-size:13px;color:var(--t2);gap:10px;justify-content:space-between}
+.onboarding-progress #progress-label{color:var(--blue-h);font-weight:600}
+.prog{height:5px;background:#D5E0F3;border-radius:99px}.prog i{background:var(--blue);border-radius:99px}
+.fcard h1{font-size:clamp(30px,3vw,40px);font-weight:600;letter-spacing:-.035em;color:var(--text)}
+.fcard .sub{font-size:16px;color:var(--t2);line-height:1.6}
+/* opções */
+.tile,.opt,.pc{border:1px solid var(--line);border-radius:16px;background:#fff;color:var(--text);transition:border-color .15s,box-shadow .15s,background .15s,transform .15s}
+.tile{font-size:16px;font-weight:500;min-height:64px;color:var(--text)}
+.opt{font-size:16px}.opt strong,.opt b{color:var(--text)}
+.opt small,.pc small,.tile small{font-size:13.5px;color:var(--t2)}
+.tile:hover,.opt:hover,.pc:hover{border-color:var(--blue);box-shadow:0 14px 36px rgba(30,64,140,.12);transform:translateY(-2px)!important}
+.tile.on,.opt.on,.pc.on{background:#E3EDFD;border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
+.info{background:#E3EDFD;border-left:3px solid var(--blue);border-radius:0 14px 14px 0}
+.info i{color:var(--blue-h);font-size:12px;font-weight:600}.info p,.info li{font-size:14px;color:var(--text)}
+/* campos */
+.fld label{font-size:13.5px;font-weight:600;color:var(--text)}
+.fld input,input,select,textarea{border:1px solid var(--line2)!important;border-radius:12px!important;color:var(--text)!important;font-size:16px}
+.fld input{height:50px}.fld input::placeholder,input::placeholder{color:var(--t3);font-size:15px}
+.fld input[readonly]{background:#EAF0FA!important;color:var(--text)!important}
+.google-button{border:1px solid var(--line2);border-radius:999px;color:var(--text);font-size:15px;font-weight:600;min-height:50px}
+.google-button:disabled{color:var(--t2);background:#fff;opacity:1}
+/* botões: pílula azul Stark, nunca apagado */
+.btn,.cta2 .btn{border-radius:999px;min-height:52px;font-size:16px;font-weight:600;background:var(--blue);color:#fff;box-shadow:0 10px 28px rgba(37,99,235,.25)}
+.btn:hover{background:var(--blue-h)}
+.btn:disabled{opacity:1;background:var(--blue);color:#fff;cursor:not-allowed;box-shadow:none;filter:saturate(.85)}
+.back{border:1px solid var(--line2);border-radius:999px;background:#fff;color:var(--text);font-size:14px;font-weight:600;padding:12px 22px}
+.back:hover{border-color:var(--blue);color:var(--blue-h)}
+.onboarding-footnote{font-size:13px;color:var(--t2)}
+/* resumo e planos */
+.fs{border-top-color:var(--line)}.fs b{background:#E3EDFD;color:var(--blue-h);border-radius:8px}
+.fs strong{font-size:16px;color:var(--text)}.fs span{font-size:14px;color:var(--t2)}
+.pc .pcp b{color:var(--text)}.pcf li{font-size:14px;color:var(--t2)}
+.badge{background:var(--blue);color:#fff;font-weight:600}
+@media(max-width:760px){.fcard h1{font-size:30px}.fcard .sub{font-size:15px}.tile{font-size:15px}}
+/* Resumo: cartões claros e legíveis */
+.fcard .fs{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:12px}
+.fcard .fs strong{color:var(--text);font-size:16px}.fcard .fs span{color:var(--t2);font-size:14px;line-height:1.55}
+.fcard .fs b{background:var(--blue);color:#fff;border-radius:50%}
+.fcard .btn:disabled,.fcard #nx:disabled{opacity:1!important;background:var(--blue)!important;color:#fff!important;filter:none}
+.google-note,.onboarding-divider,.fcard .or,.fcard small{color:var(--t2)!important;font-size:13px}
