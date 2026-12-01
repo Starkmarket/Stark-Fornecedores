@@ -1,5 +1,6 @@
 import { notify } from './notify.ts';
-import { runLifecycle } from './lifecycle.ts';
+import { trackDevice } from './device.ts';
+import { runLifecycle, runOrderAlerts } from './lifecycle.ts';
 import { appToken, authUrl, exchangeCode, merchantToken, mlGet, mlPost, type Env } from './ml.ts';
 import { getCookie, readCookie } from './session.ts';
 import { isEligible, scoreSeller, type SellerReputation } from './score.ts';
@@ -129,6 +130,7 @@ const worker = {
         const a = await env.DB.prepare(`SELECT id,name,email,pass_salt,pass_hash${vr ? ',email_verified' : ''} FROM accounts WHERE email=?`).bind(String(b.email ?? '').trim().toLowerCase()).first<{ id: string; name: string; email: string; pass_salt: string; pass_hash: string; email_verified?: number }>();
         if (!a || !(await checkPassword(String(b.password ?? ''), a.pass_salt, a.pass_hash))) return json({ error: 'E-mail ou senha incorretos' }, 401);
         if (vr && a.email_verified === 0) return json({ error: 'Confirme seu e-mail para entrar. Enviamos um link para a sua caixa de entrada.', code: 'unverified', email: a.email }, 403);
+        await trackDevice(env, req, a.id);
         return json({ ok: true }, 200, { 'set-cookie': await sessionCookie(env, a.id) });
       }
       if (p === '/api/verify-email' && req.method === 'GET') {
@@ -420,6 +422,7 @@ const worker = {
   async scheduled(_e: ScheduledController, env: Env): Promise<void> {
     await cleanupLimits(env);
     if (new Date().getUTCMinutes() < 5) await runLifecycle(env);
+    if (new Date().getUTCMinutes() % 15 < 5) await runOrderAlerts(env);
     try { await syncCatalog(env); }
     catch (e) { console.error('[catalog-sync]', e instanceof Error ? e.message : e); }
     const rows = (await env.DB.prepare('SELECT a.id FROM accounts a JOIN subscriptions s ON s.account_id=a.id JOIN ml_connections m ON m.account_id=a.id WHERE a.auto_answer=1 AND s.status=\'active\' LIMIT 50').all()).results as { id: string }[];

@@ -1,3 +1,4 @@
+import { trackDevice } from './device.ts';
 import type { Env } from './ml.ts';
 import { getCookie, makeCookie, readCookie } from './session.ts';
 import { sessionCookie, validEmail } from './auth.ts';
@@ -65,6 +66,7 @@ export async function googleAuth(req: Request, env: Env): Promise<Response | nul
     const profile = await profileResponse.json() as { sub?: string; email?: string; email_verified?: boolean; name?: string };
     if (!profileResponse.ok || !profile.sub || profile.email_verified !== true || !profile.email || !validEmail(profile.email)) return fail('unverified');
     const existing = await env.DB.prepare('SELECT account_id FROM google_identities WHERE google_sub=?').bind(profile.sub).first<{ account_id: string }>();
+    if (existing) await trackDevice(env, req, existing.account_id);
     if (existing) return redirect(env, '/comecar/?google=connected', [clearFlow, clearGooglePending(), await sessionCookie(env, existing.account_id)]);
     const email = profile.email.toLowerCase();
     // Do not silently merge a password account on the basis of matching email.
