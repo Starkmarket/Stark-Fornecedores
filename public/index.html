@@ -24,7 +24,7 @@
   <div class="vbox"><video id="v" src="/vsl.mp4" poster="/vsl-poster.jpg" muted playsinline loop autoplay preload="auto"></video><div class="vbar" aria-hidden="true"><i id="vb"></i></div></div>
   <p class="vsub">Diga só o <b>nicho</b>. A Stark acha o que mais vende, cria os anúncios e responde seus clientes. <b>Você só acompanha o dinheiro entrar.</b></p>
   <a class="btn" id="buy" href="#planos">Ver planos <span aria-hidden="true">↓</span></a>
-  <span class="hint">Toque no som para ouvir</span>
+  <span class="hint">Toque no vídeo para ouvir</span>
  </div>
 </section>
 <section class="chan" aria-label="Canais de venda"><div class="wrap">
@@ -193,9 +193,11 @@
 <script>
 (function(){
  var v=document.getElementById('v'),s=document.getElementById('snd'),ic=document.getElementById('sndi');
- s.onclick=function(){v.muted=!v.muted;if(!v.muted){v.currentTime=0;v.play()};ic.innerHTML=v.muted?'<path d="M11 5L6 9H3v6h3l5 4zM16 9a4 4 0 010 6M19 6a8 8 0 010 12"/>':'<path d="M11 5L6 9H3v6h3l5 4zM22 9l-6 6M16 9l6 6"/>';s.setAttribute('aria-label',v.muted?'Ativar som':'Desativar som')};
+ var X='<path d="M11 5L6 9H3v6h3l5 4zM22 9l-6 6M16 9l6 6"/>',W='<path d="M11 5L6 9H3v6h3l5 4zM16 9a4 4 0 010 6M19 6a8 8 0 010 12"/>';
+ function tog(){v.muted=!v.muted;if(v.paused)v.play().catch(function(){});ic.innerHTML=v.muted?X:W;s.setAttribute('aria-label',v.muted?'Ativar som':'Desativar som');var h=document.querySelector('.vsl .hint');if(h)h.textContent=v.muted?'Toque no vídeo para ouvir':'Toque no vídeo para silenciar'}
+ s.onclick=function(e){e.stopPropagation();tog()};v.style.cursor='pointer';v.onclick=tog;
 var vb=document.getElementById('vb');v.addEventListener('timeupdate',function(){if(v.duration)vb.style.width=(v.currentTime/v.duration*100)+'%'});
- var ric='<path d="M11 5L6 9H3v6h3l5 4zM22 9l-6 6M16 9l6 6"/>';ic.innerHTML=ric;
+ ic.innerHTML=X;
  var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.15}):null;
  document.querySelectorAll('.rv').forEach(function(el){io?io.observe(el):el.classList.add('in')});
  
