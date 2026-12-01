@@ -114,3 +114,57 @@ body.flowpage{justify-content:flex-start}
 .flowbody{margin-top:0;flex:1 1 auto}
 .google-button{gap:10px}.google-button svg{flex:none}
 .google-button:disabled svg{opacity:1}
+/* Pagamento: estilo Stripe, tudo visível sem rolar */
+.paystep .fcard{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px 26px;box-shadow:0 1px 2px rgba(11,27,58,.06),0 12px 32px -12px rgba(11,27,58,.14)}
+.paystep .fcard h1{font-size:22px;margin:0 0 12px;letter-spacing:-.02em}
+.paysum{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#F1F5FD;border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.paysum small{display:block;font-size:12.5px;color:var(--t2);font-weight:500}
+.paysum b{display:block;font-size:15px;color:var(--text);font-weight:600}
+.paysum strong{font-size:22px;font-weight:600;color:var(--text);letter-spacing:-.02em;white-space:nowrap}
+.paysum strong small{display:inline;font-size:13px;margin-left:2px}
+.paystep .tabs{margin:14px 0;gap:8px}
+.paystep .tab{display:flex;align-items:center;justify-content:center;gap:8px;height:46px;border-radius:12px;border:1px solid var(--line2);background:#fff;color:var(--text);font:600 14.5px var(--font)}
+.paystep .tab svg{flex:none}
+.paystep .tab.on{border-color:var(--blue);background:#EAF1FF;color:var(--blue-h);box-shadow:0 0 0 3px rgba(37,99,235,.14)}
+.cgrid{display:grid;grid-template-columns:repeat(6,1fr);column-gap:10px;row-gap:10px}
+.cgrid .fld{margin:0!important;gap:4px;min-width:0}
+.cgrid .fld label{font-size:12.5px;color:var(--t2)}
+.cgrid .fld input{height:42px;font-size:15px;padding:0 12px}
+.c-num,.c-name{grid-column:1/-1}
+.c-exp,.c-cvv{grid-column:span 2}.c-cep{grid-column:span 2}
+.c-rua{grid-column:span 4}.c-num2{grid-column:span 2}
+.c-bai{grid-column:span 2}.c-cid{grid-column:span 3}.c-uf{grid-column:span 1}
+.inw{position:relative}.inw input{width:100%;box-sizing:border-box;padding-right:40px!important}.inw svg{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--t3);pointer-events:none}
+.paystep .fcard input:focus{border-color:var(--blue)!important;box-shadow:0 0 0 3px rgba(37,99,235,.16)!important;outline:none}
+.paystep .cta2{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+.paystep .cta2 .btn{width:100%;min-height:48px;border-radius:12px;font-size:15.5px;font-weight:600;order:1}
+.paystep .cta2 .back{order:2;border:0;background:none;color:var(--t2);font-size:13.5px;font-weight:600;padding:4px;align-self:center}
+.paystep .cta2 .back:hover{color:var(--text)}
+.secure{display:flex;align-items:flex-start;justify-content:center;gap:6px;margin:10px 0 0;font-size:12.5px;line-height:1.45;color:var(--t2);text-align:center}
+.secure svg{flex:none;margin-top:2px;color:var(--t3)}
+.pixinfo{display:grid;gap:4px;background:#fff;border:1px dashed var(--line2);border-radius:14px;padding:14px 16px}
+.pixinfo b{font-size:15px;color:var(--text)}.pixinfo span{font-size:14px;color:var(--t2);line-height:1.5}
+.paystep .onboarding-footnote{display:none}
+@media(min-width:761px){.paystep .onboarding-progress{margin-bottom:12px}}
+@media(max-width:760px){.paystep .fcard{padding:18px 16px;border-radius:16px}.c-rua{grid-column:span 4}.cgrid{column-gap:8px}}
+@media(max-width:420px){.c-exp,.c-cvv{grid-column:span 3}.c-cep{grid-column:1/-1}.c-rua{grid-column:1/-1}.c-num2{grid-column:span 2}.c-bai{grid-column:span 4}.c-cid{grid-column:span 4}.c-uf{grid-column:span 2}}
+@media(min-width:761px) and (max-height:860px){
+ .paystep .onboarding-progress{display:none}
+ .paystep .fcard{padding:18px 22px}
+ .paystep .fcard h1{display:none}
+ .paysum{padding:9px 14px}.paysum strong{font-size:20px}.paysum b{font-size:14.5px}
+ .paystep .tabs{margin:10px 0}.paystep .tab{height:40px}
+ .cgrid{row-gap:8px}.cgrid .fld{gap:3px}.cgrid .fld input{height:38px;font-size:14.5px}.cgrid .fld label{font-size:12px}
+ .paystep .cta2{flex-direction:row-reverse;align-items:center;gap:10px;margin-top:12px}
+ .paystep .cta2 .btn{flex:1;min-height:44px;width:auto}
+ .paystep .cta2 .back{padding:8px 14px;align-self:auto}
+ .secure{margin-top:8px;font-size:12px}
+}
+@media(min-width:761px) and (max-height:700px){
+ .paystep .fcard{padding:14px 20px}.paysum{padding:7px 12px}.paysum small{display:none}
+ .paystep .tabs{margin:8px 0}.paystep .tab{height:36px}
+ .cgrid{row-gap:6px}.cgrid .fld input{height:34px}.cgrid .fld label{font-size:11.5px}
+ .paystep .cta2{margin-top:8px}.paystep .cta2 .btn{min-height:40px}
+ .secure{margin-top:6px;font-size:11.5px;line-height:1.35}
+}
+.paystep .err:empty{display:none}.paystep .err{text-align:center;margin-top:8px}
