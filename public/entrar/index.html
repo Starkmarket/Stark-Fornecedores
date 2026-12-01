@@ -2,6 +2,7 @@
 <html lang="pt-BR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Entrar · Stark Fornecedores</title><meta name="theme-color" content="#F6F8FD"><link rel="icon" href="/favicon.png">
+<script src="/guard.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -40,6 +41,7 @@ body{font-family:"Inter Tight",Inter,Arial,sans-serif;color:#0B1B3A;background:#
 .right li{display:flex;gap:12px;font-size:16px;color:#fff}.right li:before{content:"✓";color:#7FB0FF;font-weight:700}
 .logos{display:flex;flex-wrap:wrap;gap:8px}.logos img{height:40px;width:82px;object-fit:contain;padding:8px 10px;border:1px solid #3A5384;border-radius:10px;background:#0B1B3A}
 @media(max-width:860px){.auth{grid-template-columns:1fr}.right{display:none}.left header{padding:18px 20px;height:64px}.center{padding:8px 20px 32px}.brand{font-size:44px}.card{padding:26px 22px}}
+.fg{margin:-4px 0 12px;text-align:right;font-size:13px}.fg a{color:#1D4ED8;font-weight:600;text-decoration:none}.fg a:hover{text-decoration:underline}.hint{font-size:14px;color:#33466B;margin:-4px 0 14px;line-height:1.5}
 </style>
 <link rel="stylesheet" href="/stripe-ui.css?v=1"></head><body>
 <main class="auth">
@@ -53,8 +55,9 @@ body{font-family:"Inter Tight",Inter,Arial,sans-serif;color:#0B1B3A;background:#
     <input class="f" id="e" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="E-mail" aria-label="E-mail" required>
     <div class="pw"><input class="f" id="p" type="password" autocomplete="current-password" maxlength="128" placeholder="Senha" aria-label="Senha" required><button type="button" id="sp">Mostrar</button></div>
     <div class="err" id="er" role="alert"></div>
+    <p class="fg"><a href="/esqueci-senha/">Esqueci minha senha</a></p>
     <button class="btn ghost" id="rs" type="button">Reenviar e-mail de confirmação</button>
-    <button class="btn primary" id="b" type="submit">Entrar</button>
+    <div id="bot" style="margin:0 0 12px"></div><input type="text" name="hp" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><button class="btn primary" id="b" type="submit">Entrar</button>
     <p class="sw">Primeira vez na Stark? <a href="/comecar/">Crie sua conta</a></p>
     <div class="line">ou</div>
     <a class="btn google" id="google-login" href="/api/auth/google/start"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.3l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5Z"/><path fill="#FBBC05" d="M10.5 28.6A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.9-4.6l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.7l7.9-6.1Z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.1C6.5 42.6 14.6 48 24 48Z"/></svg>Continuar com o Google</a>
@@ -70,8 +73,10 @@ body{font-family:"Inter Tight",Inter,Arial,sans-serif;color:#0B1B3A;background:#
   <div class="logos"><img src="/integracoes-logos/mercadolivre.png" alt="Mercado Livre"><img src="/integracoes-logos/shopee.png" alt="Shopee"><img src="/integracoes-logos/shopify.png" alt="Shopify"><img src="/integracoes-logos/nuvemshop.png" alt="Nuvemshop"><img src="/integracoes-logos/amazon.png" alt="Amazon"></div>
  </aside>
 </main>
+<script src="/turnstile.js"></script>
 <script>
 var q=new URLSearchParams(location.search),okm=document.getElementById('okm'),er=document.getElementById('er'),rs=document.getElementById('rs'),pw=document.getElementById('p');
+if(q.get('senha')==='alterada'){okm.textContent='Senha alterada. Entre com a nova senha.';okm.hidden=false}
 if(q.get('verificacao')==='invalido')er.textContent='Este link de confirmação expirou ou já foi usado. Entre com sua senha para pedir um novo.';
 var ge=q.get('google_error');if(ge)er.textContent=({existing:'Este e-mail já tem conta com senha. Entre com e-mail e senha.',canceled:'Login cancelado. Tente novamente.',unavailable:'O login com Google ainda não foi ativado.'})[ge]||'Não foi possível entrar com Google. Tente novamente.';
 fetch('/api/auth/google/status').then(function(r){return r.json()}).then(function(d){if(!d.enabled){var a=document.getElementById('google-login');a.setAttribute('aria-disabled','true');a.removeAttribute('href');a.style.opacity='.75';document.getElementById('gn').hidden=false}}).catch(function(){});
@@ -79,6 +84,7 @@ document.getElementById('sp').onclick=function(){var s=pw.type==='password';pw.t
 document.getElementById('f').onsubmit=function(e){e.preventDefault();var b=document.getElementById('b');er.textContent='';rs.style.display='none';okm.hidden=true;
  var em=document.getElementById('e').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){er.textContent='Informe um e-mail válido.';return}if(!pw.value){er.textContent='Informe a sua senha.';return}
  b.disabled=true;b.textContent='Verificando...';
- fetch('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:em,password:pw.value})}).then(function(r){return r.json().catch(function(){return {}}).then(function(d){if(!r.ok){var x=new Error(d.error||'Erro '+r.status);x.code=d.code;throw x}location.href='/painel/'})}).catch(function(x){er.textContent=x.message;if(x.code==='unverified')rs.style.display='flex';b.disabled=false;b.textContent='Entrar'})};
+ fetch('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:em,password:pw.value,hp:document.getElementById('hp').value,cf:window.starkBot?starkBot.token():''})}).then(function(r){return r.json().catch(function(){return {}}).then(function(d){if(!r.ok){var x=new Error(d.error||'Erro '+r.status);x.code=d.code;throw x}location.href='/painel/'})}).catch(function(x){er.textContent=x.message;if(window.starkBot)starkBot.reset();if(x.code==='unverified')rs.style.display='flex';b.disabled=false;b.textContent='Entrar'})};
 rs.onclick=function(){rs.disabled=true;fetch('/api/resend-verification',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:document.getElementById('e').value})}).then(function(){okm.textContent='Se o e-mail existir e ainda não foi confirmado, enviamos um novo link. Verifique também o spam.';okm.hidden=false;setTimeout(function(){rs.disabled=false},30000)})};
+if(window.starkBot)starkBot.mount(document.getElementById('bot'));
 </script></body></html>

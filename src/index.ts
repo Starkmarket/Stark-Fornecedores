@@ -2,6 +2,8 @@ import { appToken, authUrl, exchangeCode, merchantToken, mlGet, mlPost, type Env
 import { getCookie } from './session.ts';
 import { isEligible, scoreSeller, type SellerReputation } from './score.ts';
 import { PLANS, planById, planAllows } from './plans.ts';
+import { applyReset, sendReset } from './reset.ts';
+import { cleanupLimits, guard, securityConfig } from './security.ts';
 import { accountId, checkPassword, clearCookie, hashPassword, sessionCookie, validCpf, validEmail } from './auth.ts';
 import { safeEqual, signCallback, subscribeCard, subscribePix, type Address } from './applyfy.ts';
 import { draft } from './ai.ts';
@@ -57,10 +59,10 @@ async function applyWebhook(env: Env, acct: string, body: any) { // eslint-disab
 /* ---------- handler ---------- */
 const worker = {
   async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    void ctx;
     const url = new URL(req.url); const p = url.pathname;
     try {
       if (p === '/api/plans') return json({ plans: PLANS });
+      if (p === '/api/security/config') return securityConfig(env);
       const googleResponse = await googleAuth(req, env);
       if (googleResponse) return googleResponse;
 
@@ -124,11 +126,24 @@ const worker = {
         }
         return json({ ok: true });
       }
+      if (p === '/api/forgot' && req.method === 'POST') {
+        const b = (await req.json().catch(() => ({}))) as Record<string, string>;
+        const email = String(b.email ?? '').trim().toLowerCase();
+        if (validEmail(email)) ctx.waitUntil(sendReset(env, email));
+        return json({ ok: true });
+      }
+      if (p === '/api/reset' && req.method === 'POST') {
+        const b = (await req.json().catch(() => ({}))) as Record<string, string>;
+        const pw = String(b.password ?? '');
+        if (pw.length < 8 || pw.length > 128) return json({ error: 'A senha precisa de 8 caracteres ou mais' }, 400);
+        if (!(await applyReset(env, String(b.token ?? ''), pw))) return json({ error: 'Este link expirou ou já foi usado. Peça um novo.' }, 400);
+        return json({ ok: true });
+      }
       if (p === '/api/logout') return json({ ok: true }, 200, { 'set-cookie': clearCookie() });
 
       if (p.startsWith('/api/')) {
         const acct = await accountId(req, env);
-        if (!acct) return json({ error: 'Entre na sua conta' }, 401);
+        if (!acct) return p === '/api/session' ? json({ account: null, subscription: null, ml: null }) : json({ error: 'Entre na sua conta' }, 401);
 
         if (p === '/api/quiz' && req.method === 'POST') {
           const b = (await req.json().catch(() => ({}))) as { niche?: string; quiz?: unknown };
@@ -138,7 +153,7 @@ const worker = {
           return json({ ok: true });
         }
 
-        if (p === '/api/me') {
+        if (p === '/api/me' || p === '/api/session') {
           const a = await env.DB.prepare('SELECT name,email,niche,auto_answer FROM accounts WHERE id=?').bind(acct).first<{ name: string; email: string; niche: string; auto_answer: number }>();
           if (!a) return json({ error: 'Entre na sua conta' }, 401);
           const s = await getSub(env, acct); const ml = await mlConn(env, acct);
@@ -375,6 +390,7 @@ const worker = {
 
   /** Cron (a cada 5 min): responde perguntas das contas com atendimento automático ligado. */
   async scheduled(_e: ScheduledController, env: Env): Promise<void> {
+    await cleanupLimits(env);
     try { await syncCatalog(env); }
     catch (e) { console.error('[catalog-sync]', e instanceof Error ? e.message : e); }
     const rows = (await env.DB.prepare('SELECT a.id FROM accounts a JOIN subscriptions s ON s.account_id=a.id JOIN ml_connections m ON m.account_id=a.id WHERE a.auto_answer=1 AND s.status=\'active\' LIMIT 50').all()).results as { id: string }[];
@@ -402,9 +418,11 @@ const SEC: Record<string, string> = {
 
 export default {
   async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    const r = await worker.fetch(req, env, ctx);
+    const blocked = await guard(req, env);
+    const r = blocked ?? (await worker.fetch(req, env, ctx));
     const h = new Headers(r.headers);
     for (const [k, v] of Object.entries(SEC)) h.set(k, v);
+    if (new URL(req.url).pathname.startsWith('/api/')) { h.set('cache-control', 'no-store'); h.set('content-security-policy', "default-src 'none'; frame-ancestors 'none'"); h.set('cross-origin-resource-policy', 'same-origin'); }
     return new Response(r.body, { status: r.status, statusText: r.statusText, headers: h });
   },
   scheduled: worker.scheduled,

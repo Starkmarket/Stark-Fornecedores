@@ -6,6 +6,7 @@ export type Env = {
   ML_CLIENT_ID: string; ML_CLIENT_SECRET: string; SESSION_SECRET: string;
   RESEND_API_KEY?: string; EMAIL_FROM?: string; GOOGLE_CLIENT_ID?: string; GOOGLE_CLIENT_SECRET?: string;
   APPLYFY_PUBLIC_KEY?: string; APPLYFY_SECRET_KEY?: string; ANTHROPIC_API_KEY?: string; ANTHROPIC_MODEL?: string;
+  TURNSTILE_SECRET?: string; TURNSTILE_SITE_KEY?: string;
 };
 
 export type Tokens = { access_token: string; refresh_token?: string; expires_in: number; user_id?: number };
