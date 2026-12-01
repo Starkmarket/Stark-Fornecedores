@@ -112,3 +112,5 @@ body.flowpage{background:#F6F8FD;color:var(--text)}
 body.flowpage{justify-content:flex-start}
 .flowtop{margin:0!important;position:sticky;top:0;z-index:50;width:100%;box-sizing:border-box;padding-top:env(safe-area-inset-top)}
 .flowbody{margin-top:0;flex:1 1 auto}
+.google-button{gap:10px}.google-button svg{flex:none}
+.google-button:disabled svg{opacity:1}
