@@ -1,4 +1,5 @@
 import type { Env } from './ml.ts';
+import { emailHtml } from './email-template.ts';
 
 const enc = new TextEncoder();
 const hex = (b: ArrayBuffer | Uint8Array) => Array.from(new Uint8Array(b as ArrayBuffer)).map((x) => x.toString(16).padStart(2, '0')).join('');
@@ -22,7 +23,7 @@ export async function sendVerification(env: Env, accountId: string, email: strin
   await env.DB.prepare('INSERT INTO email_tokens(token_hash,account_id,expires_at,created_at) VALUES (?,?,?,?)').bind(await sha(token), accountId, Date.now() + TTL, Date.now()).run();
   const link = `${env.APP_URL}/api/verify-email?token=${token}`;
   const first = esc(name.split(' ')[0] || 'olá');
-  const html = `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;color:#0B1B3A"><h2 style="margin:0 0 12px">Confirme seu e-mail</h2><p>Oi, ${first}! Falta só um passo para ativar sua conta na Stark.</p><p style="margin:28px 0"><a href="${link}" style="background:#2563EB;color:#fff;text-decoration:none;padding:14px 26px;border-radius:999px;font-weight:600;display:inline-block">Confirmar e-mail</a></p><p style="font-size:13px;color:#46587A">Se o botão não abrir, copie este link no navegador:<br>${link}</p><p style="font-size:13px;color:#46587A">O link vale por 24 horas. Se você não criou esta conta, ignore este e-mail.</p></div>`;
+  const html = emailHtml({ appUrl: env.APP_URL, preheader: 'Falta só um passo para ativar sua conta na Stark.', title: 'Confirme seu e-mail', body: [`Oi, ${first}! Falta só um passo para ativar sua conta na Stark.`, 'Toque no botão abaixo para confirmar este endereço e continuar a configurar sua operação.'], button: 'Confirmar e-mail', link, note: 'Este link vale por 24 horas.' });
   try {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',

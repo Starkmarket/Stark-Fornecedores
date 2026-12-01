@@ -1,5 +1,6 @@
 import { hashPassword } from './auth.ts';
 import type { Env } from './ml.ts';
+import { emailHtml } from './email-template.ts';
 
 const enc = new TextEncoder();
 const hex = (b: ArrayBuffer | Uint8Array) => Array.from(new Uint8Array(b as ArrayBuffer)).map((x) => x.toString(16).padStart(2, '0')).join('');
@@ -20,7 +21,7 @@ export async function sendReset(env: Env, email: string): Promise<void> {
     await env.DB.prepare('INSERT INTO password_resets(token_hash,account_id,expires_at,created_at) VALUES (?,?,?,?)').bind(await sha(token), a.id, Date.now() + TTL, Date.now()).run();
     const link = `${env.APP_URL}/redefinir/#${token}`;
     const first = esc(a.name.split(' ')[0] || 'olá');
-    const html = `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;color:#0B1B3A"><h2 style="margin:0 0 12px">Redefinir sua senha</h2><p>Oi, ${first}! Recebemos um pedido para criar uma nova senha na Stark.</p><p style="margin:28px 0"><a href="${link}" style="background:#2563EB;color:#fff;text-decoration:none;padding:13px 22px;border-radius:6px;font-weight:600;display:inline-block">Criar nova senha</a></p><p style="font-size:13px;color:#33466B">O link vale por 1 hora e só funciona uma vez. Se não foi você, ignore este e-mail: sua senha continua a mesma.</p></div>`;
+    const html = emailHtml({ appUrl: env.APP_URL, preheader: 'Crie uma nova senha para a sua conta na Stark.', title: 'Redefinir sua senha', body: [`Oi, ${first}! Recebemos um pedido para criar uma nova senha na Stark.`, 'Toque no botão abaixo para escolher a nova senha.'], button: 'Criar nova senha', link, note: 'O link vale por 1 hora e só funciona uma vez. Se não foi você, ignore este e-mail: sua senha continua a mesma.' });
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
