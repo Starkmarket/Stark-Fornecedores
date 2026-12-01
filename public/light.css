@@ -128,3 +128,6 @@ footer{background:#0A0A0A}
  .vsl .vh{margin-bottom:0}.vsl .vsub{margin:0}.vsl .hint{margin-top:0}
  .vsl .vtag{margin:0}.vsl{border-bottom:0}
 }
+
+.vsl .va-up{background:#fff;color:#1F1F1F;border:1px solid #DADCE0;gap:10px;box-shadow:0 1px 2px rgba(0,0,0,.3)}.vsl .va-up:hover{background:#F6F8FD;border-color:#C6CAD1}.vsl .va-up svg{flex:none}
+@media(max-width:640px){.vsl .vauth a{padding:0 11px;font-size:12.5px}.vsl .va-up{gap:7px}.vsl .va-up svg{width:16px;height:16px}}
