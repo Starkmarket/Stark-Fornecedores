@@ -48,3 +48,18 @@ footer{background:#0A0A0A}
 .lt .eyebrow{color:#2459C7;font-weight:600}
 .lt [class*=reveal],.lt .rv{opacity:1}
 .lt .oc,.lt .dc{color:#0B1B3A}
+/* Cards "como funciona" v2 */
+#demo .sc{font-style:normal;font-weight:700;font-size:14px;background:#12305F;color:#8ab4ff;border-radius:99px;padding:5px 11px}
+#demo .upd{margin:2px 0 0;font-size:12px;color:#5F7194;display:flex;align-items:center;gap:7px}
+#demo .upd i{width:7px;height:7px;border-radius:50%;background:#22C55E}
+#demo .stp{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+#demo .stp li{display:flex;gap:12px;align-items:center;background:#0B1427;border:1px solid #23406F;border-radius:14px;padding:14px}
+#demo .stp li b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#2563EB;color:#fff;font-size:13px}
+#demo .stp li.now{border-color:#2563EB;background:#102448}
+#demo .stp li.now b{background:#22C55E}
+#demo .stp strong{display:block;color:#fff;font-size:15px}#demo .stp small{color:#9FB2D6;font-size:12.5px}
+#demo .qa{background:#F3F6FB;border-radius:14px;padding:12px 14px;max-width:92%;color:#0B1B3A}
+#demo .qa small{display:block;color:#5F7194;font-size:11.5px;margin-bottom:3px}
+#demo .qa u{text-decoration:none;color:#E6A91C;letter-spacing:2px}
+#demo .qa span{font-size:14px;line-height:1.45}
+#demo .qa.me{background:#E3EDFD;margin-left:auto}
