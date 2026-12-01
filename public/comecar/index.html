@@ -16,7 +16,7 @@
  var $=function(s,r){return (r||document).querySelector(s)};
  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
  var brl=function(c){return (c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})};
- var S={i:0,niche:'',ml:'',pick:'',publish:'',care:'',goal:'',plan:new URLSearchParams(location.search).get('plano')||'pro',method:'pix',plans:[],logged:false};
+ var S={rec:'',i:0,niche:'',ml:'',pick:'',publish:'',care:'',goal:'',plan:new URLSearchParams(location.search).get('plano')||'pro',method:'pix',plans:[],logged:false};
  var STEPS=['niche','ml','pick','publish','care','goal','summary','account','plan','pay'];
  try{var saved=JSON.parse(sessionStorage.getItem('stark-quiz')||'null');if(saved){['niche','ml','pick','publish','care','goal'].forEach(function(k){if(typeof saved[k]==='string')S[k]=saved[k]});if(Number.isInteger(saved.i))S.i=Math.max(0,Math.min(6,saved.i));}}catch(e){}
  function save(){try{sessionStorage.setItem('stark-quiz',JSON.stringify({i:S.i,niche:S.niche,ml:S.ml,pick:S.pick,publish:S.publish,care:S.care,goal:S.goal}))}catch(e){}}
@@ -65,7 +65,7 @@
  }
  function bindOpts(re){el.querySelectorAll('.opt[data-k]').forEach(function(b){b.setAttribute('aria-pressed',String(b.classList.contains('on')));b.onclick=function(){S[b.dataset.k]=b.dataset.v;save();re()}})}
  function rSummary(){
-  var recommended=S.goal==='Escalar o que já vendo'?'escala':S.goal==='Renda extra'?'start':'pro';if(!new URLSearchParams(location.search).has('plano'))S.plan=recommended;
+  var recommended=S.goal==='Escalar o que já vendo'?'escala':S.goal==='Renda extra'?'start':'pro';S.rec=recommended;if(!new URLSearchParams(location.search).has('plano'))S.plan=recommended;
   el.innerHTML='<div class="step">Seu plano de ação</div><h1>Uma operação do seu jeito.</h1><p class="sub">Nicho: '+esc(S.niche)+'. Objetivo: '+esc(S.goal)+'. Recomendação: '+esc(recommended==='start'?'Start':recommended==='pro'?'Pro':'Escala')+' — você pode trocar antes de pagar.</p><div class="flow">'+[
    ['1','Conecta sua loja','Você liga sua conta do Mercado Livre em 1 toque.'],
    ['2',S.pick==='Eu escolho'?'Você escolhe os produtos':'Pesquise os produtos do nicho','Importe fotos originais e descrições de '+S.niche+'. '+(S.publish==='Eu reviso antes'?'Revise os rascunhos antes de publicar.':'Ative a publicação ao executar a importação.')],
@@ -81,7 +81,8 @@
   wire(function(){var b=$('#nx');b.disabled=true;err('');api('/api/signup',{name:$('#n').value,email:$('#e').value,phone:$('#t').value,cpf:$('#d').value,password:$('#p').value,niche:S.niche,quiz:{ml:S.ml,pick:S.pick,publish:S.publish,care:S.care,goal:S.goal}}).then(function(){S.logged=true;go(8)}).catch(function(x){err(x.message);b.disabled=false})})
  }
  function rPlan(){
-  el.innerHTML='<h1>Escolha o espaço para sua loja crescer.</h1><p class="sub">Todos os recursos de operação, com o limite de catálogo que você precisa. Pix renovado por link; cartão com cobrança mensal automática.</p><div class="plan3">'+S.plans.map(function(p,i){return '<button type="button" aria-pressed="'+(S.plan===p.id)+'" class="opt'+(S.plan===p.id?' on':'')+'" style="--i:'+i+'" data-id="'+p.id+'"><span class="nm"><b>'+esc(p.name)+(S.plan===p.id?' <span class="badge" style="margin-left:6px">Selecionado</span>':'')+'</b><span>'+brl(p.price_cents)+'/mês</span></span><ul>'+(p.details||p.features).map(function(f){return '<li>'+esc(f)+'</li>'}).join('')+'</ul></button>'}).join('')+'</div>'+nav(S.plans.length>0,'Continuar para o pagamento',false);
+  var shared=(S.plans[0].details||[]).slice(1);
+  el.innerHTML='<div class="step">Último passo</div><h1>Escolha o tamanho do seu catálogo.</h1><p class="sub">Todos os planos incluem a operação completa. Pix com renovação por link ou cartão com renovação automática mensal.</p><div class="plan3">'+S.plans.map(function(p,i){var on=S.plan===p.id;return '<button type="button" role="radio" aria-checked="'+on+'" class="opt pc'+(on?' on':'')+'" style="--i:'+i+'" data-id="'+p.id+'"><span class="rd"></span><span class="pcn"><b>'+esc(p.name)+'</b>'+(p.id===S.rec?'<span class="badge">Recomendado</span>':'')+'</span><span class="pcp"><b>'+brl(p.price_cents)+'</b><small>/mês</small></span><ul class="pcf">'+(p.features||[]).map(function(f){return '<li>'+esc(f)+'</li>'}).join('')+'</ul></button>'}).join('')+'</div><div class="inc" style="--i:3"><span class="lb">Incluso em todos os planos</span><ul>'+shared.map(function(f){return '<li>'+esc(f)+'</li>'}).join('')+'</ul></div>'+nav(S.plans.length>0,'Continuar para o pagamento',false);
   el.querySelectorAll('.opt[data-id]').forEach(function(b){b.onclick=function(){S.plan=b.dataset.id;rPlan()}});
   wire(function(){go(9)})
  }
