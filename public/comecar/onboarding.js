@@ -169,21 +169,27 @@
  }
  function fmtDoc(v){v=String(v).replace(/\D/g,'').slice(0,14);if(v.length<=11)return v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');return v.replace(/(\d{2})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1/$2').replace(/(\d{4})(\d{1,2})$/,'$1-$2')}
  function pay(body,btn){
-  btn.disabled=true;err('');var old=btn.textContent;btn.textContent='Processando...';body.plan=S.plan;
+  btn.disabled=true;err('');var old=btn.innerHTML;btn.innerHTML='<i class="bsp"></i>'+btn.textContent;body.plan=S.plan;
   api('/api/subscribe',body).then(function(d){
    if(d.status==='active')return done();
-   if(d.pix)return showPix(d.pix);
+   if(d.pix){btn.disabled=false;btn.innerHTML=old;return showPix(d.pix)}
    waiting('Confirmando seu pagamento...');
-  }).catch(function(x){btn.disabled=false;btn.textContent=old;if(body.method==='card'&&x&&x.status===402)return refused(x.message,true);err(x.message)})
+  }).catch(function(x){btn.disabled=false;btn.innerHTML=old;if(body.method==='card'&&x&&x.status===402)return refused(x.message,true);err(x.message)})
  }
+
+ var CLIP='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M9 2h6a1 1 0 0 1 1 1v1h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2V3a1 1 0 0 1 1-1zm1 2v2h4V4h-4z"/></svg>';
+ function pixClose(){var m=document.getElementById('pixm');if(m)m.remove();document.removeEventListener('keydown',pixEsc)}
+ function pixEsc(e){if(e.key==='Escape')pixClose()}
+ function expText(px){var t=Date.parse(px.expires_at);if(!t)return 'O código QR expira em breve.';var min=Math.max(1,Math.round((t-Date.now())/60000));if(min>=90)return 'O código QR expira em '+Math.round(min/60)+' horas.';if(min>=60)return 'O código QR expira em 1 hora.';return 'O código QR expira em '+min+' minutos.'}
  function showPix(px){
   var qr='';try{var q=qrcode(0,'M');q.addData(px.code);q.make();qr=q.createSvgTag({cellSize:4,margin:0,scalable:true}).replace('<svg','<svg class="qr"')}catch(e){}
-  var p=plan();
-  el.innerHTML='<div class="pxp"><div class="pxp-h"><img src="/payments/pix.png" alt="" width="22" height="22"><span>Pagamento por Pix</span><em id="pxt"></em></div><div class="pxp-amt"><small>Stark '+esc(p.name)+' · primeiro mês</small><strong>'+brl(p.price_cents)+'</strong></div><div class="pxp-qr">'+qr+'</div><p class="pxp-hint">Abra o app do seu banco, escolha pagar com Pix e escaneie o QR code.</p><div class="pxp-or"><span>ou copie o código</span></div><div class="pxp-copy"><code id="pc">'+esc(px.code)+'</code><button type="button" id="cp">Copiar</button></div><div class="pxp-wait"><i></i><span>Aguardando o pagamento</span></div><button class="back" id="bk" type="button">Escolher outra forma de pagamento</button></div>';
-  $('#cp').onclick=function(){var b=$('#cp');var ok=function(){b.textContent='Copiado';b.classList.add('ok');setTimeout(function(){b.textContent='Copiar';b.classList.remove('ok')},2000)};navigator.clipboard.writeText(px.code).then(ok).catch(function(){var r=document.createRange();r.selectNodeContents($('#pc'));var s=getSelection();s.removeAllRanges();s.addRange(r)})};
-  $('#bk').onclick=function(){clearInterval(timer);clearInterval(tick);S.method='card';go(9)};
-  var exp=Date.parse(px.expires_at);clearInterval(tick);
-  if(exp){var t=$('#pxt');var up=function(){var l=Math.max(0,Math.round((exp-Date.now())/1000));t.textContent=l>86400?'':l?'Expira em '+Math.floor(l/60)+':'+String(l%60).padStart(2,'0'):'Código expirado';if(!l)clearInterval(tick)};up();tick=setInterval(up,1000)}
+  pixClose();
+  var m=document.createElement('div');m.id='pixm';m.className='pixm';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label','Pagamento por Pix');
+  m.innerHTML='<div class="pixm-b"><button type="button" class="pixm-x" id="pxx" aria-label="Fechar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="pixm-c"><div class="pixm-qr"><div class="pixm-q">'+qr+'<i class="pixm-s"></i></div><img src="/payments/pix.png" alt="" width="20" height="20"></div><p class="pixm-t">'+expText(px)+'</p><div class="pixm-or"><span>OU</span></div><div class="pixm-code" id="pc" title="'+esc(px.code)+'">'+esc(px.code)+'</div><button type="button" class="pixm-cp" id="cp">'+CLIP+'<span>Copiar o código</span></button></div><div class="pixm-toast" id="pxt" hidden>'+CLIP+'<span>Copiado para a área de transferência.</span></div></div>';
+  document.body.appendChild(m);document.addEventListener('keydown',pixEsc);
+  m.onmousedown=function(e){if(e.target===m)pixClose()};
+  $('#pxx').onclick=pixClose;
+  $('#cp').onclick=function(){var t=$('#pxt'),ok=function(){t.hidden=false;clearTimeout(t._h);t._h=setTimeout(function(){t.hidden=true},2200)};navigator.clipboard.writeText(px.code).then(ok).catch(function(){var r=document.createRange();r.selectNodeContents($('#pc'));var s=getSelection();s.removeAllRanges();s.addRange(r);ok()})};
   poll()
  }
  function waiting(t){el.innerHTML='<div class="pixbox"><h1>'+esc(t)+'</h1><div class="wait"><i></i>Isso leva alguns segundos</div></div>';poll()}
@@ -192,7 +198,7 @@
  var CHK='<svg class="pv-ic" width="38" height="38" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path class="pv-p" d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
  var XIC='<svg class="pv-ic" width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path class="pv-p" d="M6 6l12 12" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path class="pv-p pv-p2" d="M18 6L6 18" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>';
  function done(){
-  clearInterval(timer);clearInterval(tick);if(document.getElementById('payov'))return;
+  clearInterval(timer);clearInterval(tick);pixClose();if(document.getElementById('payov'))return;
   var lines=['Pagamento aprovado!','Ativando sua assinatura...','Abrindo seu painel...'],i=0;
   var o=overlay('ok','<div class="pv-ring"><i></i><i class="spin"></i>'+CHK+'</div><p class="pv-t" id="pvt">'+lines[0]+'</p><p class="pv-s">Não feche esta página.</p>');
   var t=setInterval(function(){i++;if(i>=lines.length){clearInterval(t);return}var e=document.getElementById('pvt');if(!e)return clearInterval(t);e.classList.remove('in');void e.offsetWidth;e.textContent=lines[i];e.classList.add('in')},1100);
