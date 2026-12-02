@@ -448,3 +448,13 @@ body.flowpage .co2 .wb.lk{font-weight:800;color:#0b1f12}
  body.flowpage .co2-l{position:static;height:auto;overflow:visible}
  body.flowpage .co2-r{min-height:0}
 }
+body.flowpage .co2 .wb img{display:block;height:auto}
+body.flowpage .co2 .wb.ap img{height:27px;width:auto}
+body.flowpage .co2 .wb.lk img{height:19px;width:auto}
+body.flowpage .co2-cur{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:26px}
+body.flowpage .co2-cur button{height:42px;display:flex;align-items:center;justify-content:center;gap:10px;background:#1c1c1c;color:#fff;border:2px solid transparent;border-radius:6px;font:inherit;font-size:13px;font-weight:600;cursor:default;padding:0}
+body.flowpage .co2-cur button.on{border-color:#fff}
+body.flowpage .co2-cur svg{display:block;border-radius:2px}
+body.flowpage .co2-cn{margin:10px 0 0;font-size:11px;line-height:1.45;color:#d0d0d0}
+body.flowpage .co2-det{margin-top:34px}
+@media(max-width:860px){body.flowpage .co2-cur{margin-top:14px}body.flowpage .co2-det{margin-top:22px}}
