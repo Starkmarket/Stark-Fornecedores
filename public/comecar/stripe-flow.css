@@ -468,3 +468,8 @@ body.flowpage .co2-r{margin-left:50%;width:50%;flex:none;min-height:100vh;box-si
 }
 body.flowpage .co2-l{height:100vh;height:100dvh;bottom:auto}
 @media(max-width:860px){body.flowpage .co2-l{height:auto}}
+body.flowpage .co2-i{position:relative;cursor:help;outline:0}
+body.flowpage .co2-i::after{content:attr(data-tip);position:absolute;left:-6px;bottom:calc(100% + 10px);width:250px;padding:14px 16px;background:#fff;color:#1a1a1a;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:13px;font-weight:400;font-style:normal;line-height:1.5;text-align:left;letter-spacing:0;opacity:0;visibility:hidden;transform:translateY(4px);transition:opacity .15s,transform .15s;pointer-events:none;z-index:5;white-space:normal}
+body.flowpage .co2-i:hover::after,body.flowpage .co2-i:focus::after{opacity:1;visibility:visible;transform:none}
+body.flowpage .co2 #cor #cpa{appearance:none;-webkit-appearance:none;cursor:default;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236b6b6b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px!important}
+body.flowpage .co2 #cor .bbox #cpa{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236b6b6b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 14px center!important;background-size:14px!important}
