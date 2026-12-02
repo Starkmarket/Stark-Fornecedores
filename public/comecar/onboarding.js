@@ -110,9 +110,10 @@
   var p=plan();
   if(!document.getElementById('co')||el.id!=='cor')coShell(p);
   var pm=function(m,ic,label,extra){var on=S.method===m;return '<div class="pm'+(on?' on':'')+'"><button class="pmh tab" data-m="'+m+'" type="button" role="radio" aria-checked="'+on+'"><span class="rd"></span>'+ic+'<span class="pml"><b>'+label+'</b></span>'+(extra||'')+'</button>'+(on?'<div class="pmb" id="pf"></div>':'')+'</div>'};
-  var addr=S.method==='card'?'<div class="abox2"><input id="cz" inputmode="numeric" autocomplete="postal-code" placeholder="CEP"><div class="arow"><input id="cr" autocomplete="address-line1" placeholder="Endereço"><input id="cm" placeholder="Nº" aria-label="Número"></div><div class="arow arow2"><input id="cb" placeholder="Bairro"><input id="ci" placeholder="Cidade"><input id="cu" maxlength="2" placeholder="UF"></div></div>':'<input id="cr" class="ad1" autocomplete="address-line1" placeholder="Endereço (opcional)">';
-  el.innerHTML='<div class="wal"><button type="button" class="wb ap" data-wallet="applepay" aria-label="Apple Pay"><img src="/payments/applepay-mark.png" alt="" height="27"></button><button type="button" class="wb lk" data-wallet="link" aria-label="Link"><img src="/payments/link-mark.png" alt="" height="19"></button></div><div class="wor"><span>OU</span></div><div class="co2-h">Dados de contato</div><div class="co2-f"><label class="co2-l2" for="ce">E-mail</label><input id="ce" class="solo" type="email" value="'+esc(S.email||'')+'" readonly autocomplete="email"></div><div class="co2-h">Forma de pagamento</div><div class="pms" role="radiogroup" aria-label="Forma de pagamento">'+pm('pix',IC_PIX,'Pix','')+pm('card',ICI,'Cartão','<span class="brands hb">'+CHIPS+'</span>')+'</div><div class="co2-h bill">Dados de faturamento</div><div class="bbox"><input id="co" autocomplete="cc-name" placeholder="Nome completo" value="'+esc(S.name||'')+'"><select id="cpa" aria-label="País" disabled><option>Brasil</option></select>'+addr+'</div><div class="cta2"><button class="btn" id="nx" type="button">Assinar</button></div><div class="err" id="er" role="alert"></div>'+legal(p);
+  var addr=addrHtml();
+  el.innerHTML='<div class="wal"><button type="button" class="wb ap" data-wallet="applepay" aria-label="Apple Pay"><img src="/payments/applepay-mark.png" alt="" height="27"></button><button type="button" class="wb lk" data-wallet="link" aria-label="Link"><img src="/payments/link-mark.png" alt="" height="19"></button></div><div class="wor"><span>OU</span></div><div class="co2-h">Dados de contato</div><div class="co2-f"><label class="co2-l2" for="ce">E-mail</label><input id="ce" class="solo" type="email" value="'+esc(S.email||'')+'" readonly autocomplete="email"></div><div class="co2-h">Forma de pagamento</div><div class="pms" role="radiogroup" aria-label="Forma de pagamento">'+pm('pix',IC_PIX,'Pix','')+pm('card',ICI,'Cartão','<span class="brands hb">'+CHIPS+'</span>')+'</div><div class="co2-h bill">Dados de faturamento</div><div class="bbox"><input id="co" autocomplete="cc-name" placeholder="Nome completo" value="'+esc(S.name||'')+'"><select id="cpa" aria-label="País" disabled><option>Brasil</option></select>'+addr+'</div><div class="aerr" id="aer" role="alert"></div><div class="cta2"><button class="btn" id="nx" type="button">Assinar</button></div><div class="err" id="er" role="alert"></div>'+legal(p);
   el.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){if(S.method!==b.dataset.m){S.method=b.dataset.m;rPay()}}});
+  wireAddr();
   if(S.method==='pix'){
    $('#pf').innerHTML='<label class="co2-l2" for="cd">CPF ou CNPJ</label><input id="cd" class="solo" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" value="'+esc(fmtDoc(S.doc||''))+'"><div class="pxn"><span>'+QRI+'</span><p>Um código QR será exibido para você escanear e concluir sua compra.</p></div><p class="pxs">Pague pelo app do seu banco. O acesso é liberado assim que o pagamento é confirmado.</p><p class="pxb">Ao confirmar seu pagamento com Pix, você paga o primeiro mês da assinatura. Nos meses seguintes enviamos o link de renovação por e-mail.</p>';
    $('#cd').oninput=function(){this.value=fmtDoc(this.value);S.doc=this.value};
@@ -121,12 +122,50 @@
    $('#pf').innerHTML='<div class="cbox"><div class="cnum"><input id="cn" inputmode="numeric" autocomplete="cc-number" placeholder="1234 1234 1234 1234"></div><div class="crow"><input id="cv" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/AA" aria-label="Validade" maxlength="5"><input id="cc" inputmode="numeric" autocomplete="cc-csc" maxlength="4" placeholder="CVV" aria-label="Código de segurança"></div></div>';
    $('#cn').oninput=function(){this.value=this.value.replace(/\D/g,'').slice(0,19).replace(/(.{4})/g,'$1 ').trim()};
    $('#cv').oninput=function(){var v=this.value.replace(/\D/g,'').slice(0,4);this.value=v.length>2?v.slice(0,2)+'/'+v.slice(2):v};
-   $('#cz').oninput=function(){var v=this.value.replace(/\D/g,'').slice(0,8);this.value=v.length>5?v.slice(0,5)+'-'+v.slice(5):v;if(v.length===8)fetch('https://viacep.com.br/ws/'+v+'/json/').then(function(r){return r.json()}).then(function(d){if(d&&!d.erro){$('#cr').value=d.logradouro||'';$('#cb').value=d.bairro||'';$('#ci').value=d.localidade||'';$('#cu').value=d.uf||''}}).catch(function(){})};
    $('#nx').onclick=function(){
     var ex=$('#cv').value.split('/');if(ex.length!==2||ex[1].length!==2)return err('Confira a validade do cartão');
-    pay({method:'card',card:{number:$('#cn').value,owner:$('#co').value,expiresAt:'20'+ex[1]+'-'+ex[0],cvv:$('#cc').value},address:{zipCode:$('#cz').value,street:$('#cr').value,number:$('#cm').value,neighborhood:$('#cb').value,city:$('#ci').value,state:$('#cu').value.toUpperCase()}},$('#nx'))
+    var ad=addrCheck();if(!ad)return;
+    pay({method:'card',card:{number:$('#cn').value,owner:$('#co').value,expiresAt:'20'+ex[1]+'-'+ex[0],cvv:$('#cc').value},address:ad},$('#nx'))
    }
   }
+ }
+
+ var UFS=[['AC','Acre'],['AL','Alagoas'],['AP','Amapá'],['AM','Amazonas'],['BA','Bahia'],['CE','Ceará'],['DF','Distrito Federal'],['ES','Espírito Santo'],['GO','Goiás'],['MA','Maranhão'],['MT','Mato Grosso'],['MS','Mato Grosso do Sul'],['MG','Minas Gerais'],['PA','Pará'],['PB','Paraíba'],['PR','Paraná'],['PE','Pernambuco'],['PI','Piauí'],['RJ','Rio de Janeiro'],['RN','Rio Grande do Norte'],['RS','Rio Grande do Sul'],['RO','Rondônia'],['RR','Roraima'],['SC','Santa Catarina'],['SP','São Paulo'],['SE','Sergipe'],['TO','Tocantins']];
+ S.a=S.a||{line:'',line2:'',city:'',uf:'',cep:'',bairro:'',open:false};
+ function addrHtml(){
+  var A=S.a,card=S.method==='card';
+  return '<div class="adw"><input id="cr" autocomplete="off" placeholder="'+(card?'Endereço':'Endereço (opcional)')+'" value="'+esc(A.line)+'" aria-autocomplete="list"></div><div class="adx" id="adx"'+(A.open?'':' hidden')+'><div class="l2"><input id="c2" autocomplete="address-line2" placeholder="Linha 2 do endereço" value="'+esc(A.line2)+'"><em>Opcional</em></div>'+(card?'<input id="cb" autocomplete="address-level3" placeholder="Bairro" value="'+esc(A.bairro)+'">':'')+'<input id="ci" autocomplete="address-level2" placeholder="Cidade" value="'+esc(A.city)+'"><select id="cu" aria-label="Estado"><option value="">Estado</option>'+UFS.map(function(u){return '<option value="'+u[0]+'"'+(A.uf===u[0]?' selected':'')+'>'+u[1]+'</option>'}).join('')+'</select><input id="cz" inputmode="numeric" autocomplete="postal-code" placeholder="Código postal" value="'+esc(A.cep)+'"></div>'
+ }
+ function sugBox(){var b=document.getElementById('sug');if(!b){b=document.createElement('div');b.id='sug';b.className='sug';b.hidden=true;document.body.appendChild(b)}return b}
+ function sugClose(){var b=document.getElementById('sug');if(b)b.hidden=true}
+ function sugPlace(){var i=$('#cr'),b=sugBox();if(!i)return;var r=i.getBoundingClientRect();b.style.left=r.left+'px';b.style.width=r.width+'px';b.style.top=(r.bottom+4)+'px'}
+ function openAdx(){S.a.open=true;var x=$('#adx');if(x)x.hidden=false}
+ function wireAddr(){
+  var A=S.a,inp=$('#cr'),tm,seq=0;
+  var sync=function(){A.line=inp.value;A.line2=$('#c2').value;A.city=$('#ci').value;A.uf=$('#cu').value;A.cep=$('#cz').value;var b=$('#cb');if(b)A.bairro=b.value;$('#aer').textContent='';el.querySelectorAll('.adx .bad,.adw .bad').forEach(function(n){n.classList.remove('bad')})};
+  ['c2','ci','cu','cz','cb'].forEach(function(id){var n=$('#'+id);if(n)n.oninput=n.onchange=sync});
+  $('#cz').oninput=function(){var v=this.value.replace(/\D/g,'').slice(0,8);this.value=v.length>5?v.slice(0,5)+'-'+v.slice(5):v;sync();if(v.length===8&&!A.city)api('/api/address/cep?cep='+v).then(function(d){var it=d&&d.item;if(!it)return;if(!A.city){$('#ci').value=it.city||''}if(!$('#cu').value){$('#cu').value=it.uf||''}var b=$('#cb');if(b&&!b.value)b.value=it.district||'';if(!inp.value&&it.street)inp.value=it.street+' ';sync()}).catch(function(){})};
+  var show=function(items){
+   var b=sugBox();sugPlace();
+   b.innerHTML='<div class="sg-h"><span>Sugestões de endereço</span><button type="button" class="sg-x" aria-label="Fechar">×</button></div>'+items.map(function(it,i){return '<button type="button" class="sg-i" data-i="'+i+'"><b>'+esc(it.main)+'</b> '+esc(it.sub)+'</button>'}).join('')+'<button type="button" class="sg-m">Inserir endereço manualmente</button>';
+   b.hidden=false;
+   b.querySelector('.sg-x').onmousedown=function(e){e.preventDefault();sugClose()};
+   b.querySelector('.sg-m').onmousedown=function(e){e.preventDefault();sugClose();openAdx();var c=$('#ci');if(c&&!c.value)c.focus()};
+   b.querySelectorAll('.sg-i').forEach(function(n){n.onmousedown=function(e){e.preventDefault();var it=items[+n.dataset.i];inp.value=it.main.replace(/,\s*/,' ');A.line=inp.value;if(it.city)$('#ci').value=it.city;if(it.uf)$('#cu').value=it.uf;if(it.cep){var c=it.cep;$('#cz').value=c.length===8?c.slice(0,5)+'-'+c.slice(5):c}var bb=$('#cb');if(bb&&it.district)bb.value=it.district;sync();openAdx();sugClose()}});
+  };
+  inp.oninput=function(){sync();clearTimeout(tm);var q=inp.value.trim();if(q.length<4){sugClose();return}var my=++seq;tm=setTimeout(function(){api('/api/address/search?q='+encodeURIComponent(q)).then(function(d){if(my!==seq)return;show((d&&d.items)||[])}).catch(function(){if(my===seq)show([])})},300)};
+  inp.onblur=function(){setTimeout(sugClose,150)};
+  inp.onfocus=function(){if(inp.value.trim().length>=4&&!A.open)inp.oninput()};
+  window.addEventListener('resize',sugClose);var sc=document.getElementById('co');if(sc)sc.onscroll=sugClose;
+ }
+ function addrCheck(){
+  var A=S.a;openAdx();
+  var line=$('#cr').value.trim(),m=line.match(/^(.*?)[,\s]+(\d+[A-Za-z]?)$/),street=m?m[1].trim():line,number=m?m[2]:'';
+  var cep=($('#cz').value||'').replace(/\D/g,''),bairro=$('#cb')?$('#cb').value.trim():'',city=$('#ci').value.trim(),uf=$('#cu').value;
+  var checks=[[!street,'cr','Insira seu endereço.'],[street&&!number,'cr','Insira o número do endereço.'],[!bairro,'cb','Insira seu bairro.'],[!city,'ci','Insira sua cidade.'],[!uf,'cu','Selecione seu estado.'],[cep.length!==8,'cz','Insira seu código postal.']];
+  var first=null;checks.forEach(function(c){if(c[0]){var n=$('#'+c[1]);if(n)n.classList.add('bad');if(!first)first=c}});
+  if(first){$('#aer').textContent=first[2];var n=$('#'+first[1]);if(n)n.focus();return null}
+  return {zipCode:cep,street:street,number:number,neighborhood:bairro,city:city,state:uf}
  }
  function fmtDoc(v){v=String(v).replace(/\D/g,'').slice(0,14);if(v.length<=11)return v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');return v.replace(/(\d{2})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1/$2').replace(/(\d{4})(\d{1,2})$/,'$1-$2')}
  function pay(body,btn){

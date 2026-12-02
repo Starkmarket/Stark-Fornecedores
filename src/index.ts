@@ -7,6 +7,7 @@ import { isEligible, scoreSeller, type SellerReputation } from './score.ts';
 import { PLANS, planById, planAllows } from './plans.ts';
 import { applyReset, sendReset } from './reset.ts';
 import { cleanupLimits, guard, securityConfig } from './security.ts';
+import { searchAddress, lookupCep } from './address.ts';
 import { accountId, checkPassword, clearCookie, hashPassword, sessionCookie, validCpf, validEmail } from './auth.ts';
 import { safeEqual, signCallback, subscribeCard, subscribePix, type Address } from './applyfy.ts';
 import { draft } from './ai.ts';
@@ -170,6 +171,17 @@ const worker = {
       if (p.startsWith('/api/')) {
         const acct = await accountId(req, env);
         if (!acct) return p === '/api/session' ? json({ account: null, subscription: null, ml: null }) : json({ error: 'Entre na sua conta' }, 401);
+
+        if (p === '/api/address/search') {
+          const q = (url.searchParams.get('q') ?? '').trim();
+          if (q.length < 4) return json({ items: [] });
+          return json({ items: await searchAddress(q).catch(() => []) });
+        }
+        if (p === '/api/address/cep') {
+          const c = digits(url.searchParams.get('cep'));
+          if (c.length !== 8) return json({ error: 'CEP inválido' }, 400);
+          return json({ item: await lookupCep(c).catch(() => null) });
+        }
 
         if (p === '/api/quiz' && req.method === 'POST') {
           const b = (await req.json().catch(() => ({}))) as { niche?: string; quiz?: unknown };
