@@ -527,3 +527,13 @@ body.flowpage .co2 #nx:disabled{opacity:1!important;cursor:default;background:#0
 .pixm-qr>img{width:18px;height:18px;margin-top:auto;margin-bottom:22px}
 .pixm-s{left:-22px;right:-22px;height:1.5px;box-shadow:0 0 12px 2px rgba(245,217,10,.5)}
 .pixm-t{margin-top:20px}
+/* modal Pix: posição, fundo e animação da referência */
+.pixm{background:rgba(48,48,48,.7);align-items:flex-start;padding:52px 24px 24px}
+.pixm-b{height:750px;min-height:0;max-height:calc(100dvh - 76px);justify-content:flex-start;padding:220px 32px 40px}
+.pixm-t{margin-top:16px}
+.pixm-or{margin:20px 0 22px}
+.pixm-code{height:35px;line-height:33px}
+.pixm-cp{height:36px;margin-top:14px}
+.pixm-s{opacity:0;animation:pmscan 4s ease-in-out infinite}
+@keyframes pmscan{0%{top:4%;opacity:0}6%{opacity:1}42%{top:94%;opacity:1}50%{top:94%;opacity:0}100%{top:94%;opacity:0}}
+@media(max-width:560px){.pixm{padding:60px 21px 21px}.pixm-b{height:750px;min-height:0;max-height:calc(100dvh - 81px);padding:219px 24px 40px}}
