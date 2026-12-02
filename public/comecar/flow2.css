@@ -97,3 +97,6 @@ body.flowpage:not(.paystep) .plans-back{max-width:200px;margin:18px auto 0}
  body.flowpage:not(.paystep) .two{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){body.flowpage:not(.paystep) *{animation:none!important;transition:none!important}}
+
+body.flowpage:not(.paystep) .opt .plg{margin-left:auto;align-self:center;height:22px;width:auto;max-width:92px;object-fit:contain;filter:brightness(0);opacity:.82;flex:none}
+body.flowpage:not(.paystep) .opt .plg[src*=amazon]{height:20px}
