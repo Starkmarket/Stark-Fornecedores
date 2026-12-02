@@ -104,7 +104,7 @@
   $('#ctg').onclick=tg;$('#cdt2').onclick=tg;
  }
  function legal(p){
-  return '<p class="co2-lg">'+(S.method==='card'?'Ao assinar, você autoriza a Stark a cobrar '+brl(p.price_cents)+' por mês neste cartão, de acordo com os termos, até que você cancele.':'Ao assinar, você contrata o plano Stark '+esc(p.name)+' por '+brl(p.price_cents)+' por mês, renovado todo mês, de acordo com os termos, até que você cancele.')+'</p><p class="co2-lg">Ao fazer seu pedido, você concorda com os nossos <a href="/termos/" target="_blank" rel="noopener">Termos de Serviço</a> e com a nossa <a href="/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>.</p><div class="co2-pw">Powered by <img src="/stark-logo-dark.png" alt="Stark" height="14"><i></i><a href="/termos/" target="_blank" rel="noopener">Jurídico</a></div>'
+  return '<p class="co2-lg">'+(S.method==='card'?'Ao assinar, você autoriza a Stark a cobrar '+brl(p.price_cents)+' por mês neste cartão, de acordo com os termos, até que você cancele.':'Ao assinar, você contrata o plano Stark '+esc(p.name)+' por '+brl(p.price_cents)+' por mês, renovado todo mês, de acordo com os termos, até que você cancele.')+'</p><p class="co2-lg">Ao fazer seu pedido, você concorda com os nossos <a href="/termos/" target="_blank" rel="noopener">Termos de Serviço</a> e com a nossa <a href="/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>.</p><div class="co2-pw">Powered by <img src="/payments/stripe-logo.png" alt="Stripe" height="16"><i></i><a href="/termos/" target="_blank" rel="noopener">Jurídico</a></div>'
  }
  function rPay(){
   var p=plan();
