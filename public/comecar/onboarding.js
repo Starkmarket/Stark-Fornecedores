@@ -172,18 +172,18 @@
   btn.disabled=true;err('');var old=btn.innerHTML;btn.innerHTML='<i class="bsp"></i>'+btn.textContent;body.plan=S.plan;
   api('/api/subscribe',body).then(function(d){
    if(d.status==='active')return done();
-   if(d.pix){btn.disabled=false;btn.innerHTML=old;return showPix(d.pix)}
+   if(d.pix){S.pixOld=old;return showPix(d.pix)}
    waiting('Confirmando seu pagamento...');
   }).catch(function(x){btn.disabled=false;btn.innerHTML=old;if(body.method==='card'&&x&&x.status===402)return refused(x.message,true);err(x.message)})
  }
 
  var CLIP='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M9 2h6a1 1 0 0 1 1 1v1h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2V3a1 1 0 0 1 1-1zm1 2v2h4V4h-4z"/></svg>';
- function pixClose(){var m=document.getElementById('pixm');if(m)m.remove();document.removeEventListener('keydown',pixEsc)}
+ function pixClose(){var m=document.getElementById('pixm');if(m)m.remove();document.removeEventListener('keydown',pixEsc);var b=document.querySelector('#co #nx');if(b&&b.disabled&&S.pixOld!=null){b.disabled=false;b.innerHTML=S.pixOld;S.pixOld=null}}
  function pixEsc(e){if(e.key==='Escape')pixClose()}
  function expText(px){var t=Date.parse(px.expires_at);if(!t)return 'O código QR expira em breve.';var min=Math.max(1,Math.round((t-Date.now())/60000));if(min>=90)return 'O código QR expira em '+Math.round(min/60)+' horas.';if(min>=60)return 'O código QR expira em 1 hora.';return 'O código QR expira em '+min+' minutos.'}
  function showPix(px){
   var qr='';try{var q=qrcode(0,'M');q.addData(px.code);q.make();qr=q.createSvgTag({cellSize:4,margin:0,scalable:true}).replace('<svg','<svg class="qr"')}catch(e){}
-  pixClose();
+  var om=document.getElementById('pixm');if(om)om.remove();
   var m=document.createElement('div');m.id='pixm';m.className='pixm';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label','Pagamento por Pix');
   m.innerHTML='<div class="pixm-b"><button type="button" class="pixm-x" id="pxx" aria-label="Fechar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="pixm-c"><div class="pixm-qr"><div class="pixm-q">'+qr+'<i class="pixm-s"></i></div><img src="/payments/pix.png" alt="" width="20" height="20"></div><p class="pixm-t">'+expText(px)+'</p><div class="pixm-or"><span>OU</span></div><div class="pixm-code" id="pc" title="'+esc(px.code)+'">'+esc(px.code)+'</div><button type="button" class="pixm-cp" id="cp">'+CLIP+'<span>Copiar o código</span></button></div><div class="pixm-toast" id="pxt" hidden>'+CLIP+'<span>Copiado para a área de transferência.</span></div></div>';
   document.body.appendChild(m);document.addEventListener('keydown',pixEsc);
