@@ -458,3 +458,13 @@ body.flowpage .co2-cur svg{display:block;border-radius:2px}
 body.flowpage .co2-cn{margin:10px 0 0;font-size:11px;line-height:1.45;color:#d0d0d0}
 body.flowpage .co2-det{margin-top:34px}
 @media(max-width:860px){body.flowpage .co2-cur{margin-top:14px}body.flowpage .co2-det{margin-top:22px}}
+/* v4: painel preto fixo, sem faixa branca */
+body.flowpage .co2{display:block;background:#fff}
+body.flowpage .co2-l{position:fixed;left:0;top:0;bottom:0;width:50%;height:auto;flex:none;overflow:auto;background:#000}
+body.flowpage .co2-r{margin-left:50%;width:50%;flex:none;min-height:100vh;box-sizing:border-box}
+@media(max-width:860px){
+ body.flowpage .co2-l{position:static;width:auto;overflow:visible}
+ body.flowpage .co2-r{margin-left:0;width:auto;min-height:0}
+}
+body.flowpage .co2-l{height:100vh;height:100dvh;bottom:auto}
+@media(max-width:860px){body.flowpage .co2-l{height:auto}}
