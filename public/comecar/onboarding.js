@@ -58,7 +58,7 @@
    ['1','Defina seu canal',S.ml==='Mercado Livre'?'Conecte sua conta pelo painel para usar a integração disponível.':'Canal de interesse: '+S.ml+'. Confira as conexões disponíveis no painel antes de contratar.'],
    ['2',S.pick==='Eu escolho'?'Você escolhe os produtos':'Pesquise os produtos do nicho','Importe fotos originais e descrições de '+S.niche+'. '+(S.publish==='Eu reviso antes'?'Revise os rascunhos antes de publicar.':'Ative a publicação ao executar a importação.')],
    ['3',S.care==='Eu respondo'?'Revise suas respostas':'Configure o atendimento',S.care==='Eu respondo'?'Use sugestões e envie as respostas que aprovar.':'Ative respostas automáticas a perguntas no painel. Avaliações recebem sugestões para copiar.'],
-   ['4','Você acompanha as vendas','Consulte pedidos do canal conectado. A Stark organiza os dados; você finaliza a compra com o fornecedor.']].map(function(x,i){return '<div class="fs" style="--i:'+i+'"><b>'+x[0]+'</b><div><strong>'+x[1]+'</strong><span>'+esc(x[2])+'</span></div></div>'}).join('')+'</div>'+nav(true,'Criar minha conta',true);
+   ['4','Você acompanha as vendas','Consulte pedidos do canal conectado. A Stark organiza os dados; você finaliza a compra com o fornecedor.']].map(function(x,i){return '<div class="fs" style="--i:'+i+'"><b>'+x[0]+'</b><div><strong>'+x[1]+'</strong><span>'+esc(x[2])+'</span></div></div>'}).join('')+'</div>'+nav(true,S.logged?'Ver planos':'Criar minha conta',true);
   wire(function(){go(S.i+1)})
  }
  function mask(v,t){v=v.replace(/\D/g,'');if(t==='cpf')return v.slice(0,11).replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');if(t==='tel'){v=v.slice(0,11);return v.length>10?v.replace(/(\d{2})(\d{5})(\d{4})/,'($1) $2-$3'):v.replace(/(\d{2})(\d{4})(\d{0,4})/,'($1) $2-$3')}return v}
@@ -82,7 +82,7 @@
   var CK='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   el.innerHTML='<div class="step">Último passo</div><h1>Escolha seu plano.</h1><p class="sub">Compare recursos, capacidade e valor mensal. Você confere tudo antes de contratar.</p><div class="plans2">'+S.plans.map(function(p,i){var rec=p.id===S.rec;return '<section class="pc2'+(p.highlight?' hl':'')+(S.plan===p.id?' on':'')+'" style="--i:'+i+'"><div class="pc2-h"><h3>'+esc(p.name)+'</h3>'+(rec?'<span class="pc2-bd">Recomendado</span>':(p.highlight?'<span class="pc2-bd">Em destaque</span>':''))+'</div><p class="pc2-tag">'+esc(p.tagline||'')+'</p><div class="pc2-pr"><b>'+brl(p.price_cents)+'</b><span>/mês</span></div><p class="pc2-fee">Cobrança mensal. Cancele quando quiser.</p><button type="button" class="pc2-b'+(p.highlight?' pri':'')+'" data-id="'+p.id+'">Assinar '+esc(p.name)+'</button><ul>'+(p.details||p.features||[]).map(function(f){return '<li><span>'+CK+'</span>'+esc(f)+'</li>'}).join('')+'</ul></section>'}).join('')+'</div><div class="cta2 plans-back"><button class="back" id="bk" type="button">Voltar</button></div>';
   el.querySelectorAll('.pc2-b').forEach(function(b){b.onclick=function(){S.plan=b.dataset.id;save();go(9)}});
-  var bk=$('#bk');if(bk)bk.onclick=function(){go(S.i-1)}
+  var bk=$('#bk');if(bk)bk.onclick=function(){go(6)}
  }
  function plan(){return S.plans.filter(function(p){return p.id===S.plan})[0]||S.plans[0]}
  var IC_PIX='<img class="pxi" src="/payments/pix.png" alt="" width="18" height="18">';
