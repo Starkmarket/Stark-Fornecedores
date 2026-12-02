@@ -33,7 +33,7 @@ export function emailHtml(p: EmailParts): string {
    <p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:#3C4A66">${p.note}</p>
    ${p.link ? `<div style="border-top:1px solid #E3E8EF;padding-top:18px;font-size:12.5px;line-height:1.6;color:#6B7A99">Se o botão não funcionar, copie este link no navegador:<br><a href="${p.link}" style="color:#2459C7;word-break:break-all;text-decoration:none">${esc(p.link)}</a></div>` : ''}
   </td></tr>
-  <tr><td style="padding:22px 4px 0;${font};font-size:12px;line-height:1.6;color:#6B7A99">Stark Fornecedores · <a href="${p.appUrl}" style="color:#6B7A99">starkdrop.online</a><br>Você recebeu este e-mail porque este endereço foi usado na Stark. Se não foi você, pode ignorar esta mensagem.${p.unsubscribe ? `<br><a href="${p.unsubscribe}" style="color:#6B7A99">Parar de receber e-mails como este</a>` : ''}</td></tr>
+  <tr><td style="padding:22px 4px 0;${font};font-size:12px;line-height:1.6;color:#6B7A99">Stark Drop · <a href="${p.appUrl}" style="color:#6B7A99">starkdrop.online</a><br>Você recebeu este e-mail porque este endereço foi usado na Stark. Se não foi você, pode ignorar esta mensagem.${p.unsubscribe ? `<br><a href="${p.unsubscribe}" style="color:#6B7A99">Parar de receber e-mails como este</a>` : ''}</td></tr>
  </table>
 </td></tr></table></body></html>`;
 }
