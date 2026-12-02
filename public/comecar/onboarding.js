@@ -14,7 +14,7 @@
  function nav(canNext,label,back){return '<div class="cta2"><button class="btn" id="nx" type="button"'+(canNext?'':' disabled style="opacity:.5"')+'>'+(label||'Continuar')+'</button>'+(back?'<button class="back" id="bk" type="button">Voltar</button>':'')+'</div><div class="err" id="er" role="alert"></div>'}
  function wire(next,back){var n=$('#nx');if(n)n.onclick=next;var b=$('#bk');if(b)b.onclick=back||function(){go(S.i-1)}}
  function err(m){var e=$('#er');if(e)e.textContent=m||''}
- function render(){var s=STEPS[S.i];document.body.classList.toggle('paystep',s==='pay');if(s!=='pay'){var co=document.getElementById('co');if(co){co.remove();el=elc}}if(Q[s])rQ(s);else ({niche:rNiche,summary:rSummary,account:rAccount,plan:rPlan,pay:rPay})[s]();var h=el.querySelector('h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
+ function render(){var s=STEPS[S.i];document.body.classList.toggle('paystep',s==='pay');document.body.classList.toggle('planstep',s==='plan');if(s!=='pay'){var co=document.getElementById('co');if(co){co.remove();el=elc}}if(Q[s])rQ(s);else ({niche:rNiche,summary:rSummary,account:rAccount,plan:rPlan,pay:rPay})[s]();var h=el.querySelector('h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
 
 
  var NICHES=['Casa e cozinha','Beleza','Pet shop','Fitness','Eletrônicos','Infantil','Automotivo','Moda','Ferramentas'];
@@ -79,10 +79,10 @@
   $('#rs').onclick=function(){var b=this;b.disabled=true;api('/api/resend-verification',{email:email}).then(function(){$('#vn').textContent='Se o e-mail existir e ainda não foi confirmado, enviamos um novo link. Aguarde 1 minuto para pedir outro.'}).catch(function(x){$('#vn').textContent=x.message}).then(function(){setTimeout(function(){b.disabled=false},30000)})};
  }
  function rPlan(){
-  var shared=(S.plans[0].details||[]).slice(1);
-  el.innerHTML='<div class="step">Último passo</div><h1>Escolha seu plano.</h1><p class="sub">Compare recursos, capacidade e valor mensal. Você confere tudo antes de contratar.</p><div class="plan3">'+S.plans.map(function(p,i){var on=S.plan===p.id;return '<button type="button" role="radio" aria-checked="'+on+'" class="opt pc'+(on?' on':'')+'" style="--i:'+i+'" data-id="'+p.id+'"><span class="rd"></span><span class="pcn"><b>'+esc(p.name)+'</b>'+(p.id===S.rec?'<span class="badge">Recomendado</span>':(p.highlight?'<span class="badge">Em destaque</span>':''))+'</span><span class="pcp"><b>'+brl(p.price_cents)+'</b><small>/mês</small></span><ul class="pcf">'+(p.details||p.features||[]).map(function(f){return '<li>'+esc(f)+'</li>'}).join('')+'</ul></button>'}).join('')+'</div>'+nav(S.plans.length>0,'Continuar para o pagamento',false);
-  el.querySelectorAll('.opt[data-id]').forEach(function(b){b.onclick=function(){S.plan=b.dataset.id;rPlan()}});
-  wire(function(){go(9)})
+  var CK='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  el.innerHTML='<div class="step">Último passo</div><h1>Escolha seu plano.</h1><p class="sub">Compare recursos, capacidade e valor mensal. Você confere tudo antes de contratar.</p><div class="plans2">'+S.plans.map(function(p,i){var rec=p.id===S.rec;return '<section class="pc2'+(p.highlight?' hl':'')+(S.plan===p.id?' on':'')+'" style="--i:'+i+'"><div class="pc2-h"><h3>'+esc(p.name)+'</h3>'+(rec?'<span class="pc2-bd">Recomendado</span>':(p.highlight?'<span class="pc2-bd">Em destaque</span>':''))+'</div><p class="pc2-tag">'+esc(p.tagline||'')+'</p><div class="pc2-pr"><b>'+brl(p.price_cents)+'</b><span>/mês</span></div><p class="pc2-fee">Cobrança mensal. Cancele quando quiser.</p><button type="button" class="pc2-b'+(p.highlight?' pri':'')+'" data-id="'+p.id+'">Assinar '+esc(p.name)+'</button><ul>'+(p.details||p.features||[]).map(function(f){return '<li><span>'+CK+'</span>'+esc(f)+'</li>'}).join('')+'</ul></section>'}).join('')+'</div><div class="cta2 plans-back"><button class="back" id="bk" type="button">Voltar</button></div>';
+  el.querySelectorAll('.pc2-b').forEach(function(b){b.onclick=function(){S.plan=b.dataset.id;save();go(9)}});
+  var bk=$('#bk');if(bk)bk.onclick=function(){go(S.i-1)}
  }
  function plan(){return S.plans.filter(function(p){return p.id===S.plan})[0]||S.plans[0]}
  var IC_PIX='<img class="pxi" src="/payments/pix.png" alt="" width="18" height="18">';
