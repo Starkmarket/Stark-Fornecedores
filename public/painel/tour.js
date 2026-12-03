@@ -36,7 +36,7 @@
     '.tr-spot.off{opacity:0;box-shadow:none}' +
     '.tr-card{position:fixed;z-index:9992;box-sizing:border-box;width:min(360px,calc(100vw - 24px));padding:18px 18px 14px;border-radius:16px;background:var(--s1,#fff);color:var(--text,#0a0a0a);border:1px solid var(--line,#e5e5e3);box-shadow:0 24px 60px rgba(0,0,0,.28);font-family:Inter,system-ui,sans-serif;transition:top .38s cubic-bezier(.2,.8,.2,1),left .38s cubic-bezier(.2,.8,.2,1)}' +
     '.tr-card.in{animation:trin .32s cubic-bezier(.2,.8,.2,1)}' +
-    '@keyframes trin{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}' +
+    '@keyframes trin{from{opacity:0;transform:translate(var(--dx,0),10px) scale(.98)}to{opacity:1;transform:none}}' +
     '.tr-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:12px;font-weight:600;color:var(--t3,#737373);letter-spacing:.02em}' +
     '.tr-skip{border:0;background:none;color:var(--t2,#525252);font:600 13px Inter,system-ui,sans-serif;padding:6px 4px;cursor:pointer;border-radius:8px}' +
     '.tr-skip:hover{color:var(--text,#0a0a0a)}' +
@@ -87,9 +87,19 @@
     'html .tr-card.final .tr-act{justify-content:center;gap:4px;margin-top:6px}' +
     'html .tr-card.final .tr-act .tr-b,html[data-th=dark] .tr-card.final .tr-act .tr-b.p{border:0!important;background:none!important;height:38px;padding:0 14px;font-weight:500;color:var(--t2,#737373)!important}' +
     'html .tr-card.final .tr-act .tr-b:hover{color:var(--text,#0a0a0a)!important}' +
-    '@media(prefers-reduced-motion:reduce){.tr-spot,.tr-card,.tr-bar i,.tr-ov{transition:none}.tr-card.in{animation:none}.tr-card.in h3,.tr-card.in p,.tr-chip,.tr-cta,.tr-chip:before{animation:none}}';
+    '.tr-spot::after{content:"";position:absolute;inset:-3px;border-radius:15px;border:2px solid rgba(255,255,255,.85);animation:trring 1.8s ease-out infinite}' +
+    '.tr-spot.off::after{display:none}' +
+    '@keyframes trring{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.1)}}' +
+    '.tr-cur{position:fixed;z-index:9994;left:0;top:0;width:26px;height:26px;pointer-events:none;opacity:0;transition:transform .75s cubic-bezier(.45,.05,.2,1),opacity .25s;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45))}' +
+    '.tr-cur.on{opacity:1}.tr-cur svg{display:block;width:26px;height:26px}' +
+    '.tr-cur::after{content:"";position:absolute;left:-7px;top:-7px;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.6);transform:scale(0);opacity:0}' +
+    '.tr-cur.tap::after{animation:trtap .45s ease-out}' +
+    '@keyframes trtap{0%{transform:scale(.2);opacity:.95}100%{transform:scale(2.3);opacity:0}}' +
+    '#m.trfx{animation:trfx .55s cubic-bezier(.2,.8,.2,1)}' +
+    '@keyframes trfx{from{opacity:.35;transform:translateY(8px)}to{opacity:1;transform:none}}' +
+    '@media(prefers-reduced-motion:reduce){.tr-spot,.tr-card,.tr-bar i,.tr-ov{transition:none}.tr-card.in{animation:none}.tr-cur{display:none}.tr-spot::after{animation:none}#m.trfx{animation:none}.tr-card.in h3,.tr-card.in p,.tr-chip,.tr-cta,.tr-chip:before{animation:none}}';
 
-  var root, spot, card, ov, i = 0, running = false, back = '', tm = [];
+  var root, spot, card, ov, cur, i = 0, running = false, back = '', tm = [];
 
   function visible(el) { return el && el.offsetParent !== null && el.getBoundingClientRect().width > 0; }
 
@@ -146,9 +156,9 @@
 
   /* Abre a aba de verdade: primeiro destaca o item do menu, depois clica nele. */
   function show(n) {
-    i = Math.max(0, Math.min(STEPS.length - 1, n));
+    var prevI = i; i = Math.max(0, Math.min(STEPS.length - 1, n));
     var s = STEPS[i], last = i === STEPS.length - 1;
-    clearT();
+    clearT(); cur.classList.remove('on', 'tap'); card.style.setProperty('--dx', (i >= prevI ? 14 : -14) + 'px');
     card.classList.remove('in'); void card.offsetWidth; card.classList.add('in');
     card.classList.remove('conf');
     var fin = s.final ? finalCopy() : null, desc = s.d;
@@ -158,7 +168,7 @@
     card.querySelector('h3').textContent = s.t;
     card.querySelector('p').textContent = fin ? fin.d : desc;
     card.querySelector('.tr-bar i').style.width = ((i + 1) / STEPS.length * 100) + '%';
-    card.querySelector('.tr-prev').hidden = i === 0;
+    card.querySelector('.tr-prev').hidden = i === 0 || !!fin;
     card.classList.toggle('final', !!fin);
     var tr = card.querySelector('.tr-tr'); tr.hidden = !(fin && fin.trust); if (fin && fin.trust) tr.textContent = fin.trust;
     var cta = card.querySelector('.tr-cta'); cta.hidden = !fin;
@@ -174,11 +184,25 @@
     if (sheetNeeded(s.k)) { var sh = document.getElementById('msh'), tb = document.getElementById('tmore'); if (sh && sh.hidden && tb) tb.click(); }
     else closeSheet();
     place(); later(place, 380);
+    later(function () { moveCursor(menuLink(s.k)); }, 420);
+    later(function () { cur.classList.add('tap'); }, 1150);
     later(function () {
       var a = menuLink(s.k);
       if (location.hash.replace('#', '') !== s.k) { if (a) a.click(); else location.hash = '#' + s.k; }
+      cur.classList.remove('on', 'tap');
+      var mm = document.getElementById('m'); if (mm) { mm.classList.remove('trfx'); void mm.offsetWidth; mm.classList.add('trfx'); later(function () { mm.classList.remove('trfx'); }, 700); }
       ph = 2; place(); later(place, 450); later(place, 1200);
-    }, 1000);
+    }, 1350);
+  }
+
+  /* Cursor animado: sai do cartão, vai até o item do menu e "toca" nele. */
+  function moveCursor(t) {
+    if (!t || !cur) return;
+    var rc = card.getBoundingClientRect(), r = t.getBoundingClientRect();
+    cur.style.transition = 'none';
+    cur.style.transform = 'translate(' + (rc.left + rc.width / 2) + 'px,' + (rc.top + rc.height / 2) + 'px)';
+    void cur.offsetWidth; cur.classList.add('on'); cur.style.transition = '';
+    cur.style.transform = 'translate(' + (r.left + r.width * 0.55) + 'px,' + (r.top + r.height * 0.5) + 'px)';
   }
 
   function mark() {
@@ -208,6 +232,7 @@
     back = location.hash && location.hash !== '#tutorial' ? location.hash : '#inicio';
     root = document.createElement('div'); root.id = 'tr-root';
     root.innerHTML = '<div class="tr-ov dim"></div><div class="tr-spot off"></div>' +
+      '<div class="tr-cur"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 2 4 7-3 1-4-7-5 4z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg></div>' +
       '<div class="tr-card" role="dialog" aria-modal="true" aria-label="Tutorial do painel">' +
       '<div class="tr-main"><div class="tr-top"><span class="tr-n"></span><span><button type="button" class="tr-pause">Pausar</button><button type="button" class="tr-skip">Pular tutorial</button></span></div>' +
       '<div class="tr-ok" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><span class="tr-chip"></span><h3></h3><p></p><div class="tr-auto"><i></i></div><div class="tr-bar"><i></i></div>' +
@@ -216,7 +241,7 @@
       '<div class="tr-act"><button type="button" class="tr-b tr-prev">Voltar</button><button type="button" class="tr-b p tr-next"></button></div></div>' +
       '<div class="tr-conf"><h3>Falta pouco para você começar</h3><p class="tr-cp"></p><div class="tr-act"><button type="button" class="tr-b tr-out">Pular mesmo assim</button><button type="button" class="tr-b p tr-stay">Continuar tutorial</button></div></div></div>';
     document.body.appendChild(root);
-    ov = root.querySelector('.tr-ov'); spot = root.querySelector('.tr-spot'); card = root.querySelector('.tr-card');
+    cur = root.querySelector('.tr-cur'); ov = root.querySelector('.tr-ov'); spot = root.querySelector('.tr-spot'); card = root.querySelector('.tr-card');
     card.querySelector('.tr-skip').onclick = function () {
       var left = STEPS.length - 1 - i;
       if (i >= STEPS.length - 1 || left < 1) { end(); return; }
