@@ -5,6 +5,7 @@
  var S={rec:'',i:0,niche:'',ml:'',pick:'',publish:'',care:'',goal:'',plan:new URLSearchParams(location.search).get('plano')||'pro',method:'pix',plans:[],logged:false,googleEnabled:false,googleProfile:null};
  var STEPS=['niche','ml','pick','publish','care','goal','summary','account','plan','pay'];
  try{var saved=JSON.parse(sessionStorage.getItem('stark-quiz')||'null');if(saved){['niche','ml','pick','publish','care','goal','cycle'].forEach(function(k){if(typeof saved[k]==='string')S[k]=saved[k]});if(!new URLSearchParams(location.search).has('plano')&&typeof saved.plan==='string')S.plan=saved.plan;if(Number.isInteger(saved.i))S.i=Math.max(0,Math.min(6,saved.i));}}catch(e){}
+ var qc=new URLSearchParams(location.search).get('ciclo');if(qc==='anual')S.cycle='year';else if(qc==='mensal')S.cycle='month';
  function save(){try{sessionStorage.setItem('stark-quiz',JSON.stringify({i:S.i,niche:S.niche,ml:S.ml,pick:S.pick,publish:S.publish,care:S.care,goal:S.goal,plan:S.plan,cycle:S.cycle}))}catch(e){}}
  var el=$('#c'),elc=el;
  function prog(){$('#pg').style.width=((S.i+1)/STEPS.length*100)+'%';$('.prog').setAttribute('aria-valuenow',S.i+1);$('#progress-count').textContent=(S.i+1)+' de '+STEPS.length;$('#progress-label').textContent=S.i<6?'Seu perfil':S.i===6?'Seu plano de ação':S.i===7?'Sua conta':S.i===8?'Seu plano':'Pagamento';}
@@ -60,7 +61,7 @@
  }
  function bindOpts(re){el.querySelectorAll('.opt[data-k]').forEach(function(b){b.setAttribute('aria-pressed',String(b.classList.contains('on')));b.onclick=function(){S[b.dataset.k]=b.dataset.v;save();re()}})}
  function rSummary(){
-  var qc=new URLSearchParams(location.search).get('ciclo');if(qc==='anual')S.cycle='year';else if(qc==='mensal')S.cycle='month';else S.cycle=S.cycle||'month';var recommended=S.goal==='Escalar o que já vendo'?'escala':S.goal==='Renda extra'?'start':'pro';S.rec=recommended;if(!new URLSearchParams(location.search).has('plano'))S.plan=recommended;
+  S.cycle=S.cycle||'month';var recommended=S.goal==='Escalar o que já vendo'?'escala':S.goal==='Renda extra'?'start':'pro';S.rec=recommended;if(!new URLSearchParams(location.search).has('plano'))S.plan=recommended;
   el.innerHTML='<div class="step">Seu plano de ação</div><h1>Uma operação do seu jeito.</h1><p class="sub">Nicho: '+esc(S.niche)+'. Objetivo: '+esc(S.goal)+'. Recomendação: '+esc(recommended==='start'?'Start':recommended==='pro'?'Pro':'Escala')+' — você pode trocar antes de pagar.</p><div class="flow">'+[
    ['1','Defina seu canal',S.ml==='Mercado Livre'?'Conecte sua conta pelo painel para usar a integração disponível.':'Canal de interesse: '+S.ml+'. Confira as conexões disponíveis no painel antes de contratar.'],
    ['2',S.pick==='Eu escolho'?'Você escolhe os produtos':'Pesquise os produtos do nicho','Importe fotos originais e descrições de '+S.niche+'. '+(S.publish==='Eu reviso antes'?'Revise os rascunhos antes de publicar.':'Ative a publicação ao executar a importação.')],
