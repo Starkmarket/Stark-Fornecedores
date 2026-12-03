@@ -9,19 +9,26 @@ window.starkFeatures = function (app) {
     var margin = 30, sort = 'sold', supF = '', data = null, done = {}, tm = null;
     var NICHES = ['Casa e cozinha', 'Fones e áudio', 'Pet shop', 'Beleza', 'Fitness', 'Ferramentas', 'Organização'];
     var LV = { platinum: 'MercadoLíder Platinum', gold: 'MercadoLíder Gold' };
-    m.innerHTML = '<div class="mp-top"><div><h1 class="mp-h">Produtos em alta</h1><p class="mp-sub">Escolha a plataforma, filtre pelo que mais vende e veja só fornecedores bem avaliados. Escolha um produto e a Stark monta com fotos, título e descrição originais.</p></div></div>' +
-      '<div class="pm-plat" id="plat" role="group" aria-label="Plataforma"><span class="pm-pl">Plataforma</span>' + [['ml','Mercado Livre',1],['sh','Shopee',0],['am','Amazon',0],['ae','AliExpress',0]].map(function (p) { return '<button type="button" data-p="' + p[0] + '" class="' + (p[2] ? 'on' : '') + '"' + (p[2] ? '' : ' disabled title="Em liberação"') + '>' + p[1] + (p[2] ? '' : '<em>Em breve</em>') + '</button>'; }).join('') + '</div>' +
-      '<form class="pm-search" id="search"><label class="cf-s pm-q"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM20 21l-4.5-4.5"/></svg><input name="q" minlength="2" maxlength="60" required placeholder="Pesquise um nicho: casa e cozinha, fones, pet shop" aria-label="Nicho ou produto"></label><button class="btn">Pesquisar</button></form>' +
+    var CHV = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+    m.innerHTML = '<div class="mp-top"><div><h1 class="mp-h">Produtos em alta</h1><p class="mp-sub">Pesquise um nicho, filtre e monte o produto com um clique.</p></div></div>' +
+      '<form class="pf-bar" id="search"><label class="pf-plat" title="Plataforma"><img class="pf-pi" src="/mercado-livre-icon.png" alt=""><select id="platsel" aria-label="Plataforma"><option value="ml">Mercado Livre</option><option disabled>Shopee · em breve</option><option disabled>Amazon · em breve</option><option disabled>AliExpress · em breve</option></select>' + CHV + '</label>' +
+      '<label class="pf-q"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM20 21l-4.5-4.5"/></svg><input name="q" minlength="2" maxlength="60" required placeholder="Pesquise um nicho ou produto" aria-label="Nicho ou produto" autocomplete="off"></label><button class="btn pf-go" type="submit">Pesquisar</button></form>' +
       '<div class="pm-chips" id="niches">' + NICHES.map(function (n) { return '<button type="button" data-n="' + esc(n) + '">' + esc(n) + '</button>'; }).join('') + '</div>' +
-      '<div id="sups"></div><div class="pm-bar" id="bar" hidden><div class="pm-sort" id="sort"><button type="button" data-s="sold" class="on">Mais vendidos</button><button type="button" data-s="price">Menor preço</button><button type="button" data-s="sup">Melhor fornecedor</button></div><div class="pm-mg" id="mgw"><span class="pm-mgl">Margem de lucro</span><div class="pm-mgp" id="mgp">' + [20, 30, 40, 50, 70].map(function (v) { return '<button type="button" data-m="' + v + '" class="' + (v === margin ? 'on' : '') + '">' + v + '%</button>'; }).join('') + '</div><label class="pm-mgc"><input id="mg" type="number" inputmode="numeric" min="1" max="300" step="1" value="' + margin + '" aria-label="Margem personalizada"><i>%</i></label></div></div>' +
-      '<div class="pm-flt" id="flt" hidden><label>Preço mín.<input id="fmin" type="number" inputmode="decimal" min="0" placeholder="R$ 0"></label><label>Preço máx.<input id="fmax" type="number" inputmode="decimal" min="0" placeholder="Sem limite"></label><label>Vendas<select id="fsold"><option value="0">Todas</option><option value="50">50+</option><option value="200">200+</option><option value="1000">1.000+</option></select></label><label>Fornecedor<select id="flv"><option value="">Todos</option><option value="gold">Gold ou melhor</option><option value="platinum">Platinum</option></select></label><button type="button" class="pm-clr" id="fclr">Limpar</button></div>' +
+      '<div id="sups"></div>' +
+      '<div class="pf-tools" id="bar" hidden><span class="pf-cnt" id="cnt"></span><div class="pf-r"><label class="pf-sort"><span>Ordenar</span><select id="sort" aria-label="Ordenar"><option value="sold">Mais vendidos</option><option value="price">Menor preço</option><option value="sup">Melhor fornecedor</option></select>' + CHV + '</label>' +
+      '<div class="pf-fw"><button type="button" class="pf-fb" id="fbtn" aria-expanded="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Filtros<em id="fcn" hidden></em></button>' +
+      '<div class="pf-pop" id="flt" role="dialog" aria-label="Filtros" hidden><div class="pf-g"><div class="pf-l">Preço do fornecedor</div><div class="pf-two"><label><span>R$</span><input id="fmin" type="number" inputmode="decimal" min="0" placeholder="Mínimo"></label><label><span>R$</span><input id="fmax" type="number" inputmode="decimal" min="0" placeholder="Máximo"></label></div></div>' +
+      '<div class="pf-g"><div class="pf-l">Vendas mínimas</div><div class="pf-seg" id="fsoldw">' + [[0, 'Todas'], [50, '50+'], [200, '200+'], [1000, '1.000+']].map(function (v) { return '<button type="button" data-v="' + v[0] + '" class="' + (v[0] ? '' : 'on') + '">' + v[1] + '</button>'; }).join('') + '</div><input id="fsold" type="hidden" value="0"></div>' +
+      '<div class="pf-g"><div class="pf-l">Fornecedor</div><div class="pf-seg" id="flvw">' + [['', 'Todos'], ['gold', 'Gold ou Platinum'], ['platinum', 'Platinum']].map(function (v) { return '<button type="button" data-v="' + v[0] + '" class="' + (v[0] ? '' : 'on') + '">' + v[1] + '</button>'; }).join('') + '</div><input id="flv" type="hidden" value=""></div>' +
+      '<div class="pf-g"><div class="pf-l">Sua margem de lucro <b id="mgv">30%</b></div><input id="mg" class="pf-rng" type="range" min="10" max="100" step="5" value="30" aria-label="Margem de lucro"></div>' +
+      '<div class="pf-ft"><button type="button" class="pf-clr" id="fclr">Limpar filtros</button><button type="button" class="btn btn--sm" id="fok">Ver resultados</button></div></div></div></div></div>' +
       '<div id="results" class="pm-grid" aria-live="polite"></div>';
     var form = m.querySelector('form'), results = m.querySelector('#results'), sups = m.querySelector('#sups'), bar = m.querySelector('#bar');
     var img = function (u) { return String(u || '').replace(/^http:/, 'https:').replace(/-I\.jpg$/, '-O.jpg'); };
     var pot = function (i, s) { var sold = i.sold_quantity || 0; return Math.round(Math.min(100, (Math.log10(sold + 1) / 4.2) * 70 + (s ? s.score : 0) * 0.3)); };
     var potLabel = function (v) { return v >= 75 ? 'Potencial muito alto' : v >= 55 ? 'Potencial alto' : v >= 35 ? 'Potencial médio' : 'Potencial baixo'; };
     var sold = function (n) { return n ? n.toLocaleString('pt-BR') + (n >= 1000 ? '+' : '') + ' vendidos' : 'Novo no ranking'; };
-    function skeleton() { results.innerHTML = [1, 2, 3, 4, 5, 6].map(function () { return '<div class="pm-card pm-sk"><div class="pm-img"></div><div class="pm-body"><i></i><i></i><i style="width:45%"></i></div></div>'; }).join(''); sups.innerHTML = ''; bar.hidden = true; m.querySelector('#flt').hidden = true; }
+    function skeleton() { results.innerHTML = [1, 2, 3, 4, 5, 6].map(function () { return '<div class="pm-card pm-sk"><div class="pm-img"></div><div class="pm-body"><i></i><i></i><i style="width:45%"></i></div></div>'; }).join(''); sups.innerHTML = ''; bar.hidden = true; }
     function draw() {
       if (!data) return;
       var by = {}; data.suppliers.forEach(function (s) { by[s.seller_id] = s; });
@@ -29,7 +36,7 @@ window.starkFeatures = function (app) {
       var fmin = parseFloat(m.querySelector('#fmin').value) || 0, fmax = parseFloat(m.querySelector('#fmax').value) || 1e12, fs = Number(m.querySelector('#fsold').value) || 0, fl = m.querySelector('#flv').value;
       var items = data.items.filter(function (i) { var s = by[String(i.seller.id)]; return (!supF || String(i.seller.id) === supF) && i.price >= fmin && i.price <= fmax && (i.sold_quantity || 0) >= fs && (!fl || (s && (fl === 'platinum' ? s.level === 'platinum' : s.level === 'platinum' || s.level === 'gold'))); }).slice();
       items.sort(function (a, b) { return sort === 'price' ? a.price - b.price : sort === 'sup' ? ((by[String(b.seller.id)] || {}).score || 0) - ((by[String(a.seller.id)] || {}).score || 0) : (b.sold_quantity || 0) - (a.sold_quantity || 0); });
-      bar.hidden = !data.items.length; m.querySelector('#flt').hidden = !data.items.length;
+      bar.hidden = !data.items.length; m.querySelector('#cnt').textContent = items.length + (items.length === 1 ? ' produto' : ' produtos'); var fc = (fmin ? 1 : 0) + (fmax < 1e12 ? 1 : 0) + (fs ? 1 : 0) + (fl ? 1 : 0) + (supF ? 1 : 0), fcn = m.querySelector('#fcn'); fcn.hidden = !fc; fcn.textContent = fc;
       results.innerHTML = items.length ? items.map(function (i, k) {
         var s = by[String(i.seller.id)] || null, p = pot(i, s), sale = Math.round(i.price * (1 + margin / 100) * 100) / 100, ok = done[i.id];
         return '<article class="pm-card" style="--i:' + Math.min(k, 12) + '"><div class="pm-img"><img src="' + esc(img(i.thumbnail)) + '" data-fb="' + esc(String(i.thumbnail || '').replace(/^http:/, 'https:')) + '" alt="' + esc(i.title) + '" loading="lazy"><span class="pm-tag p' + (p >= 55 ? 'h' : 'm') + '">' + potLabel(p) + '</span></div>' +
@@ -53,12 +60,20 @@ window.starkFeatures = function (app) {
     }
     form.onsubmit = function (e) { e.preventDefault(); run(form.elements.q.value); };
     m.querySelector('#niches').onclick = function (e) { var b = e.target.closest('[data-n]'); if (b) run(b.dataset.n); };
-    m.querySelector('#sort').onclick = function (e) { var b = e.target.closest('[data-s]'); if (!b) return; sort = b.dataset.s; m.querySelectorAll('#sort button').forEach(function (x) { x.classList.toggle('on', x === b); }); draw(); };
-    function setMg(v) { v = Math.max(1, Math.min(300, Math.round(Number(v)) || 30)); margin = v; m.querySelectorAll('#mgp button').forEach(function (x) { x.classList.toggle('on', Number(x.dataset.m) === v); }); draw(); }
-    m.querySelector('#mgp').onclick = function (e) { var b = e.target.closest('[data-m]'); if (!b) return; m.querySelector('#mg').value = b.dataset.m; setMg(b.dataset.m); };
-    m.querySelector('#mg').onchange = function () { this.value = Math.max(1, Math.min(300, Math.round(Number(this.value)) || 30)); setMg(this.value); };
-    m.querySelector('#flt').oninput = m.querySelector('#flt').onchange = function () { draw(); };
-    m.querySelector('#fclr').onclick = function () { m.querySelector('#fmin').value = ''; m.querySelector('#fmax').value = ''; m.querySelector('#fsold').value = '0'; m.querySelector('#flv').value = ''; supF = ''; draw(); };
+    m.querySelector('#sort').onchange = function () { sort = this.value; draw(); };
+    function setMg(v) { v = Math.max(1, Math.min(300, Math.round(Number(v)) || 30)); margin = v; m.querySelector('#mgv').textContent = v + '%'; draw(); }
+    m.querySelector('#mg').oninput = function () { setMg(this.value); };
+    var flt = m.querySelector('#flt'), fbtn = m.querySelector('#fbtn');
+    function pop(v) { if (v) { flt.hidden = false; requestAnimationFrame(function () { flt.classList.add('in'); }); } else { flt.classList.remove('in'); setTimeout(function () { if (!flt.classList.contains('in')) flt.hidden = true; }, 180); } fbtn.setAttribute('aria-expanded', String(!!v)); }
+    fbtn.onclick = function (e) { e.stopPropagation(); pop(flt.hidden || !flt.classList.contains('in')); };
+    m.querySelector('#fok').onclick = function () { pop(false); };
+    var off = function (e) { if (!m.isConnected) { document.removeEventListener('click', off); document.removeEventListener('keydown', esc3); return; } if (!flt.hidden && !e.target.closest('.pf-fw')) pop(false); };
+    var esc3 = function (e) { if (e.key === 'Escape' && !flt.hidden) pop(false); };
+    document.addEventListener('click', off); document.addEventListener('keydown', esc3);
+    function seg(id, hid) { m.querySelector(id).onclick = function (e) { var b = e.target.closest('[data-v]'); if (!b) return; m.querySelector(hid).value = b.dataset.v; this.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); draw(); }; }
+    seg('#fsoldw', '#fsold'); seg('#flvw', '#flv');
+    flt.oninput = function () { draw(); };
+    m.querySelector('#fclr').onclick = function () { m.querySelector('#fmin').value = ''; m.querySelector('#fmax').value = ''; m.querySelector('#fsold').value = '0'; m.querySelector('#flv').value = ''; m.querySelectorAll('#fsoldw button,#flvw button').forEach(function (x) { x.classList.toggle('on', x.dataset.v === '0' || x.dataset.v === ''); }); supF = ''; draw(); };
     sups.onclick = function (e) { var b = e.target.closest('[data-sup]'); if (!b) return; supF = supF === b.dataset.sup ? '' : b.dataset.sup; draw(); };
     results.onclick = async function (e) {
       var b = e.target.closest('[data-import]'); if (!b) return; b.disabled = true; b.textContent = 'Montando produto…';
