@@ -248,16 +248,17 @@ const worker = {
           return new Response(null, { status: 302, headers: { location: '/painel/' } });
         }
 
-        /* --- daqui para baixo: só com assinatura ativa --- */
-        if (!isActive(await getSub(env, acct))) return json({ error: 'Assinatura inativa. Escolha um plano para continuar.', code: 'subscription' }, 402);
-        const operation = await operations(req, env, acct);
-        if (operation) return operation;
-
+        /* Pesquisa de produtos em alta (somente leitura, dados reais do Mercado Livre): liberada na prévia, sem importar nem publicar. */
         if (p === '/api/suppliers' && req.method === 'GET') {
           const q = (url.searchParams.get('q') ?? '').trim();
           if (q.length < 2) return json({ error: 'Informe o nicho ou produto' }, 400);
           return json(await buildRanking(env, q));
         }
+        /* --- daqui para baixo: só com assinatura ativa --- */
+        if (!isActive(await getSub(env, acct))) return json({ error: 'Assinatura inativa. Escolha um plano para continuar.', code: 'subscription' }, 402);
+        const operation = await operations(req, env, acct);
+        if (operation) return operation;
+
         if (p === '/api/import' && req.method === 'POST') {
           const { item_id, markup_pct } = (await req.json()) as { item_id?: string; markup_pct?: number };
           if (!item_id || !/^MLB\d+$/.test(item_id)) return json({ error: 'item_id inválido' }, 400);
@@ -272,7 +273,7 @@ const worker = {
           const markup = Math.min(300, Math.max(0, Number(markup_pct ?? 30)));
           const sale = Math.round(item.price * (1 + markup / 100) * 100) / 100; const id = crypto.randomUUID();
           await env.DB.prepare('INSERT INTO catalog (id,merchant_id,source_item_id,source_seller_id,title,source_price,sale_price,picture,description,pictures,status,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)')
-            .bind(id, acct, item.id, String(item.seller_id), item.title, item.price, sale, item.thumbnail, desc.plain_text ?? '', JSON.stringify((item.pictures ?? []).slice(0, 6).map((x) => x.secure_url)), 'imported', Date.now()).run();
+            .bind(id, acct, item.id, String(item.seller_id), item.title, item.price, sale, item.pictures?.[0]?.secure_url ?? item.thumbnail, desc.plain_text ?? '', JSON.stringify((item.pictures ?? []).slice(0, 6).map((x) => x.secure_url)), 'imported', Date.now()).run();
           /* Conecta o fornecedor do anúncio à lista "Meus fornecedores" (uma vez por vendedor). */
           try {
             const u = await mlGet<{ nickname?: string }>(`/users/${item.seller_id}`, token).catch(() => ({ nickname: '' }));
@@ -327,7 +328,7 @@ const worker = {
               const desc = await mlGet<{ plain_text?: string }>(`/items/${it.id}/description`, token).catch(() => ({ plain_text: '' }));
               const sale = Math.round(full.price * (1 + markup / 100) * 100) / 100; const id = crypto.randomUUID(); const pics = (full.pictures ?? []).slice(0, 6).map((x) => x.secure_url);
               await env.DB.prepare('INSERT INTO catalog (id,merchant_id,source_item_id,source_seller_id,title,source_price,sale_price,picture,description,pictures,status,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)')
-                .bind(id, acct, full.id, String(full.seller_id), full.title, full.price, sale, full.thumbnail, desc.plain_text ?? '', JSON.stringify(pics), 'imported', Date.now()).run();
+                .bind(id, acct, full.id, String(full.seller_id), full.title, full.price, sale, pics[0] ?? full.thumbnail, desc.plain_text ?? '', JSON.stringify(pics), 'imported', Date.now()).run();
               const row: { id: string; title: string; published?: string; error?: string } = { id, title: full.title };
               if (publish) {
                 try {
