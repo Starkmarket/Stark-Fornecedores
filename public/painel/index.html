@@ -320,7 +320,7 @@ var wa=$('#wa');wa.querySelector('.wa-btn').onclick=function(){wa.classList.togg
   function place(){var bar=document.querySelector('.pv-bar'),top=12;if(bar){var r=bar.getBoundingClientRect();if(r.bottom>0)top=Math.max(12,r.bottom+10)}root.style.top=top+'px'}
   window.addEventListener('scroll',place,{passive:true});window.addEventListener('resize',place);window.starkNotifStart=function(){place();load();clearInterval(t0);t0=setInterval(load,60000)};
  })();
- api('/api/session').then(function(d){me=d;if(!d.account||!d.account.niche||!d.account.quiz_done){location.href='/comecar/';return}if(!d.subscription||!d.subscription.active){me.preview=true;document.body.classList.add('pv');var b=document.createElement('div');b.className='pv-bar';b.innerHTML='<span><b>Prévia da plataforma.</b> Para conectar suas contas e usar, escolha um plano.</span><a href="#planos">Escolher plano</a>';document.body.insertBefore(b,document.body.firstChild)}route();window.starkNotifStart()}).catch(function(){})
+ api('/api/session').then(function(d){me=d;if(!d.account||!d.account.niche||!d.account.quiz_done){location.href='/comecar/';return}if(!d.subscription||!d.subscription.active){me.preview=true;document.body.classList.add('pv');var b=document.createElement('div');b.className='pv-bar';b.innerHTML='<span><b>Prévia da plataforma.</b> Para conectar suas contas e usar, escolha um plano.</span><a href="#planos">Escolher plano</a>';document.body.insertBefore(b,document.body.firstChild);var sp=function(){document.documentElement.style.setProperty('--pvt',(b.offsetHeight+20+(parseInt(getComputedStyle(b).top)||0))+'px')};sp();window.addEventListener('resize',sp)}route();window.starkNotifStart()}).catch(function(){})
 })();
 </script>
 </body></html>

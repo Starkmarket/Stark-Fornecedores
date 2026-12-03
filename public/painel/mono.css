@@ -342,3 +342,9 @@ body.pv .side{top:76px!important;height:calc(100vh - 76px)!important}
 .main .cf-t small,.main .cf-me small{color:#777}
 .main .cf-c .cf-t b{color:#0a0a0a}
 .main .cf-me b{color:#0a0a0a}
+
+/* barra de prévia sempre fixa no topo, mesmo rolando a tela */
+.pv-bar{position:fixed!important;left:0;right:0;top:0;margin:10px 12px 0;z-index:50}
+body.pv{padding-top:var(--pvt,76px)}
+body.pv .side{top:var(--pvt,76px)!important;height:calc(100vh - var(--pvt,76px))!important}
+@media(max-width:700px){.pv-bar{top:env(safe-area-inset-top,0px);margin:10px 12px 0}}
