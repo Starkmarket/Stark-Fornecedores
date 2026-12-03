@@ -100,3 +100,13 @@ body.flowpage:not(.paystep) .plans-back{max-width:200px;margin:18px auto 0}
 
 body.flowpage:not(.paystep) .opt .plg{margin-left:auto;align-self:center;height:22px;width:auto;max-width:92px;object-fit:contain;filter:brightness(0);opacity:.82;flex:none}
 body.flowpage:not(.paystep) .opt .plg[src*=amazon]{height:20px}
+/* Carregando o checkout ao escolher o plano */
+body.flowpage:not(.paystep) .pc2{position:relative}
+body.flowpage:not(.paystep) .plans2.go .pc2{animation:none;opacity:.4;transform:scale(.985);pointer-events:none;transition:opacity .25s,transform .25s}
+body.flowpage:not(.paystep) .plans2.go .pc2.sel{opacity:1;transform:translateY(-4px);border-color:#fff;animation:none}
+body.flowpage:not(.paystep) .plans2.go .pc2.sel::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,#fff 50%,transparent);background-size:50% 100%;background-repeat:no-repeat;animation:pcsweep .9s ease-in-out infinite}
+body.flowpage:not(.paystep) .pc2-b.ld{pointer-events:none}
+body.flowpage:not(.paystep) .pc2-b.pri.ld .bsp{border-color:rgba(10,10,10,.25);border-top-color:#0a0a0a}
+body.flowpage:not(.paystep) .plans2.go~.cta2,.plans2.go~.pc2-fee{opacity:.4;pointer-events:none}
+@keyframes pcsweep{from{background-position:-100% 0}to{background-position:200% 0}}
+@media(prefers-reduced-motion:reduce){body.flowpage:not(.paystep) .plans2.go .pc2.sel::before{animation:none;background:#fff}}
