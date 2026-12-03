@@ -195,6 +195,7 @@ const worker = {
           const a0 = await env.DB.prepare('SELECT name,email,document,niche,quiz,auto_answer FROM accounts WHERE id=?').bind(acct).first<{ name: string; email: string; document: string; niche: string; quiz: string | null; auto_answer: number }>();
           if (!a0) return json({ error: 'Entre na sua conta' }, 401);
           const { quiz: qz, ...a } = a0; (a as Record<string, unknown>).quiz_done = quizDone(a0.niche, qz);
+          try { const pf = await env.DB.prepare('SELECT mail_optout o FROM accounts WHERE id=?').bind(acct).first<{ o: number }>(); (a as Record<string, unknown>).mail_optout = pf?.o === 1; } catch { /* coluna ausente */ }
           const s = await getSub(env, acct); const ml = await mlConn(env, acct);
           return json({ account: a, subscription: s ? { plan: s.plan, method: s.method, status: s.status, paid_until: s.paid_until, renewal_url: s.renewal_url, active: isActive(s) } : null, ml: ml ? { nickname: ml.nickname } : null });
         }
@@ -258,6 +259,34 @@ const worker = {
         }
         /* --- daqui para baixo: só com assinatura ativa --- */
         if (!isActive(await getSub(env, acct))) return json({ error: 'Assinatura inativa. Escolha um plano para continuar.', code: 'subscription' }, 402);
+        if (p === '/api/account/profile' && req.method === 'POST') {
+          const b = (await req.json().catch(() => ({}))) as { name?: string };
+          const name = String(b.name ?? '').trim().replace(/\s+/g, ' ');
+          if (name.length < 2 || name.length > 80) return json({ error: 'Informe seu nome (2 a 80 caracteres)' }, 400);
+          await env.DB.prepare('UPDATE accounts SET name=? WHERE id=?').bind(name, acct).run();
+          return json({ ok: true, name });
+        }
+        if (p === '/api/account/password' && req.method === 'POST') {
+          const b = (await req.json().catch(() => ({}))) as { current?: string; next?: string };
+          const next = String(b.next ?? '');
+          if (next.length < 8 || next.length > 128) return json({ error: 'A nova senha precisa de 8 caracteres ou mais' }, 400);
+          const a = await env.DB.prepare('SELECT pass_salt,pass_hash FROM accounts WHERE id=?').bind(acct).first<{ pass_salt: string; pass_hash: string }>();
+          if (!a || !(await checkPassword(String(b.current ?? ''), a.pass_salt, a.pass_hash))) return json({ error: 'A senha atual está incorreta' }, 400);
+          const { salt, hash } = await hashPassword(next);
+          await env.DB.prepare('UPDATE accounts SET pass_salt=?, pass_hash=? WHERE id=?').bind(salt, hash, acct).run();
+          await notify(env, acct, 'password_changed', { ref: String(Date.now()) });
+          return json({ ok: true });
+        }
+        if (p === '/api/account/prefs' && req.method === 'POST') {
+          const b = (await req.json().catch(() => ({}))) as { mail_optout?: boolean };
+          if (typeof b.mail_optout !== 'boolean') return json({ error: 'Dados inválidos' }, 400);
+          try { await env.DB.prepare('UPDATE accounts SET mail_optout=? WHERE id=?').bind(b.mail_optout ? 1 : 0, acct).run(); } catch { return json({ error: 'Preferência indisponível no momento' }, 503); }
+          return json({ ok: true });
+        }
+        if (p === '/api/ml/disconnect' && req.method === 'POST') {
+          await env.DB.prepare('DELETE FROM ml_connections WHERE account_id=?').bind(acct).run();
+          return json({ ok: true });
+        }
         if (p === '/api/notifications' && req.method === 'GET') {
           try {
             const rows = (await env.DB.prepare('SELECT id,kind,title,body,link,created_at,read_at FROM notifications WHERE account_id=? ORDER BY created_at DESC LIMIT 30').bind(acct).all()).results;

@@ -241,20 +241,39 @@ function _api(p,b,m){var o={};if(b!==undefined||m){o.method=m||'POST';o.headers=
   m.innerHTML=head('Minha conta')+'<div class="empty">Carregando...</div>';
   api('/api/me').then(function(d){var s=d.subscription,ac=d.account||{},act=!!(s&&s.active),pl=s&&s.plan?s.plan.charAt(0).toUpperCase()+s.plan.slice(1):'';
    var until=s&&s.paid_until?new Date(s.paid_until).toLocaleDateString('pt-BR'):'';
-   function row(t,desc,badge,act2){return '<section class="ac-row"><div class="ac-t"><h2>'+t+badge+'</h2><p>'+desc+'</p></div><div class="ac-a">'+act2+'</div></section>'}
+   var doc=String(ac.document||'').replace(/\D/g,''),mdoc=doc.length===11?'•••.•••.'+doc.slice(6,9)+'-'+doc.slice(9):doc.length===14?'••.•••.•••/'+doc.slice(8,12)+'-'+doc.slice(12):'';
+   function row(id,t,desc,badge,act2,form){return '<section class="ac-row" id="'+id+'"><div class="ac-r1"><div class="ac-t"><h2>'+t+badge+'</h2><p>'+desc+'</p></div><div class="ac-a">'+act2+'</div></div>'+(form?'<div class="ac-f" hidden>'+form+'</div>':'')+'</section>'}
+   function grp(t,rows){return '<h3 class="ac-g">'+t+'</h3><div class="ac-card">'+rows+'</div>'}
+   var tg=function(k,l){return '<button class="btn btn--ghost btn--sm" type="button" data-tg="'+k+'">'+l+'</button>'};
    m.innerHTML=head('Minha conta')
-    +'<div class="ac-head"><i>'+esc(ini(ac.name||ac.email))+'</i><div><b>'+esc(ac.name||'')+'</b><span>'+esc(ac.email||'')+'</span></div></div>'
-    +'<div class="ac-card">'
-    +row('Plano',act?('Plano '+esc(pl)+(until?' · ativo até '+until:'')+' · '+(s.method==='card'?'cobrança no cartão':'cobrança por Pix')):'Você ainda não tem um plano ativo. Escolha um plano para usar a plataforma.',
-      '<span class="badge '+(act?'ok':'warn')+'">'+(act?'Ativo':'Sem plano')+'</span>',
-      (s&&s.renewal_url&&act?'<a class="btn btn--sm" href="'+esc(s.renewal_url)+'" target="_blank" rel="noopener">Pagar renovação</a>':'')+'<a class="btn '+(act?'btn--ghost ':'')+'btn--sm" href="#planos">'+(act?'Ver planos':'Escolher plano')+'</a>')
-    +row('Mercado Livre',d.ml?'Conectado como '+esc(d.ml.nickname):'É por esta conta que a Stark publica anúncios e lê seus pedidos.',
-      '<span class="badge '+(d.ml?'ok':'')+'">'+(d.ml?'Conectado':'Não conectado')+'</span>',
-      '<a class="btn btn--ghost btn--sm" href="/api/ml/auth">'+(d.ml?'Reconectar':'Conectar')+'</a>')
-    +row('Suporte','Dúvidas sobre a plataforma, pagamento ou integrações? Fale com a gente.','',
-      '<a class="btn btn--ghost btn--sm" target="_blank" rel="noopener" href="https://wa.me/5511918270427?text=Ol%C3%A1!%20Preciso%20de%20ajuda%20com%20minha%20conta%20Stark.">WhatsApp</a>')
-    +row('Sessão','Encerre o acesso neste aparelho.','','<button class="btn btn--ghost btn--sm" id="lo" type="button">Sair</button>')
-    +'</div>';
+    +'<div class="ac-head"><i id="av">'+esc(ini(ac.name||ac.email))+'</i><div><b id="nm">'+esc(ac.name||'')+'</b><span>'+esc(ac.email||'')+'</span></div></div>'
+    +grp('Perfil',
+      row('r-nome','Nome','<span id="nmd">'+esc(ac.name||'—')+'</span>','',tg('nome','Editar'),'<form class="ac-form" id="fn"><label>Nome completo<input name="name" maxlength="80" value="'+esc(ac.name||'')+'" required autocomplete="name"></label><div class="ac-fb"><button class="btn btn--sm">Salvar</button><button class="btn btn--ghost btn--sm" type="button" data-cx="nome">Cancelar</button></div></form>')
+      +row('r-mail','E-mail',esc(ac.email||''),'<span class="badge ok">Verificado</span>','','')
+      +(mdoc?row('r-doc','CPF/CNPJ',esc(mdoc),'','',''):''))
+    +grp('Segurança',
+      row('r-pw','Senha','Troque a senha de acesso. Você recebe um e-mail de confirmação.','',tg('pw','Alterar senha'),'<form class="ac-form" id="fp"><label>Senha atual<input name="current" type="password" required autocomplete="current-password"></label><label>Nova senha<input name="next" type="password" minlength="8" maxlength="128" required autocomplete="new-password" placeholder="Mínimo de 8 caracteres"></label><label>Repita a nova senha<input name="again" type="password" minlength="8" required autocomplete="new-password"></label><div class="ac-fb"><button class="btn btn--sm">Salvar senha</button><button class="btn btn--ghost btn--sm" type="button" data-cx="pw">Cancelar</button></div></form>')
+      +row('r-lo','Sessão','Encerre o acesso neste aparelho.','','<button class="btn btn--ghost btn--sm" id="lo" type="button">Sair</button>',''))
+    +grp('Preferências',
+      row('r-nt','E-mails de operação','Alertas de pedidos, estoque, custos e resumo semanal. Avisos de cobrança e segurança sempre são enviados.','','<button type="button" class="ac-sw'+(ac.mail_optout?'':' on')+'" id="swm" role="switch" aria-checked="'+(ac.mail_optout?'false':'true')+'" aria-label="Receber e-mails de operação"></button>',''))
+    +grp('Integrações',
+      row('r-ml','Mercado Livre',d.ml?'Conectado como '+esc(d.ml.nickname):'É por esta conta que a Stark publica anúncios e lê seus pedidos.',
+        '<span class="badge '+(d.ml?'ok':'')+'">'+(d.ml?'Conectado':'Não conectado')+'</span>',
+        '<a class="btn btn--ghost btn--sm" href="/api/ml/auth">'+(d.ml?'Reconectar':'Conectar')+'</a>'+(d.ml?'<button class="btn btn--ghost btn--sm" id="mld" type="button">Desconectar</button>':''),'')
+      +row('r-int','Outras plataformas','Shopee, Shopify, Nuvemshop e Amazon.','','<a class="btn btn--ghost btn--sm" href="#integracoes">Ver integrações</a>',''))
+    +grp('Assinatura',
+      row('r-pl','Plano',act?('Plano '+esc(pl)+(until?' · ativo até '+until:'')+' · '+(s.method==='card'?'cobrança no cartão':'cobrança por Pix')):'Você ainda não tem um plano ativo. Escolha um plano para usar a plataforma.',
+        '<span class="badge '+(act?'ok':'warn')+'">'+(act?'Ativo':'Sem plano')+'</span>',
+        (s&&s.renewal_url&&act?'<a class="btn btn--sm" href="'+esc(s.renewal_url)+'" target="_blank" rel="noopener">Pagar renovação</a>':'')+'<a class="btn '+(act?'btn--ghost ':'')+'btn--sm" href="#planos">'+(act?'Ver planos':'Escolher plano')+'</a>','')
+      +(act?row('r-cn','Cancelar ou trocar plano','O cancelamento e a troca são feitos pelo nosso suporte, sem multa.','','<a class="btn btn--ghost btn--sm" target="_blank" rel="noopener" href="https://wa.me/5511918270427?text='+encodeURIComponent('Olá! Quero alterar ou cancelar meu plano Stark ('+(ac.email||'')+').')+'">Falar com o suporte</a>',''):''))
+    +grp('Ajuda',
+      row('r-su','Suporte','Dúvidas sobre a plataforma, pagamento ou integrações? Fale com a gente.','','<a class="btn btn--ghost btn--sm" target="_blank" rel="noopener" href="https://wa.me/5511918270427?text=Ol%C3%A1!%20Preciso%20de%20ajuda%20com%20minha%20conta%20Stark.">WhatsApp</a>',''));
+   function tgl(k,on){var f=$('#r-'+k).querySelector('.ac-f');if(f)f.hidden=!on}
+   m.addEventListener('click',function(e){var t=e.target.closest('[data-tg]'),c=e.target.closest('[data-cx]');if(t){var id=({nome:'nome',pw:'pw'})[t.dataset.tg],f=$('#r-'+id).querySelector('.ac-f');f.hidden=!f.hidden;if(!f.hidden){var i=f.querySelector('input');i&&i.focus()}}if(c)tgl(c.dataset.cx,false)});
+   $('#fn').onsubmit=function(e){e.preventDefault();var b=e.target.querySelector('.btn');b.disabled=true;api('/api/account/profile',{name:e.target.name.value}).then(function(r){ac.name=r.name;$('#nm').textContent=r.name;$('#nmd').textContent=r.name;$('#av').textContent=ini(r.name);tgl('nome',false);toast('Nome atualizado')}).catch(function(x){toast(x.message)}).then(function(){b.disabled=false})};
+   $('#fp').onsubmit=function(e){e.preventDefault();var f=e.target;if(f.next.value!==f.again.value){toast('As senhas novas não são iguais');return}var b=f.querySelector('.btn');b.disabled=true;api('/api/account/password',{current:f.current.value,next:f.next.value}).then(function(){f.reset();tgl('pw',false);toast('Senha alterada')}).catch(function(x){toast(x.message)}).then(function(){b.disabled=false})};
+   $('#swm').onclick=function(){var el=this,on=!el.classList.contains('on');api('/api/account/prefs',{mail_optout:!on}).then(function(){el.classList.toggle('on',on);el.setAttribute('aria-checked',on);toast(on?'E-mails de operação ligados':'E-mails de operação desligados')}).catch(function(x){toast(x.message)})};
+   var md=$('#mld');if(md)md.onclick=function(){if(!confirm('Desconectar o Mercado Livre? A publicação, o estoque e o rastreamento ficam pausados até reconectar.'))return;md.disabled=true;api('/api/ml/disconnect',{}).then(function(){toast('Mercado Livre desconectado');VIEWS.conta(m)}).catch(function(x){toast(x.message);md.disabled=false})};
    $('#lo').onclick=function(){api('/api/logout',{}).then(function(){location.href='/'}).catch(function(){location.href='/'})}
   }).catch(function(){})
  };

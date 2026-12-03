@@ -35,7 +35,7 @@ export async function turnstileOk(env: SecEnv, token: unknown, ip: string): Prom
 const LIMITS: Record<string, [number, number]> = {
   '/api/login': [12, 900], '/api/signup': [8, 3600], '/api/resend-verification': [5, 3600], '/api/forgot': [6, 3600], '/api/reset': [12, 3600],
   '/api/auth/google/start': [20, 600], '/api/subscribe': [10, 3600], '/api/autopilot': [10, 3600], '/api/quiz': [20, 3600],
-  '/api/questions/draft': [60, 3600], '/api/reviews/draft': [60, 3600], '/api/import': [30, 3600], '/api/suppliers': [40, 3600], '/api/publish': [30, 3600],
+  '/api/questions/draft': [60, 3600], '/api/reviews/draft': [60, 3600], '/api/import': [30, 3600], '/api/suppliers': [40, 3600], '/api/account/password': [8, 3600], '/api/account/profile': [20, 3600], '/api/publish': [30, 3600],
 };
 const CAPTCHA = new Set(['/api/login', '/api/signup', '/api/forgot']);
 
