@@ -3,6 +3,7 @@ import { notify } from './notify.ts';
 import { planById } from './plans.ts';
 
 export const REFERRAL_RATE = 0.5;
+export const MIN_WITHDRAW_CENTS = 2000;
 const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const json = (d: unknown, status = 200) => new Response(JSON.stringify(d), { status, headers: { 'content-type': 'application/json' } });
 
@@ -58,11 +59,17 @@ export async function referralApi(req: Request, env: Env, acct: string, p: strin
       const paying = await q('SELECT COUNT(DISTINCT referred_id) n FROM referral_commissions WHERE referrer_id=?', acct);
       const pending = await q("SELECT COALESCE(SUM(amount_cents),0) n FROM referral_commissions WHERE referrer_id=? AND status='pending'", acct);
       const paid = await q("SELECT COALESCE(SUM(amount_cents),0) n FROM referral_commissions WHERE referrer_id=? AND status='paid'", acct);
+      const requested = await q("SELECT COALESCE(SUM(amount_cents),0) n FROM referral_commissions WHERE referrer_id=? AND status='requested'", acct);
       const items = (await env.DB.prepare('SELECT c.amount_cents,c.status,c.ref,c.created_at,a.name FROM referral_commissions c LEFT JOIN accounts a ON a.id=c.referred_id WHERE c.referrer_id=? ORDER BY c.created_at DESC LIMIT 20').bind(acct).all()).results as { amount_cents: number; status: string; ref: string; created_at: number; name: string | null }[];
+      const people = (await env.DB.prepare('SELECT r.created_at,a.name,a.email,(SELECT COALESCE(SUM(amount_cents),0) FROM referral_commissions c WHERE c.referred_id=r.referred_id) earned,(SELECT COUNT(*) FROM referral_commissions c WHERE c.referred_id=r.referred_id) paid FROM referrals r LEFT JOIN accounts a ON a.id=r.referred_id WHERE r.referrer_id=? ORDER BY r.created_at DESC LIMIT 50').bind(acct).all()).results as { created_at: number; name: string | null; email: string | null; earned: number; paid: number }[];
+      const wds = (await env.DB.prepare('SELECT amount_cents,status,created_at,paid_at FROM referral_withdrawals WHERE account_id=? ORDER BY created_at DESC LIMIT 10').bind(acct).all()).results as { amount_cents: number; status: string; created_at: number; paid_at: number | null }[];
+      const mask = (e: string | null) => { const [u = '', d = ''] = (e ?? '').split('@'); return u ? `${u.slice(0, 2)}${'•'.repeat(Math.max(2, Math.min(5, u.length - 2)))}@${d}` : ''; };
       return json({
-        code, link: `${env.APP_URL}/?ref=${code}`, rate: REFERRAL_RATE * 100, pix_key,
-        stats: { signups, paying, pending_cents: pending, paid_cents: paid },
+        code, link: `${env.APP_URL}/?ref=${code}`, rate: REFERRAL_RATE * 100, pix_key, min_withdraw_cents: MIN_WITHDRAW_CENTS,
+        stats: { signups, paying, pending_cents: pending, requested_cents: requested, paid_cents: paid },
         items: items.map((i) => ({ amount_cents: i.amount_cents, status: i.status, month: i.ref, at: i.created_at, who: (i.name ?? 'Indicado').split(' ')[0] })),
+        people: people.map((x) => ({ who: (x.name ?? 'Indicado').split(' ')[0], email: mask(x.email), at: x.created_at, paying: x.paid > 0, earned_cents: x.earned })),
+        withdrawals: wds,
       });
     } catch (e) { console.error('[referral]', e instanceof Error ? e.message : e); return json({ error: 'O programa de indicação ainda está sendo ativado. Tente de novo em instantes.' }, 503); }
   }
@@ -73,6 +80,21 @@ export async function referralApi(req: Request, env: Env, acct: string, p: strin
     try { await codeFor(env, acct); await env.DB.prepare('UPDATE referral_codes SET pix_key=? WHERE account_id=?').bind(key, acct).run(); }
     catch { return json({ error: 'Indisponível no momento' }, 503); }
     return json({ ok: true });
+  }
+  if (p === '/api/referral/withdraw' && req.method === 'POST') {
+    try {
+      const { pix_key } = await codeFor(env, acct);
+      if (!pix_key) return json({ error: 'Salve sua chave Pix antes de pedir o saque.' }, 400);
+      const id = crypto.randomUUID();
+      await env.DB.prepare("UPDATE referral_commissions SET status='requested', withdrawal_id=? WHERE referrer_id=? AND status='pending'").bind(id, acct).run();
+      const sum = (await env.DB.prepare('SELECT COALESCE(SUM(amount_cents),0) n FROM referral_commissions WHERE withdrawal_id=?').bind(id).first<{ n: number }>())?.n ?? 0;
+      if (sum < MIN_WITHDRAW_CENTS) {
+        await env.DB.prepare("UPDATE referral_commissions SET status='pending', withdrawal_id=NULL WHERE withdrawal_id=?").bind(id).run();
+        return json({ error: `O saque mínimo é R$ ${(MIN_WITHDRAW_CENTS / 100).toFixed(2).replace('.', ',')}.` }, 400);
+      }
+      await env.DB.prepare('INSERT INTO referral_withdrawals(id,account_id,amount_cents,pix_key,created_at) VALUES (?,?,?,?,?)').bind(id, acct, sum, pix_key, Date.now()).run();
+      return json({ ok: true, amount_cents: sum });
+    } catch (e) { console.error('[referral-withdraw]', e instanceof Error ? e.message : e); return json({ error: 'Saque indisponível no momento. Tente de novo em instantes.' }, 503); }
   }
   return null;
 }

@@ -259,6 +259,7 @@ const worker = {
           try { return json(await buildRanking(env, q)); }
           catch (e) { console.error('[suppliers]', e instanceof Error ? e.message : e); return json({ error: 'Não foi possível consultar o Mercado Livre agora. Tente de novo em instantes.' }, 502); }
         }
+        if (p.startsWith('/api/referral')) { const rr = await referralApi(req, env, acct, p); if (rr) return rr; }
         /* --- daqui para baixo: só com assinatura ativa --- */
         if (!isActive(await getSub(env, acct))) return json({ error: 'Assinatura inativa. Escolha um plano para continuar.', code: 'subscription' }, 402);
         if (p === '/api/account/profile' && req.method === 'POST') {
@@ -289,7 +290,6 @@ const worker = {
           await env.DB.prepare('DELETE FROM ml_connections WHERE account_id=?').bind(acct).run();
           return json({ ok: true });
         }
-        if (p.startsWith('/api/referral')) { const rr = await referralApi(req, env, acct, p); if (rr) return rr; }
         if (p === '/api/notifications' && req.method === 'GET') {
           try {
             const rows = (await env.DB.prepare('SELECT id,kind,title,body,link,created_at,read_at FROM notifications WHERE account_id=? ORDER BY created_at DESC LIMIT 30').bind(acct).all()).results;
