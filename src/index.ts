@@ -111,6 +111,8 @@ const worker = {
         if (pw.length < 8) return json({ error: 'A senha precisa de 8 caracteres ou mais' }, 400);
         const exists = await env.DB.prepare('SELECT 1 FROM accounts WHERE email=?').bind(email).first();
         if (exists) return json({ error: 'Já existe uma conta com esse e-mail. Entre.' }, 409);
+        const phoneUsed = await env.DB.prepare('SELECT 1 FROM accounts WHERE phone=?').bind(phone).first();
+        if (phoneUsed) return json({ error: 'Esse telefone já está cadastrado em outra conta. Entre nela ou use outro número.' }, 409);
         const { salt, hash } = await hashPassword(pw); const id = crypto.randomUUID();
         const needVerify = !google && (await verifyReady(env)) && mailConfigured(env);
         const hasCol = await verifyReady(env);
