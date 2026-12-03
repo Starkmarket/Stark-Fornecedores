@@ -8,9 +8,9 @@ const brl = (cents: number) => `R$ ${(cents / 100).toFixed(2).replace('.', ',')}
 const dateBR = (ms: number) => new Date(ms).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: 'long', year: 'numeric' });
 
 export type MailKind = 'paid' | 'renewed' | 'renewal_due' | 'payment_failed' | 'expired' | 'canceled'
-  | 'welcome' | 'password_changed' | 'no_ml' | 'no_import' | 'abandoned' | 'ml_expired' | 'cost_up' | 'out_of_stock' | 'weekly' | 'limit' | 'new_login' | 'order_new' | 'order_problem';
+  | 'welcome' | 'password_changed' | 'no_ml' | 'no_import' | 'abandoned' | 'ml_expired' | 'cost_up' | 'out_of_stock' | 'weekly' | 'limit' | 'new_login' | 'order_new' | 'order_problem' | 'order_delivered';
 /** E-mails não essenciais: respeitam "parar de receber". */
-const OPTIONAL = new Set<MailKind>(['no_ml', 'no_import', 'abandoned', 'cost_up', 'out_of_stock', 'weekly', 'limit', 'order_new', 'order_problem']);
+const OPTIONAL = new Set<MailKind>(['no_ml', 'no_import', 'abandoned', 'cost_up', 'out_of_stock', 'weekly', 'limit', 'order_new', 'order_problem', 'order_delivered']);
 
 interface Ctx { plan?: string; method?: string; paidUntil?: number | null; renewalUrl?: string | null; ref?: string; data?: Record<string, string | number> }
 
@@ -31,8 +31,40 @@ async function send(env: Env, to: string, subject: string, html: string, text: s
   } catch (e) { console.error('[notify]', e instanceof Error ? e.message : e); return false; }
 }
 
+
+/** Notificação dentro do painel (sino). Independe de e-mail e de "parar de receber". Nunca lança erro. */
+function noteFor(kind: MailKind, ctx: Ctx): { title: string; body: string; link: string } | null {
+  const d = ctx.data ?? {};
+  const prod = String(d.title ?? 'um produto');
+  const ord = `${prod}${d.qty ? ` ×${d.qty}` : ''}${d.amount ? ` · ${brl(Number(d.amount) * 100)}` : ''}${d.id ? ` · #${d.id}` : ''}`;
+  switch (kind) {
+    case 'order_new': return { title: 'Pedido confirmado', body: ord, link: '#pedidos' };
+    case 'order_delivered': return { title: 'Pedido entregue', body: ord, link: '#pedidos' };
+    case 'order_problem': return { title: 'Atenção a um pedido', body: `${ord} ${String(d.reason ?? 'teve um problema')}`.trim(), link: '#pedidos' };
+    case 'paid': return { title: 'Pagamento confirmado', body: 'Sua assinatura está ativa.', link: '#planos' };
+    case 'renewed': return { title: 'Assinatura renovada', body: 'Sua assinatura continua ativa.', link: '#planos' };
+    case 'renewal_due': return { title: 'Renove sua assinatura', body: 'Pague a renovação para manter o acesso.', link: '#planos' };
+    case 'payment_failed': return { title: 'Cobrança não aprovada', body: 'Atualize a forma de pagamento.', link: '#planos' };
+    case 'expired': return { title: 'Assinatura suspensa', body: 'Regularize o pagamento para voltar a usar.', link: '#planos' };
+    case 'cost_up': return { title: 'Custo de produto subiu', body: prod, link: '#monitor' };
+    case 'out_of_stock': return { title: 'Produto sem estoque', body: prod, link: '#monitor' };
+    case 'ml_expired': return { title: 'Reconecte o Mercado Livre', body: 'A conexão expirou. Reconecte em Integrações.', link: '#integracoes' };
+    case 'limit': return { title: 'Perto do limite do plano', body: 'Seu catálogo está quase cheio.', link: '#planos' };
+    default: return null;
+  }
+}
+async function addNote(env: Env, acct: string, kind: MailKind, ctx: Ctx) {
+  try {
+    const n = noteFor(kind, ctx); if (!n) return;
+    const ref = ctx.ref ?? (ctx.paidUntil ? new Date(ctx.paidUntil).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10));
+    await env.DB.prepare('INSERT OR IGNORE INTO notifications(id,account_id,kind,ref,title,body,link,created_at) VALUES (?,?,?,?,?,?,?,?)').bind(crypto.randomUUID(), acct, kind, ref, n.title, n.body.slice(0, 300), n.link, Date.now()).run();
+  } catch { /* tabela ainda não migrada */ }
+}
+
 /** Envia o e-mail de cobrança uma única vez por (conta, tipo, referência). Nunca lança erro. */
 export async function notify(env: Env, acct: string, kind: MailKind, ctx: Ctx = {}): Promise<void> {
+  await addNote(env, acct, kind, ctx);
+  if (!env.RESEND_API_KEY) return;
   try {
     const a = await env.DB.prepare('SELECT name,email FROM accounts WHERE id=?').bind(acct).first<{ name: string; email: string }>();
     if (!a?.email) return;
@@ -72,7 +104,8 @@ export async function notify(env: Env, acct: string, kind: MailKind, ctx: Ctx = 
     else if (kind === 'weekly') { const d = ctx.data ?? {}; await m({ subject: 'Seu resumo da semana · Stark', pre: 'Produtos, pedidos e alertas dos últimos 7 dias.', title: 'Seu resumo da semana', body: [`Oi, ${first}! Veja como foi a sua operação nos últimos 7 dias.`], rows: [['Produtos no catálogo', String(d.products ?? 0)], ['Produtos publicados', String(d.published ?? 0)], ['Pedidos acompanhados', String(d.orders ?? 0)], ['Mudanças de custo', String(d.changes ?? 0)], ['Sem estoque', String(d.out ?? 0)]], button: 'Abrir o painel', link: `${app}/painel/`, note: 'Enviamos este resumo toda segunda-feira.', text: `Resumo da semana: ${d.products} produtos, ${d.orders} pedidos.` }); }
     else if (kind === 'limit') { const d = ctx.data ?? {}; await m({ subject: 'Você está perto do limite do plano · Stark', pre: 'Seu catálogo está quase cheio.', title: 'Perto do limite do plano', body: [`Oi, ${first}! Seu catálogo já usa <b>${d.used} de ${d.max}</b> produtos do plano ${esc(String(d.plan ?? ''))}.`, 'Produtos importados, mesmo antes de publicar, contam no limite. Para importar mais, mude para um plano maior.'], button: 'Ver planos', link: `${app}/painel/`, note: 'Você também pode liberar espaço removendo rascunhos que não vai usar.', text: `Catálogo em ${d.used}/${d.max}. Veja os planos: ${app}/painel/` }); }
     else if (kind === 'new_login') { const d = ctx.data ?? {}; await m({ subject: 'Novo acesso à sua conta · Stark', pre: 'Detectamos um acesso em um dispositivo novo.', title: 'Novo acesso à sua conta', body: [`Oi, ${first}! Sua conta da Stark foi acessada em um dispositivo que não reconhecemos.`], rows: [['Dispositivo', esc(String(d.device ?? ''))], ['Quando', esc(new Date(Number(d.when ?? Date.now())).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' }))], ...(d.country ? [['País', esc(String(d.country))] as [string, string]] : [])], button: 'Não fui eu: redefinir senha', link: `${app}/esqueci-senha/`, note: 'Se foi você, pode ignorar este e-mail.', text: `Novo acesso à sua conta (${d.device}). Se não foi você, redefina a senha: ${app}/esqueci-senha/` }); }
-    else if (kind === 'order_new') { const d = ctx.data ?? {}; await m({ subject: 'Você vendeu! Novo pedido · Stark', pre: 'Há um novo pedido pago no seu Mercado Livre.', title: 'Novo pedido pago', body: [`Oi, ${first}! Você recebeu um pedido de <b>${esc(String(d.title ?? 'um produto'))}</b>.`, 'Abra o painel para ver os dados de entrega e comprar no fornecedor.'], rows: [['Pedido', `#${esc(String(d.id ?? ''))}`], ['Quantidade', String(d.qty ?? 1)], ['Valor', brl(Number(d.amount ?? 0) * 100)]], button: 'Ver pedido', link: `${app}/painel/`, note: 'A Stark organiza o pedido; você finaliza a compra com o fornecedor.', text: `Novo pedido #${d.id}: ${d.title}. Veja: ${app}/painel/` }); }
+    else if (kind === 'order_new') { const d = ctx.data ?? {}; await m({ subject: 'Pedido confirmado · Stark', pre: 'Há um novo pedido pago no seu Mercado Livre.', title: 'Pedido confirmado', body: [`Oi, ${first}! Você recebeu um pedido de <b>${esc(String(d.title ?? 'um produto'))}</b>.`, 'Abra o painel para ver os dados de entrega e comprar no fornecedor.'], rows: [['Pedido', `#${esc(String(d.id ?? ''))}`], ['Quantidade', String(d.qty ?? 1)], ['Valor', brl(Number(d.amount ?? 0) * 100)]], button: 'Ver pedido', link: `${app}/painel/`, note: 'A Stark organiza o pedido; você finaliza a compra com o fornecedor.', text: `Pedido confirmado #${d.id}: ${d.title}. Veja: ${app}/painel/` }); }
+    else if (kind === 'order_delivered') { const d = ctx.data ?? {}; await m({ subject: 'Pedido entregue · Stark', pre: 'Um pedido foi entregue ao comprador.', title: 'Pedido entregue', body: [`Oi, ${first}! O pedido <b>#${esc(String(d.id ?? ''))}</b>${d.title ? ` (${esc(String(d.title))})` : ''} foi entregue ao comprador.`, 'O dinheiro da venda é liberado pelo Mercado Livre conforme as regras da sua conta.'], rows: [...(d.qty ? [['Quantidade', String(d.qty)] as [string, string]] : []), ...(d.amount ? [['Valor', brl(Number(d.amount) * 100)] as [string, string]] : [])], button: 'Ver pedido', link: `${app}/painel/#pedidos`, note: 'Você recebe este aviso uma vez por pedido.', text: `Pedido #${d.id} entregue. Veja: ${app}/painel/#pedidos` }); }
     else if (kind === 'order_problem') { const d = ctx.data ?? {}; await m({ subject: 'Atenção a um pedido · Stark', pre: 'Um pedido precisa da sua atenção.', title: 'Um pedido precisa da sua atenção', body: [`Oi, ${first}! O pedido <b>#${esc(String(d.id ?? ''))}</b> (${esc(String(d.title ?? ''))}) ${esc(String(d.reason ?? 'teve um problema'))}.`, 'Confira o pedido e entre em contato com o comprador ou com o fornecedor, se for preciso.'], button: 'Abrir pedidos', link: `${app}/painel/`, note: 'Você recebe este aviso uma vez por pedido.', text: `Pedido #${d.id} ${d.reason}. Veja: ${app}/painel/` }); }
   } catch (e) { console.error('[notify]', e instanceof Error ? e.message : e); }
 }

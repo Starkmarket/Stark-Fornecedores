@@ -25,6 +25,7 @@ body{font-family:Inter,"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-ser
  <main class="main" id="m" aria-live="polite"></main>
 </div>
 <nav class="mtabs" id="tabs" aria-label="Áreas"></nav>
+<div class="nt" id="nt"><button type="button" class="nt-b" id="ntb" aria-label="Notificações" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 1112 0c0 5 2 6 2 7H4c0-1 2-2 2-7zM10 20a2 2 0 004 0"/></svg><span class="nt-n" id="ntn" hidden>0</span></button><div class="nt-p" id="ntp" role="dialog" aria-label="Notificações" hidden><div class="nt-h"><b>Notificações</b><button type="button" id="ntr">Marcar como lidas</button></div><div class="nt-l" id="ntl"><div class="nt-e">Carregando...</div></div></div></div>
 <div class="wa-fab" id="wa"><div class="wa-pop" role="dialog" aria-label="Falar no WhatsApp"><button class="wa-x" type="button" aria-label="Fechar">×</button><b>Dúvidas? Fale com a Stark</b><p>Chame no WhatsApp e a gente te ajuda a configurar sua operação.</p><a href="https://wa.me/5511918270427?text=Ol%C3%A1!%20Tenho%20uma%20d%C3%BAvida%20sobre%20a%20Stark." target="_blank" rel="noopener">Chamar no WhatsApp</a></div><button class="wa-btn" type="button" aria-label="Abrir conversa no WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.8 2 6.8L3 29l6.6-2c1.9 1 4 1.6 6.4 1.6 7.200 0 13-5.700 13-12.800S23.200 3 16 3zm0 23.300c-2.100 0-4.100-.6-5.800-1.700l-.4-.2-3.900 1.200 1.200-3.800-.3-.4a10.200 10.200 0 0 1-1.600-5.500C5.200 10 10 5.400 16 5.400s10.800 4.600 10.800 10.400S22 26.300 16 26.300zm5.900-7.700c-.3-.2-1.900-.9-2.200-1s-.5-.2-.7.200-.8 1-1 1.200-.4.200-.7.100a8.700 8.700 0 0 1-4.300-3.700c-.3-.6.300-.5.900-1.700.1-.2 0-.4 0-.5l-1-2.300c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.100-.9.400s-1.200 1.100-1.200 2.800 1.200 3.200 1.400 3.500 2.400 3.700 5.800 5.100c2.100.9 2.900.9 4 .8.600-.1 1.900-.8 2.200-1.500s.3-1.400.2-1.500-.3-.2-.6-.4z"/></svg></button></div>
 <div class="toast" id="toast" role="status"></div>
 <script src="/painel/features.js"></script>
@@ -41,7 +42,7 @@ body{font-family:Inter,"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-ser
 
 function _api(p,b,m){var o={};if(b!==undefined||m){o.method=m||'POST';o.headers={'content-type':'application/json'};if(b!==undefined)o.body=JSON.stringify(b)}return fetch(p,o).then(function(r){return r.json().catch(function(){return {}}).then(function(d){if(r.status===401){location.href='/entrar/';throw new Error('login')}if(r.status===402){if(me&&me.preview)throw new Error('assinatura');location.href='/comecar/';throw new Error('assinatura')}if(!r.ok)throw new Error(d.error||'Erro '+r.status);return d})})}
  var DEMO={
-  '/api/dashboard':function(){return {connected:false}},'/api/catalog':function(){return {items:[]}},'/api/orders':function(){return {items:[]}},'/api/questions':function(){return {items:[]}},'/api/reviews':function(){return {items:[]}},'/api/monitor':function(){return {items:[]}},'/api/my-suppliers':function(){return {items:[]}},'/api/notes':function(){return {items:[]}},'/api/supplier-feedback':function(){return {items:[]}}
+  '/api/dashboard':function(){return {connected:false}},'/api/catalog':function(){return {items:[]}},'/api/orders':function(){return {items:[]}},'/api/questions':function(){return {items:[]}},'/api/reviews':function(){return {items:[]}},'/api/monitor':function(){return {items:[]}},'/api/my-suppliers':function(){return {items:[]}},'/api/notes':function(){return {items:[]}},'/api/notifications':function(){return {items:[],unread:0}},'/api/supplier-feedback':function(){return {items:[]}}
  };
  var LOCK='Disponível depois que você escolher um plano.';
  function api(p,b,m){
@@ -263,7 +264,24 @@ var wa=$('#wa');wa.querySelector('.wa-btn').onclick=function(){wa.classList.togg
  window.starkFeatures({VIEWS:VIEWS,api:api,esc:esc,brl:brl,head:head,toast:toast});
  function route(){clearInterval(timer);var w=document.getElementById('mdw');if(w)w.innerHTML='';var h=(location.hash||'#inicio').slice(1);if(!VIEWS[h])h='inicio';navs(h);var m=$('#m');m.innerHTML='';VIEWS[h](m);if(me&&me.preview&&h!=='conta'&&h!=='planos')m.insertAdjacentHTML('afterbegin','<span class="pv-lock">Modo prévia</span>');window.scrollTo(0,0)}
  window.addEventListener('hashchange',route);
- api('/api/session').then(function(d){me=d;if(!d.account||!d.account.niche||!d.account.quiz_done){location.href='/comecar/';return}if(!d.subscription||!d.subscription.active){me.preview=true;document.body.classList.add('pv');var b=document.createElement('div');b.className='pv-bar';b.innerHTML='<span><b>Prévia da plataforma.</b> Para conectar suas contas e usar, escolha um plano.</span><a href="#planos">Escolher plano</a>';document.body.insertBefore(b,document.body.firstChild)}route()}).catch(function(){})
+
+ /* ---------- Notificações (sino) ---------- */
+ (function(){
+  var b=$('#ntb'),p=$('#ntp'),l=$('#ntl'),n=$('#ntn'),root=$('#nt'),items=[],t0=null;
+  function ago(ms){var s=Math.max(1,Math.round((Date.now()-ms)/1000));if(s<60)return 'agora';if(s<3600)return Math.round(s/60)+' min';if(s<86400)return Math.round(s/3600)+' h';return new Date(ms).toLocaleDateString('pt-BR',{day:'numeric',month:'short'})}
+  var ICO={'Pedido confirmado':'#16a34a','Pedido entregue':'#2563eb'};
+  function draw(unread){n.hidden=!unread;n.textContent=unread>9?'9+':unread;
+   l.innerHTML=items.length?items.map(function(x){return '<a class="nt-i'+(x.read_at?'':' un')+'" href="'+esc(x.link||'#inicio')+'"><i style="background:'+(ICO[x.title]||'#0a0a0a')+'"></i><div><b>'+esc(x.title)+'</b><span>'+esc(x.body)+'</span><small>'+ago(x.created_at)+'</small></div></a>'}).join(''):'<div class="nt-e">Sem notificações por enquanto.<br>Pedidos confirmados e entregues aparecem aqui.</div>'}
+  function load(){if(!me||!me.account)return;api('/api/notifications').then(function(d){items=d.items||[];draw(d.unread||0)}).catch(function(){})}
+  function close(){p.hidden=true;b.setAttribute('aria-expanded','false')}
+  b.onclick=function(e){e.stopPropagation();var open=p.hidden;p.hidden=!open;b.setAttribute('aria-expanded',open);if(open)load()};
+  $('#ntr').onclick=function(){if(me&&me.preview)return;api('/api/notifications/read',{}).then(function(){items.forEach(function(x){x.read_at=x.read_at||Date.now()});draw(0)}).catch(function(){})};
+  p.onclick=function(e){if(e.target.closest('a'))close();e.stopPropagation()};
+  document.addEventListener('click',close);document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+  function place(){var bar=document.querySelector('.pv-bar'),top=12;if(bar){var r=bar.getBoundingClientRect();if(r.bottom>0)top=Math.max(12,r.bottom+10)}root.style.top=top+'px'}
+  window.addEventListener('scroll',place,{passive:true});window.addEventListener('resize',place);window.starkNotifStart=function(){place();load();clearInterval(t0);t0=setInterval(load,60000)};
+ })();
+ api('/api/session').then(function(d){me=d;if(!d.account||!d.account.niche||!d.account.quiz_done){location.href='/comecar/';return}if(!d.subscription||!d.subscription.active){me.preview=true;document.body.classList.add('pv');var b=document.createElement('div');b.className='pv-bar';b.innerHTML='<span><b>Prévia da plataforma.</b> Para conectar suas contas e usar, escolha um plano.</span><a href="#planos">Escolher plano</a>';document.body.insertBefore(b,document.body.firstChild)}route();window.starkNotifStart()}).catch(function(){})
 })();
 </script>
 </body></html>

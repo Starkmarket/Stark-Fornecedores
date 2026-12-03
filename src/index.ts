@@ -258,6 +258,17 @@ const worker = {
         }
         /* --- daqui para baixo: só com assinatura ativa --- */
         if (!isActive(await getSub(env, acct))) return json({ error: 'Assinatura inativa. Escolha um plano para continuar.', code: 'subscription' }, 402);
+        if (p === '/api/notifications' && req.method === 'GET') {
+          try {
+            const rows = (await env.DB.prepare('SELECT id,kind,title,body,link,created_at,read_at FROM notifications WHERE account_id=? ORDER BY created_at DESC LIMIT 30').bind(acct).all()).results;
+            const unread = (await env.DB.prepare('SELECT COUNT(*) n FROM notifications WHERE account_id=? AND read_at IS NULL').bind(acct).first<{ n: number }>())?.n ?? 0;
+            return json({ items: rows, unread });
+          } catch { return json({ items: [], unread: 0 }); }
+        }
+        if (p === '/api/notifications/read' && req.method === 'POST') {
+          try { await env.DB.prepare('UPDATE notifications SET read_at=? WHERE account_id=? AND read_at IS NULL').bind(Date.now(), acct).run(); } catch { /* tabela ausente */ }
+          return json({ ok: true });
+        }
         const operation = await operations(req, env, acct);
         if (operation) return operation;
 
@@ -391,6 +402,7 @@ const worker = {
           const { order_id, status } = (await req.json()) as { order_id?: string; status?: string };
           if (!order_id || !['forwarded', 'delivered'].includes(String(status))) return json({ error: 'Dados inválidos' }, 400);
           await env.DB.prepare('INSERT INTO fulfillment (account_id,order_id,status,updated_at) VALUES (?,?,?,?) ON CONFLICT(account_id,order_id) DO UPDATE SET status=excluded.status, updated_at=excluded.updated_at').bind(acct, order_id, status, Date.now()).run();
+          if (status === 'delivered') await notify(env, acct, 'order_delivered', { ref: order_id, data: { id: order_id } });
           return json({ ok: true });
         }
 

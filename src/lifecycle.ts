@@ -59,24 +59,25 @@ type Order = { id: number; status: string; total_amount: number; date_created: s
 
 /** Pedidos novos e com problema (cancelado ou não entregue). Chamada a cada 15 min; poucas contas por vez para respeitar os limites. */
 export async function runOrderAlerts(env: Env, now = new Date()): Promise<void> {
-  if (!env.RESEND_API_KEY) return;
   const accounts = await all<{ id: string; ml_user_id: string }>(env, `SELECT m.account_id id, m.ml_user_id ml_user_id FROM ml_connections m JOIN subscriptions s ON s.account_id=m.account_id WHERE s.status='active' ORDER BY RANDOM() LIMIT 6`);
-  const from = encodeURIComponent(new Date(now.getTime() - 2 * D).toISOString());
+  const from = encodeURIComponent(new Date(now.getTime() - 10 * D).toISOString());
   for (const a of accounts) {
     await safe('orders', async () => {
       const token = await merchantToken(env, a.id);
-      const o = await mlGet<{ results: Order[] }>(`/orders/search?seller=${a.ml_user_id}&order.date_created.from=${from}&sort=date_desc&limit=10`, token);
+      const o = await mlGet<{ results: Order[] }>(`/orders/search?seller=${a.ml_user_id}&order.date_created.from=${from}&sort=date_desc&limit=15`, token);
+      const done = new Set((await all<{ ref: string }>(env, `SELECT ref FROM notifications WHERE account_id=? AND kind='order_delivered'`, a.id).catch(() => [])).map((x) => x.ref));
       let ships = 0;
       for (const r of o.results) {
         const oi = r.order_items?.[0]; const data = { id: r.id, title: oi?.item.title ?? '', qty: oi?.quantity ?? 1, amount: r.total_amount };
         if (r.status === 'paid') {
           if (t(now) - Date.parse(r.date_created) < D) await notify(env, a.id, 'order_new', { ref: String(r.id), data });
-          if (r.shipping?.id && ships < 3) {
+          if (r.shipping?.id && ships < 5 && !done.has(String(r.id))) {
             ships++;
             const sh = await mlGet<{ status?: string }>(`/shipments/${r.shipping.id}`, token).catch(() => null);
-            if (sh?.status === 'not_delivered') await notify(env, a.id, 'order_problem', { ref: `nd-${r.id}`, data: { ...data, reason: 'não foi entregue ao comprador' } });
+            if (sh?.status === 'delivered') await notify(env, a.id, 'order_delivered', { ref: String(r.id), data });
+            else if (sh?.status === 'not_delivered') await notify(env, a.id, 'order_problem', { ref: `nd-${r.id}`, data: { ...data, reason: 'não foi entregue ao comprador' } });
           }
-        } else if (r.status === 'cancelled') await notify(env, a.id, 'order_problem', { ref: `c-${r.id}`, data: { ...data, reason: 'foi cancelado' } });
+        } else if (r.status === 'cancelled' && t(now) - Date.parse(r.date_created) < 2 * D) await notify(env, a.id, 'order_problem', { ref: `c-${r.id}`, data: { ...data, reason: 'foi cancelado' } });
       }
     });
   }
