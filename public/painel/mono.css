@@ -1013,3 +1013,6 @@ html.sbc .side .acs{display:none!important}
 .pf-sort{position:relative}
 .pf-bar{position:relative;z-index:25}
 .pf-fb em[hidden]{display:none}
+.pf-plat .pf-pi{width:28px!important;height:20px!important;object-fit:contain!important;border-radius:0!important;left:11px}
+.pf-plat{padding-left:48px!important}
+.ml-logo,.btn-ml img{object-fit:contain!important}
