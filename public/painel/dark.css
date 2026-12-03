@@ -537,7 +537,7 @@ html[data-th=dark] .mtabs a.on svg,html[data-th=dark] .mtabs button.on svg,html[
 html[data-th=dark] .mtabs,html[data-th=dark] .msh-p{background:#171716!important;border-color:#2A2A29!important}
 html[data-th=dark] .mtabs a,html[data-th=dark] .mtabs button{color:#C9C9C5}
 html[data-th=dark] .msh-s a{color:#ECECEA}
-html[data-th=dark] .sb-t{background:#222221;border-color:#353533;color:#C8C8C3}html[data-th=dark] .sb-t:hover{color:#fff}html[data-th=dark].sc .side .grp{border-color:#2A2A29}
+html[data-th=dark] .sb-t{background:#222221;border-color:#353533;color:#C8C8C3}html[data-th=dark] .sb-t:hover{color:#fff}html[data-th=dark].sbc .side .grp{border-color:#2A2A29}
 
 /* planos (escuro): card destaque escuro, verificados verdes, selo verde */
 html[data-th=dark] .pl2-c.dk{background:#2A2A28!important;color:#FDFDFC!important;border-color:#22C55E!important}
@@ -565,3 +565,17 @@ html[data-th=dark] .rf-st div:nth-child(1) b{color:#6C9BFF}html[data-th=dark] .r
 html[data-th=dark] .rf-ac .btn{border-color:#353533!important}html[data-th=dark] .rf-ac .btn:hover{background:#2A2A28!important;border-color:#4A4A47!important}
 html[data-th=dark] .rf-row .btn.ok{background:#16A34A!important;color:#fff!important}
 html[data-th=dark] .bt-btn{background:#25D366!important}html[data-th=dark] .bt-btn:hover{background:#20BD5A!important}
+html[data-th=dark] .sb-t2{background:#2A2A29;color:#C8C8C3}html[data-th=dark] .sb-t2:hover{color:#fff;background:#353533}
+@media(min-width:900px){html[data-th=dark] body.pv::before{background:#1D1D1C!important}}
+html[data-th=dark] .acs .acr2,html[data-th=dark] .acs .acr{background:#222221!important;border-color:#353533!important}
+html[data-th=dark] .acs .acr{background:#222221 linear-gradient(120deg,#222221 60%,rgba(37,99,235,.25))!important}
+html[data-th=dark] .acs .acr2:hover,html[data-th=dark] .acs .acr:hover{border-color:#4A4A47!important}
+html[data-th=dark] .acs .acr2-i{background:rgba(167,139,250,.16)!important;color:#C4B5FD!important}html[data-th=dark] .acs .acr2 svg{stroke:#C4B5FD!important}
+html[data-th=dark] .rf-box{background:#262625!important;border:1px solid #3A3A38!important}
+html[data-th=dark] .rf-panel{background:#1D1D1C!important}
+html[data-th=dark] .rf-panel .rf-row{background:#262625!important;border-color:#353533!important}
+html[data-th=dark] .rf-cp{color:#A8A8A3!important}html[data-th=dark] .rf-cp:hover{color:#fff!important;background:#323230!important}html[data-th=dark] .rf-cp.ok{color:#4ADE80!important}
+html[data-th=dark] .rf-c{background:#2E2E2C!important;border-color:#404040!important;color:#E6E6E1!important}html[data-th=dark] .rf-c:hover{border-color:#5A5A56!important;background:#383836!important}html[data-th=dark] .rf-c.wa:hover{background:#25D366!important;border-color:#25D366!important;color:#fff!important}
+html[data-th=dark] .rf-box>p,html[data-th=dark] .rf-panel .rf-st span{color:#A8A8A3!important}html[data-th=dark] .rf-ft{color:#8A8A85!important}
+html[data-th=dark] .rf-x{color:#A8A8A3!important}html[data-th=dark] .rf-x:hover{color:#fff!important}
+html[data-th=dark] .rf-panel .rf-st div{background:none!important;border:0!important}

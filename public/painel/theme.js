@@ -11,7 +11,7 @@
     if (b === 'none') root.removeAttribute('data-pbg'); else root.setAttribute('data-pbg', b);
     var mt = document.querySelector('meta[name=theme-color]'); if (mt) mt.content = d ? '#0B0B0C' : '#FAFAFA';
   }
-  try { if (localStorage.getItem('stark-sc') === '1') root.classList.add('sc'); } catch (e) {}
+  try { if (localStorage.getItem('stark-sc') === '1') root.classList.add('sbc'); } catch (e) {}
   apply(); if (mq && mq.addEventListener) mq.addEventListener('change', apply);
   function set(p) { var s = read(); for (var k in p) s[k] = p[k]; write(s); apply(); }
   var SUN = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
