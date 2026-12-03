@@ -115,3 +115,6 @@ body.flowpage:not(.paystep) .plans2.go~.cta2,.plans2.go~.pc2-fee{opacity:.4;poin
 body.flowpage #account-form .cta2{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:6px!important}
 body.flowpage #account-form .cta2 .btn{order:1;width:100%!important;flex:none!important;white-space:normal;line-height:1.25;padding-top:10px;padding-bottom:10px;height:auto!important;min-height:48px!important}
 body.flowpage #account-form .cta2 .back{order:2;width:100%!important;margin-top:0!important}
+
+/* Selo de desconto sempre verde */
+.plans-cy em,.cy2 em,.pl2-cy em{background:#16a34a!important;color:#fff!important}
