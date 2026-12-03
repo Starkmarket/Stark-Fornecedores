@@ -63,3 +63,33 @@ a.lk,.lk,.sup-meta a,.main a:not(.btn):not(.side a){color:var(--blue2)}
 .pv-bar a{background:#fff;color:#0A0A0A;border-radius:6px;box-shadow:none}.pv-bar a:hover{background:#E6E6E6}
 .pv-lock{background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:6px}
 .product-photo,.lc img,.monitor-row img{background:#fff;border:1px solid var(--line);border-radius:6px}
+
+/* logos das plataformas nas cores da marca */
+.integ .lg{border:1px solid rgba(0,0,0,.08)}
+/* botão flutuante do WhatsApp */
+.wa-fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;font-family:inherit}
+.wa-btn{display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;border:0;background:#25D366;color:#fff;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.22);transition:transform .15s}
+.wa-btn:hover{transform:scale(1.05)}.wa-btn svg{width:30px;height:30px;fill:#fff}
+.wa-pop{position:absolute;right:0;bottom:68px;width:min(300px,calc(100vw - 32px));background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.18);padding:16px;display:none}
+.wa-fab.open .wa-pop{display:block}
+.wa-pop b{display:block;font-size:15px;margin-bottom:4px}.wa-pop p{margin:0 0 12px;color:var(--t2);font-size:13.5px;line-height:1.45}
+.wa-pop a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:6px;background:#25D366;color:#fff!important;font-weight:600;text-decoration:none;font-size:14.5px}
+.wa-x{position:absolute;top:6px;right:8px;border:0;background:none;font-size:20px;line-height:1;color:var(--t3);cursor:pointer;padding:4px 8px}
+@media(min-width:901px){.wa-fab{bottom:24px}}
+/* celular */
+@media(max-width:700px){
+ .main{padding:18px 16px 150px}
+ .ph{flex-wrap:wrap;gap:10px}.ph h1,.main h1{font-size:23px}
+ .kc.wide b{font-size:34px}
+ .kp{grid-template-columns:1fr 1fr}.kp .kc.wide{grid-column:1/-1}
+ .workspace-banner{flex-direction:column;align-items:flex-start;padding:18px;gap:14px}.workspace-banner h2{font-size:21px}
+ .tool-grid,.product-grid,.plan-grid,.sup-grid,.sup-list,.calc-grid{grid-template-columns:1fr}
+ .integ{padding:16px}.integ .lg{width:96px;height:54px}.integ .nm{font-size:16px}
+ .integ .btn,.btn{min-height:44px}
+ .searchbar{flex-direction:column}.searchbar .btn{width:100%}
+ .row2,.trk{flex-wrap:wrap}.row2 .btn,.trk .btn{flex:1 1 100%}
+ .lc .r{flex-wrap:wrap;gap:8px}
+ .metrics{grid-template-columns:1fr 1fr}
+ .ftabs{overflow-x:auto;flex-wrap:nowrap}.ftabs button{flex:none}
+ .wa-btn{width:52px;height:52px}
+}

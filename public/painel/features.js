@@ -99,18 +99,19 @@ window.starkFeatures = function (app) {
 
   /* ---------- Integrações ---------- */
   V.integracoes = function (m) {
+    var WA = 'https://wa.me/5511918270427?text=';
     var chans = [
-      ['Mercado Livre', 'Publique anúncios, receba pedidos e responda perguntas pela sua conta.', '/integracoes-logos/mercadolivre.png', 'M', true],
-      ['Shopee', 'Venda os mesmos produtos na Shopee com pedidos no mesmo painel.', '/integracoes-logos/shopee.png', 'S', false],
-      ['Shopify', 'Conecte sua loja Shopify e sincronize catálogo e pedidos.', '/integracoes-logos/shopify.png', 'S', false],
-      ['Nuvemshop', 'Leve seus produtos para a Nuvemshop e acompanhe as vendas.', '/integracoes-logos/nuvemshop.png', 'N', false],
-      ['Amazon', 'Anuncie na Amazon e centralize a operação na Stark.', '/integracoes-logos/amazon.png', 'A', false]
+      ['Mercado Livre', 'Publique anúncios, receba pedidos e responda perguntas pela sua conta.', '/mercado-livre.png', 'M', true, '#FFE600'],
+      ['Shopee', 'Venda os mesmos produtos na Shopee com pedidos no mesmo painel.', '/integracoes-logos/shopee.png', 'S', false, '#EE4D2D'],
+      ['Shopify', 'Conecte sua loja Shopify e sincronize catálogo e pedidos.', '/integracoes-logos/shopify.png', 'S', false, '#004C3F'],
+      ['Nuvemshop', 'Leve seus produtos para a Nuvemshop e acompanhe as vendas.', '/integracoes-logos/nuvemshop.png', 'N', false, '#1F4FD8'],
+      ['Amazon', 'Anuncie na Amazon e centralize a operação na Stark.', '/integracoes-logos/amazon.png', 'A', false, '#232F3E']
     ];
     function card(c, on) {
       var lg = c[2] ? '<img src="' + c[2] + '" alt="' + esc(c[0]) + '" loading="lazy">' : esc(c[3]);
-      var st = c[4] ? (on ? '<span class="dot on">Conectado</span>' : '') : '';
-      var bt = c[4] ? '<a class="btn' + (on ? ' btn--ghost' : '') + '" href="/api/ml/auth">' + (on ? 'Reconectar' : 'Conectar') + '</a>' : '<button class="btn btn--ghost" type="button" disabled>Conectar</button>';
-      return '<div class="integ"><div class="hd"><span class="lg">' + lg + '</span><div><div class="nm">' + esc(c[0]) + '</div>' + st + '</div></div><p>' + esc(c[1]) + '</p><div class="ft">' + bt + '</div></div>';
+      var st = c[4] ? (on ? '<span class="dot on">Conectado</span>' : '<span class="dot">Disponível</span>') : '<span class="dot">Em liberação</span>';
+      var bt = c[4] ? '<a class="btn' + (on ? ' btn--ghost' : '') + '" href="/api/ml/auth">' + (on ? 'Reconectar' : 'Conectar') + '</a>' : '<a class="btn btn--ghost" target="_blank" rel="noopener" href="' + WA + encodeURIComponent('Olá! Quero conectar minha loja ' + c[0] + ' na Stark.') + '">Solicitar conexão</a>';
+      return '<div class="integ"><div class="hd"><span class="lg" style="background:' + c[5] + '">' + lg + '</span><div><div class="nm">' + esc(c[0]) + '</div>' + st + '</div></div><p>' + esc(c[1]) + '</p><div class="ft">' + bt + '</div></div>';
     }
     m.innerHTML = head('Integrações') + intro('Conecte os canais onde você vende. A Stark centraliza produtos, pedidos e entregas em um lugar só.') + '<div class="integ-grid" id="ig"></div>';
     function draw(on) { document.getElementById('ig').innerHTML = chans.map(function (c) { return card(c, on); }).join(''); }
