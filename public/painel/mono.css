@@ -1147,3 +1147,22 @@ html.sbc .side .acs{display:none!important}
 .ex-sw{flex:none;position:relative;width:46px;height:26px;border:0;border-radius:99px;background:var(--line2,#d4d4d4);cursor:pointer;transition:background .2s}.ex-sw::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .22s cubic-bezier(.34,1.4,.5,1)}.ex-sw.on{background:#16a34a}.ex-sw.on::after{transform:translateX(20px)}.ex-sw:disabled{opacity:.6}
 @media(max-width:600px){.ex-r{flex-wrap:wrap;padding:14px}.ex-t{flex-basis:calc(100% - 60px)}.ex-r>.btn,.ex-r>.ex-sw,.ex-r>.ex-lk{margin-left:56px}}
 @media(prefers-reduced-motion:reduce){.ex-box{animation:none}}
+
+/* Menu "Mais" do celular: tela cheia */
+.msh-p{box-sizing:border-box;top:0;max-height:none;height:100%;border-radius:0;padding:0 16px calc(28px + env(safe-area-inset-bottom));box-shadow:none;overscroll-behavior:contain}
+.msh-b{display:none}
+.msh-h{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;min-height:60px;padding:env(safe-area-inset-top) 0 0;margin:0 -16px 6px;padding-left:20px;padding-right:12px;background:inherit;border-bottom:1px solid var(--line)}
+.msh-h b{font:600 18px/1 Inter Tight,Inter,system-ui,sans-serif;color:var(--text)}
+.msh-x{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:12px;background:transparent;color:var(--text);cursor:pointer;transition:background .15s,transform .15s}
+.msh-x:active{transform:scale(.92)}.msh-x:hover{background:var(--line)}
+.msh-s{padding:10px 0 4px}
+.msh-s>span{padding:8px 4px 10px}
+.msh-s a{min-height:56px;gap:14px;padding:0 12px 0 8px;margin-bottom:2px;opacity:0;transform:translateY(8px);transition:background .15s,transform .15s}
+.msh.in .msh-s a{animation:mshin .32s cubic-bezier(.2,.8,.2,1) backwards;opacity:1;transform:none}
+.msh-s a svg{box-sizing:content-box;width:20px;height:20px;padding:8px;border:1px solid var(--line);border-radius:12px}
+.msh-s a.on svg{border-color:transparent}
+.msh-s a::after{content:"";margin-left:auto;width:7px;height:7px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg);opacity:.35}
+.msh-s a:active{transform:scale(.985)}
+.msh-s:nth-of-type(2) a{animation-delay:.04s}.msh-s:nth-of-type(3) a{animation-delay:.08s}
+@keyframes mshin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.msh-s a{animation:none!important;opacity:1;transform:none}}
