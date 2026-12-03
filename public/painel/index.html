@@ -9,8 +9,8 @@
 <link rel="stylesheet" href="/painel/operations.css">
 <link rel="stylesheet" href="/painel/theme.css">
 <link rel="stylesheet" href="/stripe-ui.css?v=1">
-<link rel="stylesheet" href="/painel/mono.css?v=42">
-<link rel="stylesheet" href="/painel/dark.css?v=32">
+<link rel="stylesheet" href="/painel/mono.css?v=44">
+<link rel="stylesheet" href="/painel/dark.css?v=33">
 <style>
 body{font-family:Inter,"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif}
 .pv-bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;position:sticky;top:0;z-index:30;padding:12px max(16px,env(safe-area-inset-left)) 12px max(16px,env(safe-area-inset-left));color:#fff;font-size:14px;line-height:1.4}
@@ -364,33 +364,51 @@ function _api(p,b,m){var o={};if(b!==undefined||m){o.method=m||'POST';o.headers=
  };
 
  VIEWS.indique=function(m){
-  var TOP='<div class="mp-top"><div><h1 class="mp-h">Indique e ganhe</h1><p class="mp-sub">Receba 50% de cada mensalidade paga por quem entrar pelo seu link, todo mês, enquanto a pessoa continuar assinando.</p></div></div>';
+  var TOP='<div class="mp-top"><div><h1 class="mp-h">Indique e ganhe</h1><p class="mp-sub">Ganhe 50% de cada mensalidade paga por quem entrar pelo seu link, todo mês.</p></div></div>';
   m.innerHTML=TOP+'<div class="empty">Carregando...</div>';
+  var I=function(p){return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>'};
+  var IC={link:'<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',wa:'<path d="M20 11.5a8 8 0 01-11.8 7L4 20l1.6-4A8 8 0 1120 11.5z"/>',share:'<path d="M12 4v11M8 8l4-4 4 4M5 14v5h14v-5"/>',users:'<path d="M16 19v-1a4 4 0 00-4-4H8a4 4 0 00-4 4v1M10 11a3 3 0 100-6 3 3 0 000 6zM20 19v-1a3 3 0 00-2.2-2.9M15.5 5.2a3 3 0 010 5.6"/>',star:'<path d="M12 4l2.4 5 5.6.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.6-.8L12 4z"/>',clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',cash:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',pen:'<path d="M4 20h4L19 9a2.8 2.8 0 00-4-4L4 16v4z"/>'};
   api('/api/referral').then(function(d){
-   var s=d.stats||{},fm=function(c){return brl((c||0)/100)},dt=function(t){return new Date(t).toLocaleDateString('pt-BR')},mn=d.min_withdraw_cents||2000,can=(s.pending_cents||0)>=mn&&!!d.pix_key,tab='ppl';
-   var wa='https://wa.me/?text='+encodeURIComponent('Conheça a Stark: monte e venda produtos de fornecedores do Mercado Livre sem estoque. Entre pelo meu link: '+d.link);
-   var hint=!d.pix_key?'Salve sua chave Pix para liberar o saque.':(s.pending_cents||0)<mn?'Faltam '+fm(mn-(s.pending_cents||0))+' para o saque mínimo de '+fm(mn)+'.':'Pagamento por Pix em até 2 dias úteis.';
-   var steps=[['Compartilhe','Envie seu link para quem quer vender sem estoque.'],['A pessoa assina','O cadastro fica ligado a você por 30 dias após o clique.'],['Você recebe 50%','Metade de cada mensalidade paga vira comissão sua.']];
-   m.innerHTML=TOP+'<div class="ig2"><div class="ig2-main">'
-    +'<section class="cc-card ig2-link"><header><div><h2>Seu link de indicação</h2><p>Quem se cadastrar por ele fica ligado à sua conta.</p></div><span class="ig2-code">Código <b>'+esc(d.code)+'</b></span></header><div class="ig2-bd"><div class="rf-row"><input id="igl" readonly value="'+esc(d.link)+'" aria-label="Link de indicação"><button class="btn" id="igc" type="button">Copiar link</button></div><div class="ig2-sh"><a class="btn btn--ghost btn--sm" target="_blank" rel="noopener" href="'+wa+'">Enviar no WhatsApp</a></div></div>'
-    +'<ol class="ig2-steps">'+steps.map(function(x,i){return '<li><i>'+(i+1)+'</i><div><b>'+x[0]+'</b><span>'+x[1]+'</span></div></li>'}).join('')+'</ol></section>'
-    +'<section class="cc-card ig2-kpis"><div><span>Cadastros</span><b>'+(s.signups||0)+'</b></div><div><span>Assinantes</span><b>'+(s.paying||0)+'</b></div><div><span>Em análise</span><b>'+fm(s.requested_cents)+'</b></div><div><span>Já recebido</span><b>'+fm(s.paid_cents)+'</b></div></section>'
-    +'</div><aside class="cc-card ig2-bal"><div class="ig2-bh"><span>Saldo disponível</span><b>'+fm(s.pending_cents)+'</b><small>'+esc(hint)+'</small></div><button class="btn" id="igw" type="button"'+(can?'':' disabled')+'>Sacar '+fm(s.pending_cents)+'</button>'
-    +'<form class="ig2-pix" id="igp"><label for="igk">Chave Pix para receber</label><div class="rf-row"><input id="igk" name="k" maxlength="120" value="'+esc(d.pix_key||'')+'" placeholder="CPF, e-mail, celular ou chave aleatória" required><button class="btn btn--ghost" type="submit">Salvar</button></div></form></aside></div>'
-    +'<section class="cc-card ig2-tb"><header><div class="ig2-tabs" role="tablist"><button type="button" role="tab" data-t="ppl" class="on">Indicados <em>'+(d.people||[]).length+'</em></button><button type="button" role="tab" data-t="com">Comissões <em>'+(d.items||[]).length+'</em></button><button type="button" role="tab" data-t="wd">Saques <em>'+(d.withdrawals||[]).length+'</em></button></div></header><div id="igt"></div></section>';
+   var s=d.stats||{},fm=function(c){return brl((c||0)/100)},dt=function(t){return new Date(t).toLocaleDateString('pt-BR')},mn=d.min_withdraw_cents||2000,pend=s.pending_cents||0,can=pend>=mn&&!!d.pix_key,tab='ppl';
+   var msg='Conheça a Stark: monte e venda produtos de fornecedores do Mercado Livre sem estoque. Entre pelo meu link: '+d.link;
+   var wa='https://wa.me/?text='+encodeURIComponent(msg);
+   var pct=Math.min(100,Math.round(pend/mn*100));
+   var hint=!d.pix_key?'Salve sua chave Pix para liberar o saque.':pend<mn?'Faltam '+fm(mn-pend)+' para o saque mínimo.':'Pagamento por Pix em até 2 dias úteis.';
+   var mask=function(k){k=String(k||'');return k.length>8?k.slice(0,3)+'•••••'+k.slice(-3):k};
+   var steps=[['Compartilhe seu link','Envie para quem quer vender sem estoque.'],['A pessoa assina','O cadastro fica ligado a você por 30 dias após o clique.'],['Você recebe 50%','Metade de cada mensalidade paga vira comissão.']];
+   var kp=[['users','Cadastros',s.signups||0,0],['star','Assinantes',s.paying||0,0],['clock','Em análise',s.requested_cents||0,1],['cash','Já recebido',s.paid_cents||0,1]];
+   m.innerHTML=TOP+'<div class="ix">'
+    +'<section class="ix-c ix-link"><div class="ix-h"><div><h2>Seu link de indicação</h2><p>Quem se cadastrar por ele fica ligado à sua conta.</p></div><button type="button" class="ix-code" id="ixk" title="Copiar código" aria-label="Copiar código '+esc(d.code)+'">'+esc(d.code)+'</button></div>'
+    +'<div class="ix-row"><input id="igl" readonly value="'+esc(d.link)+'" aria-label="Link de indicação"><button class="btn" id="igc" type="button">'+I(IC.link)+'<span>Copiar link</span></button></div>'
+    +'<div class="ix-sh"><a class="ix-b ix-wa" target="_blank" rel="noopener" href="'+wa+'">'+I(IC.wa)+'WhatsApp</a>'+(navigator.share?'<button class="ix-b" id="ixs" type="button">'+I(IC.share)+'Compartilhar</button>':'')+'</div>'
+    +'<ol class="ix-st">'+steps.map(function(x,i){return '<li><i>'+(i+1)+'</i><div><b>'+x[0]+'</b><span>'+x[1]+'</span></div></li>'}).join('')+'</ol></section>'
+    +'<aside class="ix-c ix-bal"><span class="ix-l">Saldo disponível</span><b class="ix-big" data-n="'+pend+'" data-m="1">'+fm(pend)+'</b><div class="ix-bar" aria-hidden="true"><i style="width:'+pct+'%"></i></div><small class="ix-hint">'+esc(hint)+'</small>'
+    +'<button class="btn ix-w" id="igw" type="button"'+(can?'':' disabled')+'>Sacar '+fm(pend)+'</button>'
+    +'<div class="ix-px"><div class="ix-pl"><span class="ix-l">Chave Pix</span>'+(d.pix_key?'<button type="button" class="ix-ed" id="ixe">'+I(IC.pen)+'Alterar</button>':'')+'</div>'
+    +(d.pix_key?'<div class="ix-pk" id="ixv"><b>'+esc(mask(d.pix_key))+'</b><span>Salva</span></div>':'')
+    +'<form id="igp" class="ix-pf"'+(d.pix_key?' hidden':'')+'><input id="igk" name="k" maxlength="120" value="'+esc(d.pix_key||'')+'" placeholder="CPF, e-mail, celular ou chave aleatória" aria-label="Chave Pix" required><button class="btn btn--ghost" type="submit">Salvar</button></form></div></aside>'
+    +'<div class="ix-kp">'+kp.map(function(k){return '<div class="ix-k"><span class="ix-ki">'+I(IC[k[0]])+'</span><div><span>'+k[1]+'</span><b data-n="'+k[2]+'" data-m="'+k[3]+'">'+(k[3]?fm(k[2]):k[2])+'</b></div></div>'}).join('')+'</div>'
+    +'<section class="ix-c ix-tb"><div class="ix-tabs" role="tablist"><button type="button" role="tab" data-t="ppl" class="on">Indicados <em>'+(d.people||[]).length+'</em></button><button type="button" role="tab" data-t="com">Comissões <em>'+(d.items||[]).length+'</em></button><button type="button" role="tab" data-t="wd">Saques <em>'+(d.withdrawals||[]).length+'</em></button></div><div id="igt"></div></section></div>';
    var bd=function(cls,t){return '<span class="cc-bd '+cls+'">'+t+'</span>'};
    function list(){
     var el=$('#igt'),rows=[],empty='';
     if(tab==='ppl'){empty='Ninguém entrou pelo seu link ainda. Compartilhe para começar a ganhar.';rows=(d.people||[]).map(function(p){return [esc(p.who),esc(p.email)+' · entrou em '+dt(p.at),fm(p.earned_cents),bd(p.paying?'ok':'',p.paying?'Assinante':'Cadastrado')]})}
     else if(tab==='com'){empty='Suas comissões aparecem aqui quando alguém assinar pelo seu link.';rows=(d.items||[]).map(function(i){var mo=String(i.month).split('-');return [esc(i.who),'Mensalidade de '+(mo[1]||'')+'/'+(mo[0]||''),fm(i.amount_cents),bd(i.status==='paid'?'ok':'warn',i.status==='paid'?'Pago':i.status==='requested'?'Em saque':'Disponível')]})}
     else{empty='Você ainda não pediu nenhum saque.';rows=(d.withdrawals||[]).map(function(w){return ['Saque via Pix','Pedido em '+dt(w.created_at)+(w.paid_at?' · pago em '+dt(w.paid_at):''),fm(w.amount_cents),bd(w.status==='paid'?'ok':'warn',w.status==='paid'?'Pago':'Em análise')]})}
-    el.innerHTML=rows.length?rows.map(function(r){return '<div class="ig2-r"><div><b>'+r[0]+'</b><small>'+r[1]+'</small></div><span class="ig2-v">'+r[2]+'</span>'+r[3]+'</div>'}).join(''):'<div class="cc-empty"><p>'+empty+'</p></div>'}
+    el.innerHTML=rows.length?rows.map(function(r,i){return '<div class="ix-r" style="animation-delay:'+Math.min(i,8)*35+'ms"><div><b>'+r[0]+'</b><small>'+r[1]+'</small></div><span class="ix-v">'+r[2]+'</span>'+r[3]+'</div>'}).join(''):'<div class="ix-em"><p>'+empty+'</p></div>'}
    list();
-   $('.ig2-tabs').onclick=function(e){var b=e.target.closest('button');if(!b)return;tab=b.dataset.t;document.querySelectorAll('.ig2-tabs button').forEach(function(x){x.classList.toggle('on',x===b)});list()};
-   $('#igc').onclick=function(){var b=this;function ok(){b.classList.add('ok');b.textContent='Copiado ✓';toast('Link copiado');setTimeout(function(){b.classList.remove('ok');b.textContent='Copiar link'},1800)}if(navigator.clipboard)navigator.clipboard.writeText(d.link).then(ok).catch(function(){$('#igl').select();document.execCommand('copy');ok()});else{$('#igl').select();document.execCommand('copy');ok()}};
+   $('.ix-tabs').onclick=function(e){var b=e.target.closest('button');if(!b)return;tab=b.dataset.t;document.querySelectorAll('.ix-tabs button').forEach(function(x){x.classList.toggle('on',x===b)});list()};
+   function copy(txt,b,label,done){function ok(){if(b){b.classList.add('ok');b.querySelector('span')?b.querySelector('span').textContent='Copiado ✓':b.textContent='Copiado ✓';setTimeout(function(){b.classList.remove('ok');b.querySelector('span')?b.querySelector('span').textContent=label:b.textContent=label},1800)}toast(done)}
+    function fb(){var t=document.createElement('textarea');t.value=txt;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(e){}t.remove();ok()}
+    if(navigator.clipboard)navigator.clipboard.writeText(txt).then(ok).catch(fb);else fb()}
+   $('#igc').onclick=function(){copy(d.link,this,'Copiar link','Link copiado')};
+   $('#ixk').onclick=function(){copy(d.code,null,'','Código copiado')};
    $('#igl').onclick=function(){this.select()};
+   var sh=$('#ixs');if(sh)sh.onclick=function(){navigator.share({title:'Stark',text:'Conheça a Stark',url:d.link}).catch(function(){})};
    $('#igw').onclick=function(){var b=this;if(b.disabled)return;b.disabled=true;api('/api/referral/withdraw',{}).then(function(r){toast('Saque de '+fm(r.amount_cents)+' solicitado');VIEWS.indique(m)}).catch(function(x){toast(x.message);b.disabled=false})};
+   var ed=$('#ixe');if(ed)ed.onclick=function(){$('#ixv').hidden=true;ed.hidden=true;var f=$('#igp');f.hidden=false;$('#igk').focus()};
    $('#igp').onsubmit=function(e){e.preventDefault();var b=e.target.querySelector('.btn');b.disabled=true;api('/api/referral/pix',{pix_key:e.target.k.value}).then(function(){toast('Chave Pix salva');VIEWS.indique(m)}).catch(function(x){toast(x.message);b.disabled=false})};
+   if(!matchMedia('(prefers-reduced-motion:reduce)').matches)m.querySelectorAll('[data-n]').forEach(function(el){var to=+el.dataset.n,mo=el.dataset.m==='1',t0=performance.now();if(!to)return;(function f(t){var p=Math.min(1,(t-t0)/700),v=Math.round(to*(1-Math.pow(1-p,3)));el.textContent=mo?fm(v):v;if(p<1)requestAnimationFrame(f)})(t0)});
   }).catch(function(e){m.innerHTML=TOP+'<div class="empty">'+esc(e.message||'Indisponível agora.')+'</div>'})
  };
 
