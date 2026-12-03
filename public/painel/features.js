@@ -115,6 +115,6 @@ window.starkFeatures = function (app) {
     m.innerHTML = head('Integrações') + intro('Conecte os canais onde você vende. A Stark centraliza produtos, pedidos e entregas em um lugar só.') + '<div class="integ-grid" id="ig"></div>';
     function draw(on) { document.getElementById('ig').innerHTML = chans.map(function (c) { return card(c, on); }).join(''); }
     draw(false);
-    api('/api/dashboard').then(function (d) { if (m.isConnected) draw(!!d.connected); }).catch(function () {});
+    api('/api/dashboard').then(function (d) { if (m.isConnected) draw(!!d.connected && !d.demo); }).catch(function () {});
   };
 };

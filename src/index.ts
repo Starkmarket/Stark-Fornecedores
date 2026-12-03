@@ -232,6 +232,7 @@ const worker = {
         }
         if (p === '/api/subscription/status') { const s = await getSub(env, acct); return json({ active: isActive(s), status: s?.status ?? 'none' }); }
 
+        if ((p === '/api/ml/auth' || p === '/api/ml/callback') && !isActive(await getSub(env, acct))) return json({ error: 'Assinatura inativa. Escolha um plano para continuar.', code: 'subscription' }, 402);
         if (p === '/api/ml/auth') {
           const state = crypto.randomUUID();
           return new Response(null, { status: 302, headers: { location: authUrl(env, state), 'set-cookie': `sd_state=${state}; ${attrs}; Max-Age=600` } });
