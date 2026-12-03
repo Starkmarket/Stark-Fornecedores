@@ -70,17 +70,19 @@ function _api(p,b,m){var o={};if(b!==undefined||m){o.method=m||'POST';o.headers=
 
  window.starkRef=function(){
   var old=document.getElementById('rfm');if(old)old.remove();
-  var w=document.createElement('div');w.id='rfm';w.className='rf-ov';w.innerHTML='<div class="rf-box" role="dialog" aria-modal="true" aria-label="Indique e ganhe"><button class="rf-x" type="button" aria-label="Fechar">×</button><span class="rf-ic">'+svg('gift')+'</span><h2>Indique e ganhe 50%</h2><p>Receba metade de cada mensalidade paga por quem entrar pelo seu link.</p><div class="rf-ld">Carregando seu link...</div></div>';
+  var w=document.createElement('div');w.id='rfm';w.className='rf-ov';
+  w.innerHTML='<div class="rf-box" role="dialog" aria-modal="true" aria-label="Indique e ganhe"><button class="rf-x" type="button" aria-label="Fechar">×</button><div class="rf-top"><span class="rf-ic">'+svg('gift')+'</span><div class="rf-pc"><b>50%</b><span>de comissão em cada mensalidade</span></div></div><div class="rf-bd"><h2>Indique e ganhe</h2><p>Receba metade de cada mensalidade paga por quem entrar pelo seu link, enquanto a pessoa continuar assinando.</p><div class="rf-ld"><i></i><i></i><i style="width:60%"></i></div></div></div>';
   document.body.appendChild(w);
-  function close(){w.remove();document.removeEventListener('keydown',esc2)}function esc2(e){if(e.key==='Escape')close()}
+  var closing=false;function close(){if(closing)return;closing=true;document.removeEventListener('keydown',esc2);w.classList.add('out');setTimeout(function(){w.remove()},200)}function esc2(e){if(e.key==='Escape')close()}
   document.addEventListener('keydown',esc2);w.onclick=function(e){if(e.target===w)close()};w.querySelector('.rf-x').onclick=close;
   api('/api/referral').then(function(d){
-   var box=w.querySelector('.rf-box'),s=d.stats||{};
-   box.querySelector('.rf-ld').outerHTML='<label class="rf-l" for="rfl">Seu link de indicação</label><div class="ig-row"><input id="rfl" readonly value="'+esc(d.link)+'"><button class="btn" id="rfc" type="button">Copiar</button></div><div class="rf-st"><div><b>'+(s.signups||0)+'</b><span>Cadastros</span></div><div><b>'+(s.paying||0)+'</b><span>Assinantes</span></div><div><b>'+brl((s.pending_cents||0)/100)+'</b><span>Disponível</span></div></div><a class="btn btn--ghost" href="#indique" id="rfg">Ver painel de indicações e saque</a>';
-   var i=box.querySelector('#rfl');i.focus();i.select();i.onclick=function(){this.select()};
-   box.querySelector('#rfg').onclick=close;
-   box.querySelector('#rfc').onclick=function(){var b=this;function ok(){b.textContent='Copiado';toast('Link copiado');setTimeout(function(){b.textContent='Copiar'},1800)}if(navigator.clipboard)navigator.clipboard.writeText(d.link).then(ok).catch(function(){i.select();document.execCommand('copy');ok()});else{i.select();document.execCommand('copy');ok()}}
-  }).catch(function(e){w.querySelector('.rf-ld').textContent=e.message||'Indisponível agora.'})
+   var s=d.stats||{},bd=w.querySelector('.rf-bd'),wa='https://wa.me/?text='+encodeURIComponent('Conheça a Stark: monte e venda produtos de fornecedores do Mercado Livre sem estoque. Entre pelo meu link: '+d.link);
+   bd.querySelector('.rf-ld').outerHTML='<label class="rf-l" for="rfl">Seu link de indicação</label><div class="rf-row"><input id="rfl" readonly value="'+esc(d.link)+'"><button class="btn" id="rfc" type="button">Copiar</button></div><div class="rf-st"><div><b>'+(s.signups||0)+'</b><span>Cadastros</span></div><div><b>'+(s.paying||0)+'</b><span>Assinantes</span></div><div><b>'+brl((s.pending_cents||0)/100)+'</b><span>Disponível</span></div></div><div class="rf-ac"><a class="btn btn--ghost" target="_blank" rel="noopener" href="'+wa+'">Enviar no WhatsApp</a><a class="btn btn--ghost" href="#indique" id="rfg">Painel e saque</a></div>';
+   bd.classList.add('rf-in');
+   var i=bd.querySelector('#rfl');i.onclick=function(){this.select()};
+   bd.querySelector('#rfg').onclick=close;
+   bd.querySelector('#rfc').onclick=function(){var b=this;function ok(){b.classList.add('ok');b.textContent='Copiado ✓';toast('Link copiado');setTimeout(function(){b.classList.remove('ok');b.textContent='Copiar'},2000)}if(navigator.clipboard)navigator.clipboard.writeText(d.link).then(ok).catch(function(){i.select();document.execCommand('copy');ok()});else{i.select();document.execCommand('copy');ok()}}
+  }).catch(function(e){w.querySelector('.rf-ld').outerHTML='<p class="rf-er">'+esc(e.message||'Indisponível agora.')+'</p>'})
  };
  var VIEWS={};
 
