@@ -181,7 +181,7 @@ window.starkFeatures = function (app) {
   /* ---------- Integrações (padrão Stark Checkout: lista de apps + página do app com abas) ---------- */
   var WA = 'https://wa.me/5511918270427?text=';
   var APPS = [
-    { id: 'mercadolivre', name: 'Mercado Livre', desc: 'Publique anúncios, receba pedidos e responda perguntas pela sua conta.', img: '/mercado-livre.png', bg: '#FFE600', live: true, dev: 'Mercado Livre', site: 'https://www.mercadolivre.com.br',
+    { id: 'mercadolivre', name: 'Mercado Livre', desc: 'Publique anúncios, receba pedidos e responda perguntas pela sua conta.', img: '/mercado-livre-icon.png', bg: '#FFE600', live: true, dev: 'Mercado Livre', site: 'https://www.mercadolivre.com.br',
       intro: 'Conecte a sua conta do Mercado Livre para a Stark publicar anúncios, ler pedidos e rastreamento e responder perguntas dos compradores.',
       steps: ['Toque em Conectar Mercado Livre.', 'Entre na sua conta do Mercado Livre, se ainda não estiver.', 'Autorize a Stark. Você volta para o painel já conectado.'],
       perms: [['Anúncios', 'Leitura e escrita', 'Criar, atualizar e pausar os anúncios publicados pela Stark.'], ['Pedidos', 'Leitura', 'Ler vendas pagas, dados de entrega e código de rastreio.'], ['Perguntas e avaliações', 'Leitura e escrita', 'Ler perguntas e responder, manualmente ou pela resposta automática.'], ['Dados da conta', 'Leitura', 'Apelido e identificação do vendedor.']] },
