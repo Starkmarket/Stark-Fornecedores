@@ -1,0 +1,65 @@
+/* Painel: preto e branco, formas estilo Stripe (6px, linha fina, sem sombra). Azul só em detalhes pequenos. Carregar por último. */
+:root{--bg:#FAFAFA;--s1:#FFFFFF;--s2:#FFFFFF;--soft:#F3F3F3;--side:#FFFFFF;--line:#E6E6E6;--line2:#CFCFCF;--text:#0A0A0A;--t2:#4B4B4B;--t3:#6B6B6B;--ink:#0A0A0A;--blue:#2563EB;--blue-h:#1D4ED8;--blue2:#2563EB;--ok:#0A0A0A;--shadow:none}
+body{background:var(--bg);color:var(--text)}
+/* barra lateral */
+.side{background:#fff;border-right:1px solid var(--line)}
+.side img{filter:brightness(0);opacity:1}
+.side a{color:var(--t2);border-radius:6px;font-weight:500;position:relative}
+.side a:hover{background:var(--soft);color:var(--text)}
+.side a.on{background:var(--soft);color:var(--text);font-weight:600}
+.side a.on:before{content:"";position:absolute;left:-14px;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;background:var(--blue)}
+.mtabs{background:rgba(255,255,255,.97);border-top:1px solid var(--line)}
+.mtabs a{color:var(--t3)}.mtabs a.on{color:var(--text);font-weight:600}.mtabs a.on svg{stroke:var(--blue)}
+/* cartões: linha fina, sem sombra */
+.lc,.kc,.tool-grid a,.plan-card,.calc-result,.empty,.tw,.integ{background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:none}
+.lc:hover,.integ:hover{border-color:var(--line2);box-shadow:none;transform:none}
+.tool-grid a:hover{border-color:var(--ink);box-shadow:none;transform:none}
+.empty{background:transparent;border-style:dashed}
+.ph h1,.main h1{font-weight:600;letter-spacing:-.025em;font-size:26px}
+.main h3,.section-title{font-weight:600;letter-spacing:-.01em}
+/* dashboard */
+.kp{gap:12px}
+.kc{padding:20px}
+.kc small{color:var(--t3);font-size:13px;font-weight:500}
+.kc b{color:var(--ink);font-weight:600;letter-spacing:-.03em}
+.kc.wide b{font-size:44px}
+.live i{background:var(--blue)}
+.bars i{background:#E4E4E4;border-radius:2px 2px 0 0}.bars i.now{background:var(--ink)}
+.workspace-banner{background:#0A0A0A;border:0;border-radius:8px;color:#fff}
+.workspace-banner h2{color:#fff}.workspace-banner p{color:#BDBDBD}
+.workspace-banner .ml-logo{border-radius:6px}
+.eyebrow{color:var(--t2)}.eyebrow:before{background:var(--blue)}
+.calc-result{background:#fff}
+.plan-card.featured{border-color:var(--ink);box-shadow:none}
+/* botões estilo Stripe: pretos, 6px */
+.btn{background:var(--ink);color:#fff;border:1px solid var(--ink);border-radius:6px!important;box-shadow:0 1px 2px rgba(0,0,0,.18)!important}
+.btn:hover{background:#262626;transform:none}
+.btn--ghost{background:#fff;color:var(--ink);border:1px solid var(--line2);box-shadow:0 1px 1px rgba(0,0,0,.05)!important}
+.btn--ghost:hover{background:#fff;border-color:var(--ink)}
+.btn[disabled],.btn--ghost[disabled]{opacity:.5}
+/* campos */
+.main input.f,.main textarea.f,.main select.f,.lc textarea,.lc input.f,select.f{background:#fff;border:1px solid var(--line2);border-radius:6px;color:var(--text)}
+.main input.f:focus,.main textarea.f:focus,.main select.f:focus,.lc textarea:focus,.lc input.f:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(37,99,235,.18)}
+/* etiquetas, abas, interruptor */
+.badge{background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:6px;font-weight:600}
+.badge.ok{background:#fff;color:var(--ink)}.badge.ok:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--blue);margin-right:6px;vertical-align:1px}
+.badge.warn{background:#FFF7E6;color:#8A5A12;border-color:#F3DFB5}
+.chip,.sup-card .chip{background:var(--soft);color:var(--ink)}
+.ftabs button{border-radius:6px!important;background:#fff;color:var(--t2);border:1px solid var(--line2)}
+.ftabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sw button{background:var(--line2)}.sw button.on{background:var(--ink)}
+.toast{background:#0A0A0A;border-color:#0A0A0A}
+/* rastreio: azul só no ponto */
+.tl .tp i{background:var(--line2);border-color:var(--line2)}.tl .tp.on i{background:var(--ink);border-color:var(--ink)}.tl .tp.cur i{background:var(--blue);border-color:var(--blue)}
+/* links */
+a.lk,.lk,.sup-meta a,.main a:not(.btn):not(.side a){color:var(--blue2)}
+.tool-grid a,.tool-grid a strong{color:var(--ink)}
+/* integrações */
+.integ .lg{background:#0A0A0A;border-radius:8px}
+.integ .btn{min-height:40px}
+.dot.on{color:var(--ink)}.dot.on:before{background:var(--blue)}
+/* faixa de prévia */
+.pv-bar{background:#0A0A0A;color:#fff}
+.pv-bar a{background:#fff;color:#0A0A0A;border-radius:6px;box-shadow:none}.pv-bar a:hover{background:#E6E6E6}
+.pv-lock{background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+.product-photo,.lc img,.monitor-row img{background:#fff;border:1px solid var(--line);border-radius:6px}
