@@ -42,3 +42,6 @@
 .plans-cy button.on em,.cy2 button.on em{background:#16a34a}
 .pr s,.pc2-pr s{opacity:.55;font-size:.5em;font-weight:500;margin-right:6px}
 .plan-yr{margin:-4px 0 12px;font-size:13px;opacity:.7}
+
+/* Selo de desconto sempre verde */
+.plans-cy em,.cy2 em,.pl2-cy em{background:#16a34a!important;color:#fff!important}
