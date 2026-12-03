@@ -355,7 +355,14 @@ const worker = {
           const fl = new Map(flRows.map((r) => [r.order_id, r.status])); const trk = new Map(flRows.map((r) => [r.order_id, r.tracking]));
           const cat = (await env.DB.prepare('SELECT published_item_id pid, source_item_id sid, source_price cost, picture FROM catalog WHERE merchant_id=?').bind(acct).all()).results as { pid: string; sid: string; cost: number; picture: string | null }[];
           const items = [];
-          for (const r of o.results.filter((x) => x.status === 'paid').slice(0, 15)) {
+          const paid = o.results.filter((x) => x.status === 'paid').slice(0, 15);
+          /* Foto real do anúncio no Mercado Livre (uma consulta por item distinto). */
+          const pics = new Map<string, string>();
+          await Promise.all([...new Set(paid.map((x) => x.order_items?.[0]?.item.id).filter(Boolean) as string[])].map(async (id) => {
+            const it = await mlGet<{ pictures?: { secure_url?: string }[]; secure_thumbnail?: string; thumbnail?: string }>(`/items/${id}`, token).catch(() => null);
+            const u = it?.pictures?.[0]?.secure_url ?? it?.secure_thumbnail ?? it?.thumbnail; if (u) pics.set(id, u);
+          }));
+          for (const r of paid) {
             const oi = r.order_items?.[0]; const c = cat.find((x) => x.pid === oi?.item.id);
             let ship: Record<string, string> | null = null;
             let track: { method: string | null; ship_id: number | null; ml_status: string | null; ml_substatus: string | null; code: string | null; eta: string | null; history: { status: string; at: string }[] } | null = null;
@@ -369,7 +376,7 @@ const worker = {
                 track = { method: sh.shipping_option?.name ?? null, ship_id: r.shipping.id ?? null, ml_status: sh.status ?? null, ml_substatus: sh.substatus ?? null, code: sh.tracking_number ?? null, eta: sh.shipping_option?.estimated_delivery_final?.date ?? sh.shipping_option?.estimated_delivery_time?.date ?? null, history: hl.filter((h) => h.status && h.date_created).map((h) => ({ status: String(h.status), at: String(h.date_created) })).slice(-12) };
               }
             }
-            items.push({ id: String(r.id), pack: r.pack_id ? String(r.pack_id) : null, buyer: r.buyer?.nickname ?? null, pay: r.payments?.[0]?.payment_method_id ?? null, unit: oi?.unit_price ?? null, picture: c?.picture ?? null, at: r.date_created, amount: r.total_amount, title: oi?.item.title ?? '', qty: oi?.quantity ?? 1, supplier_item: c ? `https://produto.mercadolivre.com.br/${c.sid.replace('MLB', 'MLB-')}` : null, cost: c ? c.cost * (oi?.quantity ?? 1) : null, ship, track, supplier_tracking: trk.get(String(r.id)) ?? null, status: fl.get(String(r.id)) ?? 'new' });
+            items.push({ id: String(r.id), pack: r.pack_id ? String(r.pack_id) : null, buyer: r.buyer?.nickname ?? null, pay: r.payments?.[0]?.payment_method_id ?? null, unit: oi?.unit_price ?? null, picture: (oi ? pics.get(oi.item.id) : null) ?? c?.picture ?? null, at: r.date_created, amount: r.total_amount, title: oi?.item.title ?? '', qty: oi?.quantity ?? 1, supplier_item: c ? `https://produto.mercadolivre.com.br/${c.sid.replace('MLB', 'MLB-')}` : null, cost: c ? c.cost * (oi?.quantity ?? 1) : null, ship, track, supplier_tracking: trk.get(String(r.id)) ?? null, status: fl.get(String(r.id)) ?? 'new' });
           }
           return json({ items });
         }

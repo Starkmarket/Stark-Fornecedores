@@ -186,7 +186,7 @@ function _api(p,b,m){var o={};if(b!==undefined||m){o.method=m||'POST';o.headers=
   function dt(x){return new Date(x).toLocaleDateString('pt-BR',{day:'numeric',month:'short',year:'numeric'})}
   function card(o){
    var s=o.ship,t=o.track,st=stage(o),code=o.supplier_tracking||(t&&t.code)||'',lb=label(o);
-   var img=o.picture?'<img class="rt-img" src="'+esc(String(o.picture).replace(/^http:/,'https:'))+'" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement(\'div\'),{className:\'rt-img\'}))">':'<div class="rt-img"></div>';
+   var img=o.picture?'<img class="rt-img" src="'+esc(String(o.picture).replace(/^http:/,'https:').replace(/-I\.jpg$/,'-O.jpg'))+'" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement(\'div\'),{className:\'rt-img\'}))">':'<div class="rt-img"></div>';
    var steps=['Pago','Encaminhado','A caminho','Entregue'];
    var bar='<div class="tl">'+steps.map(function(x,i){return '<div class="tp '+(i<=st?'on':'')+(i===st?' cur':'')+'"><i></i><span>'+x+'</span></div>'}).join('')+'</div>';
    var hist=t&&t.history&&t.history.length?'<div class="rt-ev">'+t.history.slice().reverse().map(function(h,i){return '<div class="rt-e'+(i===0?' on':'')+'"><i></i><div><b>'+esc(MLS[h.status]||h.status)+'</b><span>'+new Date(h.at).toLocaleString('pt-BR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+'</span></div></div>'}).join('')+'</div>':'';
