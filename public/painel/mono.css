@@ -434,3 +434,6 @@ body.pv .side{top:var(--pvt,76px)!important;height:calc(100vh - var(--pvt,76px))
 @media(max-width:700px){.pm-ml{display:none}.main .pm-search{flex-direction:row}.pm-search .btn{padding:0 18px}.main .pm-bar{padding:8px}.main .pm-sort{width:100%;overflow-x:auto}.main .pm-sort button{flex:1;white-space:nowrap;padding:0 10px}.main .pm-mg{width:100%;justify-content:space-between;padding:0 4px 2px}.main .pm-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 @media(max-width:380px){.main .pm-grid{grid-template-columns:1fr}}
 .main .mp-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.main .mp-top>div{min-width:0}
+/* faixa fixa atrás do aviso: o conteúdo rola por baixo dela, nunca por trás das bordas do aviso */
+body.pv::before{content:"";position:fixed;left:0;right:0;top:0;height:var(--pvt,76px);background:#fafafa;z-index:49;pointer-events:none}
+.pv-bar{z-index:50!important}
