@@ -227,8 +227,10 @@ var vb=document.getElementById('vb');v.addEventListener('timeupdate',function(){
 setTimeout(show,1200);
 fetch('/api/session',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).then(function(d){
  if(d&&d.account){var on=d.subscription&&d.subscription.active&&d.account.quiz_done;
-  v.innerHTML='<a class="va-in" href="'+(on?'/painel/':'/comecar/')+'">'+(on?'Meu painel':'Continuar cadastro')+'</a>'
-  if(on){var s=document.getElementById('planos');if(s)s.remove();var bb=document.getElementById('buy');if(bb){bb.href='/painel/';bb.innerHTML='Abrir meu painel <span aria-hidden="true">→</span>'}document.querySelectorAll('a[href="#planos"]').forEach(function(a){var li=a.closest('li');(li||a).remove()})}}
+  var qd=!!d.account.quiz_done,lb=on?'Meu painel':qd?'Escolher plano':'Continuar cadastro';
+  v.innerHTML='<a class="va-in" href="'+(on?'/painel/':'/comecar/')+'">'+lb+'</a>';
+  var bb=document.getElementById('buy');if(bb){bb.href=on?'/painel/':'/comecar/';bb.innerHTML=(on?'Abrir meu painel':qd?'Escolher meu plano':'Continuar meu cadastro')+' <span aria-hidden="true">→</span>'}
+  if(on){var s=document.getElementById('planos');if(s)s.remove();document.querySelectorAll('a[href="#planos"]').forEach(function(a){var li=a.closest('li');(li||a).remove()})}}
 }).catch(function(){}).then(show)})();
 </script>
 </body></html>
