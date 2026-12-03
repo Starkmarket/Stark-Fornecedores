@@ -175,8 +175,26 @@ window.starkFeatures = function (app) {
       ['Mix Barato', 'Calçados', 'Calçados e artigos esportivos de Nova Serrana, MG.', 'mix barato nova serrana'],
       ['Kaisan', 'Moda', 'Moda fitness, praia e lingerie, com fábrica própria.', 'kaisan moda fitness'],
       ['Imagem Folheados', 'Joias', 'Semijoias folheadas a ouro e prata para revenda.', 'imagem folheados'],
+      ['Xtreme Atacado', 'Moda', 'Roupas e acessórios de moda no atacado.', ''],
+      ['Racy Modas', 'Moda', 'Moda fitness e feminina, de fábrica própria.', ''],
+      ['Grandes Grifes', 'Moda', 'Programa de dropshipping de grifes, com mais de 7.000 produtos.', ''],
+      ['Importados de Grife', 'Moda', 'Moda e acessórios no estilo de grife, a preços acessíveis.', ''],
+      ['Loja Rosa Tropical', 'Moda', 'Moda praia em dropshipping.', ''],
+      ['Atacado Barato', 'Calçados', 'Tênis esportivos e moda casual, de Nova Serrana, MG.', ''],
+      ['Revenda de Calçados', 'Calçados', 'Mais de 20.000 pares de calçados em estoque.', ''],
+      ['Empório Bags', 'Acessórios', 'Bolsas femininas, com estoque próprio.', ''],
+      ['Relógio Store', 'Acessórios', 'Relógios no atacado e em dropshipping.', ''],
+      ['Sinta Paris', 'Beleza', 'Perfumes inspirados, com mais de 1.500 fragrâncias.', ''],
+      ['BioVittas', 'Saúde', 'Fabricante de suplementos encapsulados e produtos naturais.', ''],
+      ['Santíssima Mãe', 'Religiosos', 'Artigos religiosos católicos, de Aparecida, SP.', ''],
+      ['All Nations', 'Eletrônicos', 'Distribuidora de informática e eletrônicos, com centros no ES e SC.', ''],
+      ['Feira da Madrugada SP', 'Variedades', 'Variedade de produtos, com frete grátis acima de certo valor.', ''],
+      ['Loja Dinka', 'Variedades', 'Vários nichos, de São Paulo.', ''],
+      ['Alpha Star Imports', 'Variedades', 'Fornecedor nacional de vários nichos, de São Paulo.', ''],
       ['Lojão do MDF', 'Casa', 'Itens decorativos e personalizados em MDF.', 'lojao do mdf']
     ];
+    var CATS = (function () { var c = {}; NAT.forEach(function (s) { c[s[1]] = 1; }); return Object.keys(c).sort(function (a, b) { return a.localeCompare(b, 'pt-BR'); }); })();
+    var MLQ = { 'Moda': 'roupas femininas', 'Beleza': 'cosméticos', 'Eletrônicos': 'fones bluetooth', 'Casa': 'casa e cozinha', 'Pet e infantil': 'pet shop', 'Calçados': 'tênis', 'Acessórios': 'acessórios celular', 'Joias': 'semijoias', 'Saúde': 'suplementos', 'Religiosos': 'artigos religiosos', 'Variedades': 'utilidades domésticas' };
     var items = [], mine = {}, pool = {}, tab = 'l', cat = '', q = '', so = 'new', dnich = '';
     m.innerHTML = '<div class="mp-top"><div><h1 class="mp-h">Meus fornecedores</h1><p class="mp-sub">Guarde quem vende para você e encontre novos fornecedores.</p></div><button class="btn" id="sp-new" type="button">Adicionar</button></div>' +
       '<div class="sp-add" id="sp-add"><div class="sp-in"><form id="sp-f" class="sp-form"><div class="sp-g"><label>Nome<input class="f" name="name" maxlength="80" required placeholder="Ex.: Casa Útil Atacado"></label><label>WhatsApp ou e-mail<input class="f" name="contact" maxlength="120" placeholder="(11) 90000-0000"></label><label>Site ou link<input class="f" name="link" maxlength="300" placeholder="https://"></label></div>' +
@@ -188,18 +206,19 @@ window.starkFeatures = function (app) {
       '<div class="pf-plat mp-st"><select id="sp-c" aria-label="Categoria"><option value="">Todas as categorias</option></select>' + CHV + '</div>' +
       '<div class="pf-sort"><span>Ordenar</span><select id="sp-o" aria-label="Ordenar"><option value="new">Mais recentes</option><option value="az">Nome A–Z</option><option value="lead">Menor prazo</option></select>' + CHV + '</div></div>' +
       '<div id="sp-list" class="mp-list"><div class="empty">Carregando...</div></div></div>' +
-      '<div id="sp-pd" hidden><div class="pf-bar mp-bar"><form class="pf-q" id="sp-dq" style="margin:0">' + SRC + '<input name="q" minlength="2" maxlength="60" placeholder="Pesquise um nicho: pet shop, fones…" aria-label="Nicho" autocomplete="off"></form>' +
-      '<div class="pf-plat mp-st"><select id="sp-dn" aria-label="Nicho"><option value="">Populares</option>' + DN.map(function (n) { return '<option>' + esc(n) + '</option>'; }).join('') + '</select>' + CHV + '</div></div>' +
-      '<h3 class="sp-h">Fornecedores nacionais</h3><p class="sp-hint">Plataformas e distribuidores que vendem em dropshipping ou atacado. Confira condições no site antes de fechar.</p><div id="sp-sg" class="sp-dg"></div>' +
-      '<h3 class="sp-h">Vendedores verificados do Mercado Livre</h3><p class="sp-hint">MercadoLíder, 95%+ de avaliações positivas e 500+ vendas.</p><div id="sp-dg" class="sp-dg"></div></div>';
+      '<div id="sp-pd" hidden><div class="pf-bar mp-bar"><label class="pf-q">' + SRC + '<input id="sp-dq" type="search" maxlength="60" placeholder="Buscar fornecedor ou nicho" aria-label="Buscar fornecedor" autocomplete="off"></label>' +
+      '<div class="pf-plat mp-st"><select id="sp-dn" aria-label="Categoria"><option value="">Todas as categorias</option>' + CATS.map(function (n) { return '<option>' + esc(n) + '</option>'; }).join('') + '</select>' + CHV + '</div>' +
+      '<div class="pf-sort"><span>Origem</span><select id="sp-do" aria-label="Origem"><option value="">Todas</option><option value="n">Nacionais</option><option value="m">Mercado Livre</option></select>' + CHV + '</div></div>' +
+      '<section id="sp-sn"><h3 class="sp-h">Fornecedores nacionais <em id="sp-nc"></em></h3><p class="sp-hint">Distribuidores e fábricas que vendem em dropshipping ou atacado. Confira as condições com o fornecedor antes de fechar.</p><div id="sp-sg" class="sp-dg"></div></section>' +
+      '<section id="sp-sm"><h3 class="sp-h">Vendedores do Mercado Livre <em id="sp-mc"></em></h3><p class="sp-hint">Só vendedores verificados: MercadoLíder, 95%+ de avaliações positivas e 500+ vendas.</p><div id="sp-dg" class="sp-dg"></div></section></div>';
     var list = m.querySelector('#sp-list'), dg = m.querySelector('#sp-dg'), sg = m.querySelector('#sp-sg'), add = m.querySelector('#sp-add'), form = m.querySelector('#sp-f'), tabs = m.querySelector('.sp-tabs'), ind = m.querySelector('#sp-ind');
-    ['#sp-c', '#sp-o', '#sp-dn'].forEach(function (s) { window.starkDd(m.querySelector(s), m); });
+    ['#sp-c', '#sp-o', '#sp-dn', '#sp-do'].forEach(function (s) { window.starkDd(m.querySelector(s), m); });
     function moveInd() { var b = tabs.querySelector('.on'); if (b) { ind.style.width = b.offsetWidth + 'px'; ind.style.transform = 'translateX(' + b.offsetLeft + 'px)'; } }
     function setAdd(o) { add.classList.toggle('open', o); if (o) setTimeout(function () { form.elements.name.focus(); }, 250); }
     m.querySelector('#sp-new').onclick = function () { if (tab !== 'l') showTab('l'); setAdd(!add.classList.contains('open')); };
     m.querySelector('#sp-cx').onclick = function () { setAdd(false); };
     m.querySelector('#sp-mb').onclick = function () { var ex = m.querySelector('#sp-ex'), o = !ex.classList.contains('open'); ex.classList.toggle('open', o); this.setAttribute('aria-expanded', o); };
-    function showTab(t) { tab = t; tabs.querySelectorAll('[data-t]').forEach(function (b) { b.classList.toggle('on', b.dataset.t === t); }); m.querySelector('#sp-pl').hidden = t !== 'l'; m.querySelector('#sp-pd').hidden = t !== 'd'; moveInd(); if (t === 'd' && !dg.dataset.ok) { dg.dataset.ok = 1; loadDir(DN.slice(0, 4)); } }
+    function showTab(t) { tab = t; tabs.querySelectorAll('[data-t]').forEach(function (b) { b.classList.toggle('on', b.dataset.t === t); }); m.querySelector('#sp-pl').hidden = t !== 'l'; m.querySelector('#sp-pd').hidden = t !== 'd'; moveInd(); if (t === 'd') { drawNat(); if (!dg.dataset.ok) { dg.dataset.ok = 1; mlRun(); } } }
     tabs.onclick = function (e) { var b = e.target.closest('[data-t]'); if (b) showTab(b.dataset.t); };
     setTimeout(moveInd, 60); window.addEventListener('resize', moveInd);
     function link(c) { var wa = String(c).replace(/\D/g, ''); return c.indexOf('@') > -1 ? 'mailto:' + c : (wa.length >= 10 ? 'https://wa.me/' + (wa.length <= 11 ? '55' : '') + wa : ''); }
@@ -224,23 +243,29 @@ window.starkFeatures = function (app) {
       b.disabled = true; try { await api('/api/my-suppliers/' + b.dataset.d, undefined, 'DELETE'); toast('Fornecedor removido'); await load(); } catch (er) { toast(er.message); b.disabled = false; } };
     form.onsubmit = async function (e) { e.preventDefault(); var b = form.querySelector('[type=submit]'); b.disabled = true; try { var f = form.elements; await api('/api/my-suppliers', { name: f.name.value, contact: f.contact.value, link: f.link.value, category: f.category.value, lead_days: f.lead_days.value, note: f.note.value }); form.reset(); setAdd(false); toast('Fornecedor adicionado'); await load(); } catch (er) { toast(er.message); } finally { b.disabled = false; } };
     function drawNat() {
-      var k = (m.querySelector('#sp-dq').elements.q.value.trim() || m.querySelector('#sp-dn').value).toLowerCase(), w = k.split(/\s+/).filter(Boolean);
-      var f = NAT.map(function (s, i) { return { s: s, i: i }; }).filter(function (o) { var h = (o.s[0] + ' ' + o.s[1] + ' ' + o.s[2]).toLowerCase(); return w.every(function (t) { return h.indexOf(t) > -1; }); });
-      sg.innerHTML = f.length ? f.map(function (o, j) { var s = o.s, on = mine[s[0]]; return '<article class="sp-d" style="animation-delay:' + Math.min(j, 8) * 40 + 'ms"><div class="sp-t"><b>' + esc(s[0]) + '</b><span class="chip">' + esc(s[1]) + '</span></div>' + (s[4] ? '<span class="sp-v">Integra com Mercado Livre</span>' : '') + '<p class="sp-nt" style="margin:0">' + esc(s[2]) + '</p><div class="sp-bt"><button type="button" class="btn ' + (on ? 'btn--ghost' : '') + '" data-n="' + o.i + '"' + (on ? ' disabled' : '') + '>' + (on ? 'Na lista' : 'Adicionar') + '</button></div></article>'; }).join('') : '<div class="mp-empty"><b>Nenhum fornecedor nacional</b><p>Tente outro nicho.</p></div>';
+      var q = m.querySelector('#sp-dq').value.trim().toLowerCase(), c = m.querySelector('#sp-dn').value, w = q.split(/\s+/).filter(Boolean), o = m.querySelector('#sp-do').value;
+      m.querySelector('#sp-sn').hidden = o === 'm'; m.querySelector('#sp-sm').hidden = o === 'n';
+      var f = NAT.map(function (s, i) { return { s: s, i: i }; }).filter(function (x) { var h = (x.s[0] + ' ' + x.s[1] + ' ' + x.s[2]).toLowerCase(); return (!c || x.s[1] === c) && w.every(function (t) { return h.indexOf(t) > -1; }); });
+      m.querySelector('#sp-nc').textContent = f.length;
+      sg.innerHTML = f.length ? f.map(function (x, j) { var s = x.s, on = mine[s[0]]; return '<article class="sp-d" style="animation-delay:' + Math.min(j, 8) * 40 + 'ms"><div class="sp-t"><b>' + esc(s[0]) + '</b><span class="chip">' + esc(s[1]) + '</span></div>' + (s[4] ? '<span class="sp-v">Integra com Mercado Livre</span>' : '') + '<p class="sp-nt" style="margin:0">' + esc(s[2]) + '</p><div class="sp-bt"><button type="button" class="btn ' + (on ? 'btn--ghost' : '') + '" data-n="' + x.i + '"' + (on ? ' disabled' : '') + '>' + (on ? 'Na sua lista ✓' : 'Adicionar à lista') + '</button></div></article>'; }).join('') : '<div class="mp-empty"><b>Nenhum fornecedor encontrado</b><p>Tente outra busca ou categoria.</p></div>';
     }
     sg.onclick = async function (e) { var b = e.target.closest('[data-n]'); if (!b) return; var s = NAT[b.dataset.n]; b.disabled = true; b.textContent = '...';
-      try { await api('/api/my-suppliers', { name: s[0], contact: '', link: 'https://lista.mercadolivre.com.br/' + encodeURIComponent(s[0].replace(/\s*\(.*\)/, '').replace(/\s+/g, '-').toLowerCase()), category: s[1], lead_days: '', note: s[2] }); mine[s[0]] = 1; b.textContent = 'Adicionado ✓'; b.classList.add('btn--ghost'); toast('Adicionado à sua lista'); await load(); } catch (er) { toast(er.message); b.disabled = false; b.textContent = 'Adicionar'; } };
+      try { await api('/api/my-suppliers', { name: s[0], contact: '', link: 'https://lista.mercadolivre.com.br/' + encodeURIComponent(s[0].replace(/\s*\(.*\)/, '').replace(/\s+/g, '-').toLowerCase()), category: s[1], lead_days: '', note: s[2] }); mine[s[0]] = 1; b.textContent = 'Na sua lista ✓'; b.classList.add('btn--ghost'); toast('Adicionado à sua lista'); await load(); } catch (er) { toast(er.message); b.disabled = false; b.textContent = 'Adicionar à lista'; } };
     function drawDir() {
       var all = Object.keys(pool).map(function (k) { return pool[k]; }).sort(function (a, b) { return b.score - a.score; });
+      m.querySelector('#sp-mc').textContent = all.length || '';
       dg.innerHTML = all.length ? all.map(function (s, i) { var on = mine[s.nickname]; return '<article class="sp-d" style="animation-delay:' + Math.min(i, 8) * 40 + 'ms"><div class="sp-t"><b>' + esc(s.nickname) + '</b></div><span class="sp-v">' + esc(LVL[s.level] || 'Vendedor verificado') + '</span><div class="sp-m"><span>' + (s.positive * 100).toFixed(1).replace('.', ',') + '% positivas</span><span>' + s.completed.toLocaleString('pt-BR') + ' vendas</span></div><button type="button" class="btn ' + (on ? 'btn--ghost' : '') + '" data-c="' + esc(s.seller_id) + '"' + (on ? ' disabled' : '') + '>' + (on ? 'Na sua lista' : 'Adicionar à lista') + '</button></article>'; }).join('') : '<div class="mp-empty"><b>Nenhum fornecedor encontrado</b><p>Tente outro nicho.</p></div>';
     }
     function fetchQ(s) { var key = 'sdir:' + s.toLowerCase(), c = null; try { c = JSON.parse(sessionStorage.getItem(key)); } catch (e) {} if (c) return Promise.resolve(c); return api('/api/suppliers?q=' + encodeURIComponent(s)).then(function (d) { var r = d.suppliers || []; try { sessionStorage.setItem(key, JSON.stringify(r)); } catch (e) {} return r; }); }
     async function loadDir(qs) { dg.innerHTML = '<div class="empty">Buscando fornecedores...</div>'; pool = {};
       var res = await Promise.all(qs.map(function (s) { return fetchQ(s).catch(function (e) { return e; }); })); if (!dg.isConnected) return;
       var err = null; res.forEach(function (r) { if (r instanceof Error) err = r; else r.forEach(function (s) { pool[s.seller_id] = s; }); });
-      if (!Object.keys(pool).length && err) return failure(dg, err); drawDir(); }
-    m.querySelector('#sp-dn').onchange = function () { m.querySelector('#sp-dq').elements.q.value = ''; drawNat(); loadDir(this.value ? [this.value] : DN.slice(0, 4)); };
-    m.querySelector('#sp-dq').onsubmit = function (e) { e.preventDefault(); var s = this.elements.q.value.trim(); if (s.length < 2) return; var sn = m.querySelector('#sp-dn'); sn.value = ''; if (sn._refresh) sn._refresh(); drawNat(); loadDir([s]); };
+      if (!Object.keys(pool).length && err) { m.querySelector('#sp-mc').textContent = ''; dg.innerHTML = '<div class="mp-empty"><b>Vendedores do Mercado Livre indisponíveis agora</b><p>Eles aparecem aqui assim que a conexão com o Mercado Livre estiver ativa. Enquanto isso, use os fornecedores nacionais.</p></div>'; return; } drawDir(); }
+    var dtm = null;
+    function mlRun() { var q = m.querySelector('#sp-dq').value.trim(), c = m.querySelector('#sp-dn').value; if (m.querySelector('#sp-do').value === 'n') return; loadDir(q.length >= 2 ? [q] : c ? [MLQ[c] || c] : DN.slice(0, 4)); }
+    m.querySelector('#sp-dn').onchange = function () { drawNat(); if (dg.dataset.ok) mlRun(); };
+    m.querySelector('#sp-do').onchange = function () { drawNat(); if (this.value !== 'n' && !dg.dataset.ok) { dg.dataset.ok = 1; mlRun(); } };
+    m.querySelector('#sp-dq').oninput = function () { drawNat(); clearTimeout(dtm); dtm = setTimeout(function () { if (dg.dataset.ok) mlRun(); }, 600); };
     dg.onclick = async function (e) { var b = e.target.closest('[data-c]'); if (!b) return; var s = pool[b.dataset.c]; if (!s) return; b.disabled = true; b.textContent = 'Adicionando...';
       try { await api('/api/my-suppliers', { name: s.nickname, contact: '', link: 'https://www.mercadolivre.com.br/perfil/' + encodeURIComponent(s.nickname), category: 'Mercado Livre', lead_days: '', note: (LVL[s.level] || 'Vendedor') + ' · ' + (s.positive * 100).toFixed(1) + '% positivas · ' + s.completed + ' vendas' }); mine[s.nickname] = 1; toast('Adicionado à sua lista'); await load(); }
       catch (er) { toast(er.message); b.disabled = false; b.textContent = 'Adicionar à lista'; } };
