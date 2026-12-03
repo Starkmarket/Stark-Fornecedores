@@ -581,3 +581,20 @@ html[data-th=dark] .rf-x{color:#A8A8A3!important}html[data-th=dark] .rf-x:hover{
 html[data-th=dark] .rf-panel .rf-st div{background:none!important;border:0!important}
 html[data-th=dark] .acs .acr{background:#222221!important}
 html[data-th=dark] .pl2-c.dk{border-color:#353533!important}
+
+/* assistente (escuro) */
+html[data-th=dark] .bt-fab .bt{background:#1D1D1C!important;border-color:#353533!important}
+html[data-th=dark] .bt-fab .bt-h{background:#262625!important;color:#FDFDFC!important;border-color:#353533!important}
+html[data-th=dark] .bt-fab .bt-h b{color:#FDFDFC!important}html[data-th=dark] .bt-fab .bt-h small{color:#A8A8A3!important}
+html[data-th=dark] .bt-fab .bt-x{color:#A8A8A3!important}html[data-th=dark] .bt-fab .bt-x:hover{background:#353533!important;color:#fff!important}
+html[data-th=dark] .bt-fab .bt-b{background:#1D1D1C!important}
+html[data-th=dark] .bt-fab .bt-m.bot>div:first-child{background:#2A2A29!important;border:1px solid #353533!important;color:#ECECE8!important}
+html[data-th=dark] .bt-fab .bt-m.me>div:first-child{background:#2563EB!important;color:#fff!important}
+html[data-th=dark] .bt-fab .bt-c,html[data-th=dark] .bt-fab .bt-f{background:#1D1D1C!important}
+html[data-th=dark] .bt-fab .bt-c button{background:#262625!important;border-color:#3A3A38!important;color:#C8C8C3!important}
+html[data-th=dark] .bt-fab .bt-c button:hover{border-color:#6C9BFF!important;color:#9DB9FF!important;background:#232B3D!important}
+html[data-th=dark] .bt-fab .bt-f input{background:#262625!important;border-color:#3A3A38!important;color:#FDFDFC!important}
+html[data-th=dark] .bt-fab .bt-f input::placeholder{color:#8A8A85}
+html[data-th=dark] .bt-fab .bt-f input:focus{border-color:#6C9BFF!important}
+html[data-th=dark] .bt-fab .bt-go{background:#2A2A29!important;border-color:#3A3A38!important;color:#9DB9FF!important}
+html[data-th=dark] .bt-fab .bt-f button{background:#2563EB!important;color:#fff!important}html[data-th=dark] .bt-fab .bt-f button svg{stroke:#fff!important}html[data-th=dark] .bt-fab .bt-f button:hover{background:#1D4ED8!important}
