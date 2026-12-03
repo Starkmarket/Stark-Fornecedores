@@ -512,3 +512,5 @@ html[data-th=dark] .side .grp>span{color:#8E8E89!important;font-weight:500}
 html[data-th=dark] .side{border-right-color:#232322}
 html[data-th=dark] .side a,html[data-th=dark] .side .grp>span,html[data-th=dark] .side .acct{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif!important;font-size:14px;letter-spacing:0}
 html[data-th=dark] .side .grp>span{font-size:13px}
+html[data-th=dark] .acr,html[data-th=dark] .acr2{background:#222221!important;border-color:#353533!important}html[data-th=dark] .acr{background-image:none!important}
+html[data-th=dark] .acr-i{background:linear-gradient(135deg,#6C9BFF,#2F6FED 55%,#D95BAE)!important}html[data-th=dark] .acr-i svg{stroke:#fff!important}html[data-th=dark] .acr2-i{background:rgba(108,155,255,.18)!important;color:#8FB0FF!important}html[data-th=dark] .acr2 svg{stroke:#8FB0FF!important}

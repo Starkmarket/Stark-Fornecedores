@@ -737,3 +737,19 @@ body.pv::before{content:"";position:fixed;left:0;right:0;top:0;height:var(--pvt,
 @keyframes ap2r{from{stroke-dashoffset:88}to{stroke-dashoffset:0}}
 @keyframes ap2in{from{opacity:0;transform:translateY(8px)}}
 @media(prefers-reduced-motion:reduce){.ap2-top3,.ap2-run,.ap2-empty{animation:none}}
+
+/* ===== Cartões fixos acima do perfil: pilha que se abre ao passar o mouse ===== */
+.side .acw{width:auto;padding:10px 12px 14px;margin-top:8px}
+.acs{position:relative;height:58px;margin-bottom:12px}
+.acs .acr{position:absolute!important;inset:auto 0 0 0!important;width:auto!important;min-height:0!important;height:58px;padding:0 14px!important;display:flex;align-items:center;opacity:1!important;visibility:visible!important;transform:none!important;z-index:3;border-radius:12px;box-shadow:none!important;transition:border-color .2s;animation:none}
+.acs .acr-t{flex:1;padding-right:46px}.acs .acr-t b{font-size:13px}.acs .acr-t small{font-size:11.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.acs .acr-i{width:52px}.acs .acr-i svg{width:20px;height:20px}
+.acr2{position:absolute;inset:auto 6px 0 6px;height:58px;display:flex;align-items:center;gap:10px;padding:0 12px;border:1px solid #2a2a2e;border-radius:12px;background:#101012;color:#fff!important;text-decoration:none;z-index:1;opacity:.55;transform:translateY(-8px) scale(.94);transform-origin:bottom;transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .25s}
+.acr2 .acr-t{padding:0;min-width:0}.acr2 .acr-t b{color:#fff!important;font-size:13px}.acr2 .acr-t small{color:rgba(255,255,255,.6)!important;font-size:11.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acr2-i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:rgba(108,155,255,.18);color:#8FB0FF}
+.acs:hover .acr2,.acs:focus-within .acr2{opacity:1;transform:translateY(-66px) scale(1);z-index:2}
+.acs:hover .acr{border-color:#3a3a40}
+.acw.mo .acs{visibility:hidden}
+@media(prefers-reduced-motion:reduce){.acr2{transition:none}}
+.acs .acr-t b{white-space:nowrap}.acs .acr-t{padding-right:40px}.acs .acr-i{width:44px}
+.acr2{inset:auto 0 0 0;transform:translateY(-8px) scale(.95)}
