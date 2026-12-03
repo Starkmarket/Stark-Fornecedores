@@ -340,6 +340,53 @@ const worker = {
           } catch { /* tabela ausente ou falha opcional: não bloqueia a importação */ }
           return json({ id, sale_price: sale });
         }
+        /* Anúncios que o lojista já tem no Mercado Livre e ainda não estão no painel. */
+        if (p === '/api/store/items' && req.method === 'GET') {
+          const conn = await mlConn(env, acct);
+          if (!conn) return json({ error: 'Conecte sua conta do Mercado Livre para ver seus anúncios.' }, 400);
+          const token = await merchantToken(env, acct);
+          const ids: string[] = [];
+          for (let off = 0; off < 100; off += 50) {
+            const r = await mlGet<{ results?: string[]; paging?: { total?: number } }>(`/users/${conn.ml_user_id}/items/search?status=active&limit=50&offset=${off}`, token);
+            ids.push(...(r.results ?? []));
+            if ((r.results?.length ?? 0) < 50) break;
+          }
+          const have = new Set<string>();
+          for (const r of (await env.DB.prepare('SELECT source_item_id, published_item_id FROM catalog WHERE merchant_id=?').bind(acct).all<{ source_item_id: string; published_item_id: string | null }>()).results) { have.add(r.source_item_id); if (r.published_item_id) have.add(r.published_item_id); }
+          const items: { id: string; title: string; price: number; thumbnail: string; permalink: string; available_quantity: number; in_panel: boolean }[] = [];
+          for (let i = 0; i < ids.length; i += 20) {
+            const chunk = await mlGet<{ code: number; body: { id: string; title: string; price: number; thumbnail: string; permalink: string; available_quantity: number } }[]>(`/items?ids=${ids.slice(i, i + 20).join(',')}&attributes=id,title,price,thumbnail,permalink,available_quantity`, token);
+            for (const c of chunk) if (c.code === 200 && c.body) items.push({ ...c.body, thumbnail: String(c.body.thumbnail || '').replace(/^http:/, 'https:'), in_panel: have.has(c.body.id) });
+          }
+          return json({ items, nickname: conn.nickname });
+        }
+        if (p === '/api/store/import' && req.method === 'POST') {
+          const { item_ids } = (await req.json()) as { item_ids?: string[] };
+          const list = Array.from(new Set((item_ids ?? []).filter((x) => /^MLB\d+$/.test(String(x))))).slice(0, 50);
+          if (!list.length) return json({ error: 'Selecione ao menos um anúncio' }, 400);
+          const conn = await mlConn(env, acct);
+          if (!conn) return json({ error: 'Conecte sua conta do Mercado Livre' }, 400);
+          const sub = await getSub(env, acct); const plan = planById(sub!.plan);
+          const have = (await env.DB.prepare('SELECT COUNT(*) n FROM catalog WHERE merchant_id=?').bind(acct).first<{ n: number }>())?.n ?? 0;
+          let room = plan?.max_products ? Math.max(0, plan.max_products - have) : 50;
+          if (room <= 0) return json({ error: `Seu plano permite ${plan?.max_products} produtos. Faça upgrade para importar mais.` }, 403);
+          const token = await merchantToken(env, acct);
+          let imported = 0, skipped = 0, failed = 0;
+          for (const item_id of list) {
+            if (room <= 0) { skipped++; continue; }
+            const dup = await env.DB.prepare('SELECT 1 x FROM catalog WHERE merchant_id=? AND (source_item_id=? OR published_item_id=?)').bind(acct, item_id, item_id).first();
+            if (dup) { skipped++; continue; }
+            try {
+              const item = await mlGet<{ id: string; title: string; price: number; thumbnail: string; seller_id: number; pictures?: { secure_url: string }[] }>(`/items/${item_id}`, token);
+              if (String(item.seller_id) !== String(conn.ml_user_id)) { failed++; continue; }
+              const desc = await mlGet<{ plain_text?: string }>(`/items/${item_id}/description`, token).catch(() => ({ plain_text: '' }));
+              await env.DB.prepare('INSERT INTO catalog (id,merchant_id,source_item_id,source_seller_id,title,source_price,sale_price,picture,description,pictures,status,published_item_id,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)')
+                .bind(crypto.randomUUID(), acct, item.id, String(item.seller_id), item.title, item.price, item.price, item.pictures?.[0]?.secure_url ?? item.thumbnail, desc.plain_text ?? '', JSON.stringify((item.pictures ?? []).slice(0, 6).map((x) => x.secure_url)), 'published', item.id, Date.now()).run();
+              imported++; room--;
+            } catch (e) { failed++; console.error('[dropship] importar da loja', e instanceof Error ? e.message : e); }
+          }
+          return json({ imported, skipped, failed });
+        }
         if (p === '/api/catalog' && req.method === 'GET') return json({ items: (await env.DB.prepare('SELECT id,source_item_id,title,description,source_price,sale_price,picture,status,published_item_id FROM catalog WHERE merchant_id=? ORDER BY created_at DESC LIMIT 200').bind(acct).all()).results });
         const edit = p.match(/^\/api\/catalog\/([\w-]+)$/);
         if (edit && req.method === 'PATCH') {
