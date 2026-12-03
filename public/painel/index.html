@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="/painel/operations.css">
 <link rel="stylesheet" href="/painel/theme.css">
 <link rel="stylesheet" href="/stripe-ui.css?v=1">
-<link rel="stylesheet" href="/painel/mono.css?v=10">
+<link rel="stylesheet" href="/painel/mono.css?v=11">
 <link rel="stylesheet" href="/painel/dark.css?v=14">
 <style>
 body{font-family:Inter,"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -84,15 +84,15 @@ function _api(p,b,m){var o={};if(b!==undefined||m){o.method=m||'POST';o.headers=
      +'<div class="am-sub am-ths" role="menu"><div class="am-l">Tema</div>'+[['auto','Sistema',P.sys],['light','Claro',P.sun],['dark','Escuro',P.moon]].map(function(m){return '<button type="button" class="am-i" data-m="'+m[0]+'">'+ic(m[2])+m[1]+(m[0]===mode?ck:'')+'</button>'}).join('')+'<div class="am-s"></div><div class="am-l">Fundo do painel</div><div class="am-bg">'+['none','azul','aurora','poente'].map(function(b){return '<button type="button" data-b="'+b+'" class="'+(b===bg?'on':'')+'" aria-label="Fundo '+b+'"><i class="ap-sw" data-pbg="'+(b==='none'?'x':b)+'"></i></button>'}).join('')+'</div></div></div>';
    }
    document.body.appendChild(mn);
-   function open(v){if(v){draw();var r=acw.querySelector('.acct').getBoundingClientRect();mn.style.left=Math.max(8,r.left-4)+'px';mn.style.bottom=(innerHeight-r.top+8)+'px';mn.hidden=false;requestAnimationFrame(function(){mn.classList.add('in')});acw.classList.add('mo')}else{mn.classList.remove('in','sub','acs');acw.classList.remove('mo');setTimeout(function(){if(!mn.classList.contains('in'))mn.hidden=true},180)}}
+   function open(v){if(v){draw();var r=acw.querySelector('.acct').getBoundingClientRect();mn.style.left=Math.max(8,r.left-4)+'px';mn.style.bottom=(innerHeight-r.top+8)+'px';mn.hidden=false;requestAnimationFrame(function(){mn.classList.add('in')});acw.classList.add('mo')}else{mn.classList.remove('in','sub','aac');acw.classList.remove('mo');setTimeout(function(){if(!mn.classList.contains('in'))mn.hidden=true},180)}}
    acw.querySelector('.acct').onclick=function(e){e.preventDefault();open(mn.hidden||!mn.classList.contains('in'))};
    mn.onclick=function(e){
     var t=e.target;
     e.stopPropagation();
-    if(t.closest('.am-hb')){mn.classList.remove('sub');mn.classList.toggle('acs');return}
+    if(t.closest('.am-hb')){mn.classList.remove('sub');mn.classList.toggle('aac');return}
     if(t.closest('#am-add')){bye().then(function(){location.href='/entrar/'});return}
     if(t.closest('[data-ac]')){var em=t.closest('[data-ac]').dataset.ac;if(em===acc.email){open(false)}else bye().then(function(){location.href='/entrar/?email='+encodeURIComponent(em)});return}
-    if(t.closest('.am-ap')){mn.classList.remove('acs');mn.classList.toggle('sub');return}
+    if(t.closest('.am-ap')){mn.classList.remove('aac');mn.classList.toggle('sub');return}
     var m=t.closest('[data-m]'),b=t.closest('[data-b]');
     if(m){window.starkTheme.set({mode:m.dataset.m});var s=mn.classList.contains('sub');draw();if(s)mn.classList.add('sub');return}
     if(b){window.starkTheme.set({bg:b.dataset.b});draw();mn.classList.add('sub');return}
