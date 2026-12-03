@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Painel · Stark Drop</title><meta name="theme-color" content="#FAFAFA"><script src="/painel/theme.js?v=2"></script><link rel="icon" href="/favicon.png">
+<title>Painel · Stark Drop</title><meta name="theme-color" content="#0B0B0C"><script src="/painel/theme.js?v=3"></script><link rel="icon" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="/guard.js"></script>
@@ -74,7 +74,7 @@ function _api(p,b,m){var o={};if(b!==undefined||m){o.method=m||'POST';o.headers=
     return l}
    function bye(){return api('/api/logout',{}).catch(function(){})}
    function draw(){
-    var t=window.starkTheme.read(),mode=t.mode||'light',bg=t.bg||'none',ck='<svg class="am-ck" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+    var t=window.starkTheme.read(),mode=t.mode||'dark',bg=t.bg||'none',ck='<svg class="am-ck" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
     mn.innerHTML='<div class="am-p" role="menu"><button type="button" class="am-h am-hb" aria-haspopup="true"><i>'+esc(ini(acc.name||acc.email))+'</i><span><b>'+esc(acc.name||'Minha conta')+'</b><small>'+esc(acc.email||'')+'</small></span>'+ic(P.chev)+'</button>'
      +'<div class="am-s"></div><a class="am-i" href="#conta" role="menuitem">'+ic(P.user)+'Minha conta</a><a class="am-i" href="#configuracoes" role="menuitem">'+ic(P.gear)+'Configurações</a><a class="am-i" href="#indique" role="menuitem">'+ic(P.gift)+'Indique e ganhe</a>'
      +'<button type="button" class="am-i am-ap'+(mn.classList.contains('sub')?' on':'')+'" aria-haspopup="true">'+ic(P.half)+'Aparência'+ic(P.chev)+'</button>'

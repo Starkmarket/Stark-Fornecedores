@@ -6,7 +6,7 @@
   function write(o) { try { localStorage.setItem(K, JSON.stringify(o)); } catch (e) {} }
   function dark(m) { return m === 'dark'; }
   function apply() {
-    var s = read(), d = dark(s.mode || 'light'), b = s.bg || 'none';
+    var s = read(), d = dark(s.mode || 'dark'), b = s.bg || 'none';
     root.setAttribute('data-th', d ? 'dark' : 'light');
     root.removeAttribute('data-pbg');
     var mt = document.querySelector('meta[name=theme-color]'); if (mt) mt.content = d ? '#0B0B0C' : '#FAFAFA';
@@ -20,7 +20,7 @@
   window.starkTheme = {
     set: set, read: read,
     render: function (el) {
-      var s = read(), mode = s.mode || 'light', bg = s.bg || 'none';
+      var s = read(), mode = s.mode || 'dark', bg = s.bg || 'none';
       el.innerHTML = '<section class="ap"><div class="ap-h"><b>Aparência</b><span>Escolha o modo do painel. Fica salvo neste aparelho.</span></div>' +
         '<div class="ap-l">Modo</div><div class="ap-m" role="radiogroup" aria-label="Modo">' + [['light', 'Claro', SUN], ['dark', 'Escuro', MOON]].map(function (m) { return '<button type="button" role="radio" aria-checked="' + (m[0] === mode) + '" class="' + (m[0] === mode ? 'on' : '') + '" data-m="' + m[0] + '">' + m[2] + m[1] + '</button>'; }).join('') + '</div>' +
         '</section>';
