@@ -558,3 +558,13 @@ body.pv::before{content:"";position:fixed;left:0;right:0;top:0;height:var(--pvt,
 @media(max-width:960px){.pl2{grid-template-columns:1fr;max-width:520px}.pl2-ld{min-height:0}}
 @media(prefers-reduced-motion:reduce){.pl2-c,.pl2-c li{animation:none}}
 @media(max-width:640px){.pl2-tr,.pl2-tg{min-width:0}.pl2-tr{grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(44px,.7fr));gap:4px;padding:12px 14px;font-size:13px}.pl2-tg{padding:14px 14px 6px}.pl2-th{font-size:12px}.pl2-tr b{font-size:12.5px}}
+
+/* animação ao assinar */
+.pl2-c>.btn{position:relative;overflow:hidden;transition:transform .15s,background .2s}.pl2-c>.btn:active{transform:scale(.97)}
+.pl2-rp{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:currentColor;opacity:.25;animation:pl2rp .7s ease-out forwards;pointer-events:none}
+@keyframes pl2rp{to{transform:scale(40);opacity:0}}
+.pl2-c>.btn.go{pointer-events:none;gap:10px}.pl2-sp{display:inline-block;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:pl2sp .7s linear infinite}@keyframes pl2sp{to{transform:rotate(360deg)}}
+.pl2.busy .pl2-c:not(.pick){opacity:.35;transform:scale(.97);filter:grayscale(1);transition:opacity .4s,transform .4s,filter .4s}
+.pl2.busy .pl2-c.pick{transform:scale(1.02);box-shadow:0 24px 60px rgba(10,10,10,.22);transition:transform .4s cubic-bezier(.2,.9,.25,1.2),box-shadow .4s}
+@media(prefers-reduced-motion:reduce){.pl2-rp,.pl2-sp{animation:none}}
+.pl2-c,.pl2-c li{animation-fill-mode:backwards}

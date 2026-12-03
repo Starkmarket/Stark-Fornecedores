@@ -197,6 +197,14 @@ window.starkFeatures = function (app) {
         var cta = active ? (mine ? '<button class="btn btn--ghost" type="button" disabled>Seu plano atual</button>' : '<a class="btn ' + (dark ? 'pl2-w' : 'btn--ghost') + '" target="_blank" rel="noopener" href="' + WAP + encodeURIComponent('Olá! Quero trocar para o plano ' + p.name + '.') + '">Trocar para ' + esc(p.name) + '</a>') : '<a class="btn ' + (dark ? 'pl2-w' : '') + '" href="/comecar/?plano=' + encodeURIComponent(p.id) + '&pagar=1">Assinar ' + esc(p.name) + '</a>';
         return '<article class="pl2-c' + (dark ? ' dk' : '') + '" style="--i:' + i + '"><div class="pl2-h"><h2>' + esc(p.name) + '</h2>' + (mine ? '<span class="pl2-b">Seu plano</span>' : dark ? '<span class="pl2-b">Mais escolhido</span>' : '') + '</div><p class="pl2-for">' + esc(c.for) + '</p><div class="pl2-pr"><b>' + money(p.price_cents / 100) + '</b><span>/mês</span></div><p class="pl2-ld">' + esc(c.lead) + '</p>' + cta + '<div class="pl2-ih">' + esc(c.head) + '</div><ul>' + c.items.map(function (t, k) { return '<li style="--k:' + k + '"><span>' + CK + '</span>' + esc(t) + '</li>'; }).join('') + '</ul></article>';
       }).join('');
+      box.onclick = function (e) {
+        var a = e.target.closest('a.btn[href^="/comecar/"]'); if (!a || a.classList.contains('go')) return;
+        e.preventDefault(); var card = a.closest('.pl2-c'), r = a.getBoundingClientRect(), rp = document.createElement('i');
+        rp.className = 'pl2-rp'; rp.style.left = (e.clientX - r.left) + 'px'; rp.style.top = (e.clientY - r.top) + 'px'; a.appendChild(rp);
+        a.classList.add('go'); a.dataset.t = a.textContent; a.innerHTML = '<span class="pl2-sp"></span>Preparando seu plano'; a.appendChild(rp);
+        box.classList.add('busy'); card.classList.add('pick');
+        setTimeout(function () { location.href = a.getAttribute('href'); }, 750);
+      };
       var cmp = m.querySelector('#pl2c'), t = m.querySelector('#pl2t'); cmp.hidden = false;
       t.innerHTML = '<div class="pl2-tr pl2-th"><span></span>' + plans.map(function (p) { return '<span class="' + (active && cur.plan === p.id ? 'me' : '') + '">' + esc(p.name) + '</span>'; }).join('') + '</div>' + ROWS.map(function (g) {
         return '<div class="pl2-tg">' + g[0] + '</div>' + g[1].map(function (r) { return '<div class="pl2-tr"><span>' + r[0] + '</span>' + r[1].map(function (v) { return '<span>' + (v === 1 ? '<i class="y">' + CK + '</i>' : v === 0 ? '<i class="n">—</i>' : '<b>' + v + '</b>') + '</span>'; }).join('') + '</div>'; }).join('');
