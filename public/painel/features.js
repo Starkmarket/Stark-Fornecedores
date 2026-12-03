@@ -161,11 +161,6 @@ window.starkFeatures = function (app) {
     var DN = ['Casa e cozinha', 'Fones e áudio', 'Pet shop', 'Beleza', 'Fitness', 'Ferramentas', 'Organização', 'Brinquedos'];
     var LVL = { platinum: 'MercadoLíder Platinum', gold: 'MercadoLíder Gold' };
     var NAT = [
-      ['Dropi', 'Plataforma', 'Conecta sua loja a fornecedores nacionais e sincroniza pedidos.', 'dropi'],
-      ['DSlite', 'Plataforma', 'Reúne fornecedores nacionais verificados por API e planilha.', 'dslite'],
-      ['OneDrop', 'Plataforma', 'Liga vendedores a fornecedores brasileiros, com foco em marketplaces.', 'onedrop'],
-      ['DropNacional', 'Plataforma', 'Dropshipping nacional com controle de estoque e monitor de preços.', 'dropnacional'],
-      ['AnyMarket', 'Integrador', 'Hub que conecta sua loja a vários marketplaces, inclusive o Mercado Livre.', 'anymarket', 1],
       ['Sacoleiras Atacadão', 'Moda', 'Roupas, bonés, jeans e perfumes no atacado e dropshipping.', 'sacoleiras atacadao', 1],
       ['Atacadão dos Cosméticos', 'Beleza', 'Mais de 3.000 produtos de beleza, com integração a Mercado Livre e Shopee.', 'atacadao dos cosmeticos', 1],
       ['Cem Tecnologia (C7 Drop)', 'Eletrônicos', 'Eletrônicos, games, brinquedos e utilidades, em São Paulo.', 'c7 drop cem tecnologia'],

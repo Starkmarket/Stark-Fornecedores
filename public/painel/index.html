@@ -9,8 +9,8 @@
 <link rel="stylesheet" href="/painel/operations.css">
 <link rel="stylesheet" href="/painel/theme.css">
 <link rel="stylesheet" href="/stripe-ui.css?v=1">
-<link rel="stylesheet" href="/painel/mono.css?v=37">
-<link rel="stylesheet" href="/painel/dark.css?v=30">
+<link rel="stylesheet" href="/painel/mono.css?v=38">
+<link rel="stylesheet" href="/painel/dark.css?v=31">
 <style>
 body{font-family:Inter,"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif}
 .pv-bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;position:sticky;top:0;z-index:30;padding:12px max(16px,env(safe-area-inset-left)) 12px max(16px,env(safe-area-inset-left));color:#fff;font-size:14px;line-height:1.4}
@@ -304,6 +304,7 @@ function _api(p,b,m){var o={};if(b!==undefined||m){o.method=m||'POST';o.headers=
     +'<details class="rt-dt"><summary>Entrega e fornecedor</summary>'
     +(s?'<div class="m">Entregar para: <b style="color:var(--text);font-weight:500">'+esc(s.nome)+'</b><br>'+esc(s.rua)+(s.complemento?' · '+esc(s.complemento):'')+'<br>'+esc(s.cidade)+' · CEP '+esc(s.cep)+(s.telefone?'<br>Tel. '+esc(s.telefone):'')+'</div>':'<div class="m">Endereço de entrega ainda não disponível.</div>')
     +(st<3?'<div class="trk"><input class="f tc" placeholder="Código de rastreio do fornecedor" maxlength="40" aria-label="Código de rastreio" value="'+esc(o.supplier_tracking||'')+'"><button type="button" class="btn btn--ghost btn--sm tsv">Salvar código</button></div>':'')
+    +'<div class="nr"><button type="button" class="btn btn--ghost btn--sm nrb">Fornecedor mais próximo do comprador</button><div class="nro" aria-live="polite"></div></div>'
     +'<div class="row2">'+(o.supplier_item?'<a class="btn btn--ghost btn--sm" target="_blank" rel="noopener" href="'+esc(o.supplier_item)+'">Abrir anúncio do fornecedor</a>':'')+(o.status==='new'&&st<1?'<button class="btn btn--sm st" data-s="forwarded" type="button">Marcar como encaminhado</button>':'')+(st>=1&&st<3?'<button class="btn btn--sm st" data-s="delivered" type="button">Marcar como entregue</button>':'')+'</div></details></article>'
   }
   function draw(){var l=$('#ol');var f=data.filter(function(o){var d=stage(o)===3;if(!(filt==='all'||(filt==='done'?d:!d)))return false;if(!q)return true;return (o.id+' '+(o.pack||'')+' '+(o.title||'')+' '+(o.supplier_tracking||'')+' '+((o.track&&o.track.code)||'')).toLowerCase().indexOf(q)>-1});
@@ -313,6 +314,10 @@ function _api(p,b,m){var o={};if(b!==undefined||m){o.method=m||'POST';o.headers=
   $('#ft').onclick=function(e){var b=e.target.closest('button');if(!b)return;filt=b.dataset.f;document.querySelectorAll('#ft button').forEach(function(x){x.classList.toggle('on',x===b)});draw()};
   $('#ol').onclick=function(e){var c=e.target.closest('.lc');if(!c)return;var id=c.dataset.id;
    var b=e.target.closest('.st');if(b){b.disabled=true;api('/api/orders/status',{order_id:id,status:b.dataset.s}).then(load).catch(function(x){toast(x.message);b.disabled=false});return}
+   var nb=e.target.closest('.nrb');if(nb){var out=c.querySelector('.nro');nb.disabled=true;nb.textContent='Buscando...';
+    api('/api/orders/nearest?order_id='+encodeURIComponent(id)).then(function(d){nb.remove();var o=d.options||[];
+     out.innerHTML=o.length?'<div class="nr-h">Comprador em <b>'+esc((d.buyer.city?d.buyer.city+' · ':'')+d.buyer.uf)+'</b></div>'+o.map(function(x,i){return '<div class="nr-i'+(i===0?' best':'')+'"><div class="nr-t"><b>'+esc(x.nickname)+'</b>'+(i===0?'<span class="nr-b">Mais próximo</span>':'')+(x.current?'<span class="nr-c">Seu fornecedor atual</span>':'')+'</div><div class="nr-m">'+(x.same_city?'Mesma cidade':x.km!=null?'~'+x.km.toLocaleString('pt-BR')+' km':'Distância indisponível')+' · '+esc((x.city?x.city+' · ':'')+(x.uf||''))+' · '+brl(x.price)+'</div><a class="btn btn--sm'+(i===0?'':' btn--ghost')+'" target="_blank" rel="noopener" href="'+esc(x.url)+'">Abrir anúncio</a></div>'}).join('')+'<p class="nr-n">Distância aproximada entre estados. Confira prazo e estoque no anúncio.</p>':'<div class="m">Nenhum outro fornecedor verificado com este produto foi encontrado.</div>'})
+     .catch(function(x){nb.disabled=false;nb.textContent='Tentar de novo';out.innerHTML='<div class="m">'+esc(x.message)+'</div>'});return}
    var sv=e.target.closest('.tsv');if(sv){sv.disabled=true;api('/api/orders/tracking',{order_id:id,code:c.querySelector('.tc').value}).then(function(){toast('Código salvo');load()}).catch(function(x){toast(x.message);sv.disabled=false});return}
    var cp=e.target.closest('.cpc');if(cp){navigator.clipboard.writeText(cp.dataset.c).then(function(){toast('Código copiado')}).catch(function(){})}};
   load();timer=setInterval(load,60000)

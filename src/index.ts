@@ -5,6 +5,7 @@ import { runLifecycle, runOrderAlerts } from './lifecycle.ts';
 import { appToken, authUrl, exchangeCode, merchantToken, mlGet, mlPost, type Env } from './ml.ts';
 import { getCookie, readCookie } from './session.ts';
 import { isEligible, scoreSeller, type SellerReputation } from './score.ts';
+import { ufOf, distanceKm, samePlace, titleMatch } from './geo.ts';
 import { PLANS, planById, planAllows, cycleOf, priceFor, cycleMs } from './plans.ts';
 import { applyReset, sendReset } from './reset.ts';
 import { cleanupLimits, guard, securityConfig } from './security.ts';
@@ -482,6 +483,44 @@ const worker = {
             items.push({ id: String(r.id), pack: r.pack_id ? String(r.pack_id) : null, buyer: r.buyer?.nickname ?? null, pay: r.payments?.[0]?.payment_method_id ?? null, unit: oi?.unit_price ?? null, picture: (oi ? pics.get(oi.item.id) : null) ?? c?.picture ?? null, at: r.date_created, amount: r.total_amount, title: oi?.item.title ?? '', qty: oi?.quantity ?? 1, supplier_item: c ? `https://produto.mercadolivre.com.br/${c.sid.replace('MLB', 'MLB-')}` : null, cost: c ? c.cost * (oi?.quantity ?? 1) : null, ship, track, supplier_tracking: trk.get(String(r.id)) ?? null, status: fl.get(String(r.id)) ?? 'new' });
           }
           return json({ items });
+        }
+        if (p === '/api/orders/nearest' && req.method === 'GET') {
+          const orderId = (url.searchParams.get('order_id') ?? '').replace(/\D/g, '');
+          if (!orderId) return json({ error: 'Pedido inválido' }, 400);
+          const ml = await mlConn(env, acct); if (!ml) return json({ error: 'Conecte seu Mercado Livre' }, 400);
+          const token = await merchantToken(env, acct);
+          try {
+            const ord = await mlGet<{ seller?: { id?: number }; shipping?: { id?: number }; order_items?: { item: { id: string } }[] }>(`/orders/${orderId}`, token);
+            if (String(ord.seller?.id) !== String(ml.ml_user_id)) return json({ error: 'Pedido não encontrado' }, 404);
+            const itemId = ord.order_items?.[0]?.item.id;
+            const row = itemId ? await env.DB.prepare('SELECT source_item_id sid, title FROM catalog WHERE merchant_id=? AND (published_item_id=? OR source_item_id=?)').bind(acct, itemId, itemId).first<{ sid: string; title: string }>() : null;
+            if (!row) return json({ error: 'Este pedido não veio de um produto do catálogo' }, 404);
+            let buyer: { city: string | null; uf: string | null } = { city: null, uf: null };
+            if (ord.shipping?.id) {
+              const sh = await mlGet<{ receiver_address?: { city?: { name?: string }; state?: { id?: string; name?: string } } }>(`/shipments/${ord.shipping.id}`, token).catch(() => null);
+              buyer = { city: sh?.receiver_address?.city?.name ?? null, uf: ufOf(sh?.receiver_address?.state?.id, sh?.receiver_address?.state?.name) };
+            }
+            if (!buyer.uf) return json({ error: 'Não foi possível saber o endereço do comprador deste pedido' }, 422);
+            const app = (await appToken(env)).access_token;
+            const src = await mlGet<{ title?: string; catalog_product_id?: string | null }>(`/items/${row.sid}?attributes=title,catalog_product_id`, app).catch(() => null);
+            const title = src?.title ?? row.title;
+            type Hit = { id: string; title: string; price: number; permalink: string; condition?: string; available_quantity?: number; catalog_product_id?: string | null; seller: { id: number; nickname?: string }; address?: { state_id?: string; state_name?: string; city_name?: string } };
+            const found = await mlGet<{ results: Hit[] }>(`/sites/MLB/search?q=${encodeURIComponent(title.split(/\s+/).slice(0, 8).join(' '))}&limit=50`, app);
+            const cands = found.results.filter((r) => (r.condition ?? 'new') === 'new' && (r.available_quantity ?? 1) > 0 && (src?.catalog_product_id && r.catalog_product_id ? r.catalog_product_id === src.catalog_product_id : titleMatch(title, r.title) >= 0.7));
+            if (!cands.some((r) => r.id === row.sid)) { const me = found.results.find((r) => r.id === row.sid); if (me) cands.push(me); }
+            const bySeller = new Map<number, Hit>();
+            for (const r of cands) { const cur = bySeller.get(r.seller.id); if (!cur || r.price < cur.price) bySeller.set(r.seller.id, r); }
+            const users = await Promise.all([...bySeller.keys()].slice(0, 15).map((id) => mlGet<MlUser>(`/users/${id}`, app).catch(() => null)));
+            const options = [];
+            for (const u of users) {
+              const h = u ? bySeller.get(u.id) : null; const sc = u ? scoreSeller(u.seller_reputation) : null;
+              if (!u || !h || !sc || !isEligible(sc)) continue;
+              const uf = ufOf(h.address?.state_id, h.address?.state_name); const sameCity = samePlace(h.address?.city_name, buyer.city);
+              options.push({ item_id: h.id, seller_id: String(u.id), nickname: u.nickname, level: sc.level, price: h.price, city: h.address?.city_name ?? null, uf, km: distanceKm(uf, buyer.uf, sameCity), same_city: sameCity, url: h.permalink, current: h.id === row.sid });
+            }
+            options.sort((a, b) => (a.km ?? 99999) - (b.km ?? 99999) || a.price - b.price);
+            return json({ buyer, options: options.slice(0, 5) }, 200, { 'cache-control': 'no-store' });
+          } catch (e) { console.error('[nearest]', e instanceof Error ? e.message : e); return json({ error: 'Não foi possível consultar fornecedores agora. Tente de novo.' }, 502); }
         }
         if (p === '/api/orders/tracking' && req.method === 'POST') {
           const { order_id, code } = (await req.json()) as { order_id?: string; code?: string };
