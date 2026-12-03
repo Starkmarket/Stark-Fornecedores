@@ -995,3 +995,5 @@ html.sbc .side .acs{display:none!important}
 /* nenhuma barra de rolagem visível no painel */
 *{scrollbar-width:none!important;-ms-overflow-style:none!important}
 *::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+.btn-ml,html[data-th=dark] .btn-ml{background:#FFE600!important;color:#2D3277!important;border-color:#FFE600!important}
+.btn-ml:hover,html[data-th=dark] .btn-ml:hover{background:#F5DB00!important;border-color:#F5DB00!important}
