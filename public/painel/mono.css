@@ -1075,3 +1075,4 @@ html.sbc .side .acs{display:none!important}
 @media(max-width:700px){.sp-g{grid-template-columns:1fr}.sp-act .btn{flex:1}.main .mp-top{flex-wrap:wrap}.sp-c{padding:12px}}
 @media(prefers-reduced-motion:reduce){.sp-c,.sp-d{animation:none!important}.sp-add,.sp-ext,.sp-ind{transition:none}}
 .sp-form textarea{font:400 14px/1.45 Inter,system-ui,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--text);resize:vertical}
+.sp-h{margin:22px 0 2px;font-size:16px;font-weight:700}.sp-h:first-of-type{margin-top:14px}.sp-bt{display:flex;gap:8px;width:100%;margin-top:auto}.sp-bt .btn{flex:1;text-align:center;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}.sp-d .sp-bt .btn{width:auto;margin-top:0}
