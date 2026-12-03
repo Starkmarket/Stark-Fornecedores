@@ -12,7 +12,7 @@ import { cleanupLimits, guard, securityConfig } from './security.ts';
 import { searchAddress, lookupCep } from './address.ts';
 import { accountId, checkPassword, clearCookie, hashPassword, sessionCookie, validCpf, validEmail } from './auth.ts';
 import { safeEqual, signCallback, subscribeCard, subscribePix, type Address } from './applyfy.ts';
-import { draft } from './ai.ts';
+import { draft, answerQuestion, type ItemFacts } from './ai.ts';
 import { operations, syncCatalog } from './operations.ts';
 import { consumeToken, mailConfigured, sendVerification, verifyReady } from './verify.ts';
 import { googleAuth, pendingGoogle, clearGooglePending } from './google-auth.ts';
@@ -34,6 +34,13 @@ async function mlConn(env: Env, id: string) { return env.DB.prepare('SELECT ml_u
 /* ---------- ranking ---------- */
 type SearchResult = { results: { id: string; title: string; price: number; thumbnail: string; seller: { id: number }; sold_quantity?: number }[] };
 type MlUser = { id: number; nickname: string; seller_reputation?: SellerReputation };
+const ITEM_FIELDS = 'id,title,price,available_quantity,condition,warranty,shipping,attributes,variations,sale_terms,thumbnail,permalink';
+async function itemForAnswer(token: string, id: string): Promise<{ it: ItemFacts; desc: string }> {
+  const it = await mlGet<ItemFacts>(`/items/${encodeURIComponent(id)}?attributes=${ITEM_FIELDS}`, token);
+  const d = await mlGet<{ plain_text?: string }>(`/items/${encodeURIComponent(id)}/description`, token).catch(() => ({ plain_text: '' }));
+  return { it, desc: d.plain_text ?? '' };
+}
+
 async function buildRanking(env: Env, q: string) {
   const token = (await appToken(env)).access_token;
   const found = await mlGet<SearchResult>(`/sites/MLB/search?q=${encodeURIComponent(q)}&limit=50&sort=sold_quantity_desc`, token);
@@ -552,13 +559,20 @@ const worker = {
           const ml = await mlConn(env, acct); if (!ml) return json({ items: [] });
           const token = await merchantToken(env, acct);
           const q = await mlGet<{ questions: { id: number; text: string; item_id: string; date_created: string }[] }>(`/questions/search?seller_id=${ml.ml_user_id}&status=UNANSWERED&limit=20`, token);
-          return json({ items: q.questions });
+          const ids = [...new Set(q.questions.map((x) => x.item_id))];
+          const info = new Map<string, { title: string; thumbnail?: string; permalink?: string }>();
+          for (let i = 0; i < ids.length; i += 20) {
+            const r = await mlGet<{ code: number; body: { id: string; title: string; thumbnail?: string; permalink?: string } }[]>(`/items?ids=${ids.slice(i, i + 20).join(',')}&attributes=id,title,thumbnail,permalink`, token).catch(() => []);
+            for (const x of r) if (x.code === 200 && x.body) info.set(x.body.id, x.body);
+          }
+          return json({ items: q.questions.map((x) => ({ ...x, item: info.get(x.item_id) ?? null })) });
         }
         if (p === '/api/questions/draft' && req.method === 'POST') {
           const { text, item_id } = (await req.json()) as { text?: string; item_id?: string };
-          const token = await merchantToken(env, acct);
-          const item = await mlGet<{ title: string }>(`/items/${item_id}`, token); const d = await mlGet<{ plain_text?: string }>(`/items/${item_id}/description`, token).catch(() => ({ plain_text: '' }));
-          return json({ reply: await draft(env, 'question', { product: item.title, description: d.plain_text, text: String(text ?? '') }) });
+          if (!item_id || !/^MLB\d+$/.test(item_id)) return json({ error: 'Anúncio inválido' }, 400);
+          const { it, desc } = await itemForAnswer(await merchantToken(env, acct), item_id);
+          const r = await answerQuestion(env, it, desc, String(text ?? ''), false);
+          return json({ reply: r.reply, source: r.source });
         }
         if (p === '/api/questions/answer' && req.method === 'POST') {
           const { question_id, text } = (await req.json()) as { question_id?: number; text?: string };
@@ -607,8 +621,8 @@ const worker = {
         const ml = await mlConn(env, id); if (!ml) continue; const token = await merchantToken(env, id);
         const q = await mlGet<{ questions: { id: number; text: string; item_id: string }[] }>(`/questions/search?seller_id=${ml.ml_user_id}&status=UNANSWERED&limit=10`, token);
         for (const x of q.questions) {
-          const item = await mlGet<{ title: string }>(`/items/${x.item_id}`, token); const d = await mlGet<{ plain_text?: string }>(`/items/${x.item_id}/description`, token).catch(() => ({ plain_text: '' }));
-          const reply = await draft(env, 'question', { product: item.title, description: d.plain_text, text: x.text });
+          const { it, desc } = await itemForAnswer(token, x.item_id);
+          const { reply } = await answerQuestion(env, it, desc, x.text, true);
           if (reply) await mlPost('/answers', token, { question_id: x.id, text: reply });
         }
       } catch (e) { console.error('[auto]', id, e instanceof Error ? e.message : e); }
