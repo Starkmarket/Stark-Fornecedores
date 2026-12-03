@@ -22,7 +22,10 @@ const digits = (s: unknown) => String(s ?? '').replace(/\D/g, '');
 const GRACE = 3 * 86_400_000;
 
 type Sub = { plan: string; method: string; status: string; paid_until: number | null; renewal_url: string | null; webhook_token: string | null; cycle?: string };
-async function getSub(env: Env, id: string) { return env.DB.prepare('SELECT plan,method,status,paid_until,renewal_url,webhook_token,cycle FROM subscriptions WHERE account_id=?').bind(id).first<Sub>(); }
+async function getSub(env: Env, id: string) {
+  try { return await env.DB.prepare('SELECT plan,method,status,paid_until,renewal_url,webhook_token,cycle FROM subscriptions WHERE account_id=?').bind(id).first<Sub>(); }
+  catch { return env.DB.prepare('SELECT plan,method,status,paid_until,renewal_url,webhook_token FROM subscriptions WHERE account_id=?').bind(id).first<Sub>(); } // migração 0018 ainda não aplicada
+}
 const isActive = (s: Sub | null) => Boolean(s && s.status === 'active' && (s.paid_until ?? 0) + GRACE > Date.now());
 
 async function mlConn(env: Env, id: string) { return env.DB.prepare('SELECT ml_user_id, nickname FROM ml_connections WHERE account_id=?').bind(id).first<{ ml_user_id: string; nickname: string }>(); }
@@ -211,7 +214,9 @@ const worker = {
           if (!qr || !quizDone(qr.niche, qr.quiz)) return json({ error: 'Responda as perguntas antes de escolher o plano' }, 409);
           const cur = await getSub(env, acct);
           if (isActive(cur)) return json({ error: 'Você já tem uma assinatura ativa' }, 409);
-          const cycle = cycleOf(b.cycle); const months = cycle === 'year' ? 12 : 1; const amount = priceFor(plan, cycle) / 100; const identifier = `${acct}-${Date.now()}`;
+          const cycle = cycleOf(b.cycle);
+          if (cycle === 'year') { try { await env.DB.prepare('SELECT cycle FROM subscriptions LIMIT 1').first(); } catch { return json({ error: 'Plano anual indisponível no momento. Tente o plano mensal.' }, 503); } }
+          const months = cycle === 'year' ? 12 : 1; const amount = priceFor(plan, cycle) / 100; const identifier = `${acct}-${Date.now()}`;
           const callbackUrl = `${env.APP_URL}/api/applyfy/webhook/${acct}/${await signCallback(env, acct)}`;
           const docIn = digits(b.document);
           if (docIn && docIn !== digits(a.document)) { if (!(docIn.length === 11 ? validCpf(docIn) : docIn.length === 14)) return json({ error: 'CPF ou CNPJ inválido' }, 400); a.document = docIn; }
@@ -227,9 +232,15 @@ const worker = {
           } else return json({ error: 'Escolha Pix ou cartão' }, 400);
           if (r.status === 'FAILED') return json({ error: r.errorDescription ?? 'Pagamento recusado. Tente outro cartão ou use Pix.' }, 402);
           const approved = r.status === 'OK';
+          try {
           await env.DB.prepare(`INSERT INTO subscriptions (account_id,plan,method,status,applyfy_subscription_id,applyfy_transaction_id,webhook_token,paid_until,updated_at,cycle) VALUES (?,?,?,?,?,?,?,?,?,?)
             ON CONFLICT(account_id) DO UPDATE SET plan=excluded.plan, method=excluded.method, status=excluded.status, applyfy_subscription_id=excluded.applyfy_subscription_id, applyfy_transaction_id=excluded.applyfy_transaction_id, webhook_token=excluded.webhook_token, paid_until=excluded.paid_until, renewal_url=NULL, updated_at=excluded.updated_at, cycle=excluded.cycle`)
             .bind(acct, plan.id, b.method, approved ? 'active' : 'pending', r.subscriptionId, r.transactionId, r.webhookToken, approved ? (r.nextChargeAt ?? Date.now() + cycleMs(cycle)) : null, Date.now(), cycle).run();
+          } catch (e) {
+          await env.DB.prepare(`INSERT INTO subscriptions (account_id,plan,method,status,applyfy_subscription_id,applyfy_transaction_id,webhook_token,paid_until,updated_at) VALUES (?,?,?,?,?,?,?,?,?)
+            ON CONFLICT(account_id) DO UPDATE SET plan=excluded.plan, method=excluded.method, status=excluded.status, applyfy_subscription_id=excluded.applyfy_subscription_id, applyfy_transaction_id=excluded.applyfy_transaction_id, webhook_token=excluded.webhook_token, paid_until=excluded.paid_until, renewal_url=NULL, updated_at=excluded.updated_at`)
+            .bind(acct, plan.id, b.method, approved ? 'active' : 'pending', r.subscriptionId, r.transactionId, r.webhookToken, approved ? (r.nextChargeAt ?? Date.now() + cycleMs(cycle)) : null, Date.now()).run();
+          }
           if (approved) await notify(env, acct, 'paid', { plan: plan.id, method: b.method, paidUntil: r.nextChargeAt ?? Date.now() + cycleMs(cycle) });
           return json({ status: approved ? 'active' : 'pending', pix: r.pixCode ? { code: r.pixCode, expires_at: r.pixExpiresAt } : null, need_three_ds: r.needThreeDs });
         }
