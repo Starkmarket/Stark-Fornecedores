@@ -51,7 +51,7 @@ function _api(p,b,m){var o={};if(b!==undefined||m){o.method=m||'POST';o.headers=
   '/api/my-suppliers':function(){return {items:[{id:'d1',name:'Casa Útil Atacado',contact:'(11) 90000-0000',category:'Utilidades',lead_days:3,note:'Exemplo de fornecedor salvo.'}]}},
   '/api/notes':function(){return {items:[{id:'d1',title:'Conferir embalagem',body:'Exemplo de nota privada da operação.',created_at:H(5)}]}},
   '/api/supplier-feedback':function(){return {items:[]}},
-  '/api/suppliers':function(){return {items:[],suppliers:[]}}
+  '/api/suppliers':function(){var S=[{seller_id:'1',nickname:'CASA UTIL OFICIAL',level:'platinum',score:92.4,completed:48210,positive:.982},{seller_id:'2',nickname:'AUDIO PRIME',level:'gold',score:84.1,completed:12880,positive:.971},{seller_id:'3',nickname:'LAR E ORGANIZE',level:'gold',score:79.6,completed:6340,positive:.964}];function it(id,t,pr,sq,sid,im){return {id:id,title:t,price:pr,sold_quantity:sq,thumbnail:'/shots/demo/'+im,seller:{id:Number(sid)},permalink:'https://www.mercadolivre.com.br/'}}return {suppliers:S,items:[it('MLB1','Organizador de cozinha giratório 3 andares',68.4,5000,1,'p1.jpg'),it('MLB2','Fone Bluetooth sem fio com estojo de carga',41.2,2500,2,'p2.jpg'),it('MLB3','Luminária LED recarregável touch 3 níveis',72,1200,3,'p3.jpg'),it('MLB4','Kit organizador de gavetas 12 peças',39.9,900,1,'p1.jpg'),it('MLB5','Caixa de som portátil resistente à água',89.5,700,2,'p2.jpg'),it('MLB6','Abajur de mesa com carregador sem fio',64.9,320,3,'p3.jpg')]}}
  };
  var LOCK='Disponível depois que você escolher um plano.';
  function api(p,b,m){

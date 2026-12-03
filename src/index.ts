@@ -273,6 +273,14 @@ const worker = {
           const sale = Math.round(item.price * (1 + markup / 100) * 100) / 100; const id = crypto.randomUUID();
           await env.DB.prepare('INSERT INTO catalog (id,merchant_id,source_item_id,source_seller_id,title,source_price,sale_price,picture,description,pictures,status,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)')
             .bind(id, acct, item.id, String(item.seller_id), item.title, item.price, sale, item.thumbnail, desc.plain_text ?? '', JSON.stringify((item.pictures ?? []).slice(0, 6).map((x) => x.secure_url)), 'imported', Date.now()).run();
+          /* Conecta o fornecedor do anúncio à lista "Meus fornecedores" (uma vez por vendedor). */
+          try {
+            const u = await mlGet<{ nickname?: string }>(`/users/${item.seller_id}`, token).catch(() => ({ nickname: '' }));
+            const nick = (u.nickname || `Vendedor ${item.seller_id}`).slice(0, 80);
+            const has = await env.DB.prepare('SELECT 1 x FROM my_suppliers WHERE account_id=? AND name=?').bind(acct, nick).first();
+            if (!has) await env.DB.prepare('INSERT INTO my_suppliers(id,account_id,name,contact,link,category,lead_days,note,created_at) VALUES (?,?,?,?,?,?,?,?,?)')
+              .bind(crypto.randomUUID(), acct, nick, '', u.nickname ? `https://www.mercadolivre.com.br/perfil/${encodeURIComponent(u.nickname)}` : '', 'Mercado Livre', null, 'Fornecedor adicionado ao montar um produto pela busca da Stark.', Date.now()).run();
+          } catch { /* tabela ausente ou falha opcional: não bloqueia a importação */ }
           return json({ id, sale_price: sale });
         }
         if (p === '/api/catalog' && req.method === 'GET') return json({ items: (await env.DB.prepare('SELECT id,source_item_id,title,description,source_price,sale_price,picture,status,published_item_id FROM catalog WHERE merchant_id=? ORDER BY created_at DESC LIMIT 200').bind(acct).all()).results });

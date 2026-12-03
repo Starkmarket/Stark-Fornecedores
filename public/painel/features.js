@@ -20,23 +20,59 @@ window.starkFeatures = function (app) {
     ].map(function (x) { return '<a href="#' + x[0] + '"><strong>' + x[1] + ' ↗</strong><span>' + x[2] + '</span></a>'; }).join('') + '</div>');
   };
   V.fornecedores = function (m) {
-    m.innerHTML = head('Encontre seu próximo produto', logo) + intro('Busque por nicho. Compare a reputação dos fornecedores e importe fotos e descrição originais para revisar antes de publicar.') + '<form class="searchbar" id="search"><input class="f" name="q" minlength="2" maxlength="60" required placeholder="Ex.: casa e cozinha, fones, pet shop" aria-label="Nicho ou produto"><button class="btn">Buscar fornecedores</button></form><div id="results" class="product-grid"></div>';
-    var form = m.querySelector('form'), results = m.querySelector('#results');
-    form.onsubmit = async function (e) {
-      e.preventDefault(); var b = form.querySelector('button'); b.disabled = true; results.innerHTML = '<div class="empty">Buscando produtos e reputação…</div>';
+    var margin = 30, sort = 'sold', supF = '', data = null, done = {}, tm = null;
+    var NICHES = ['Casa e cozinha', 'Fones e áudio', 'Pet shop', 'Beleza', 'Fitness', 'Ferramentas', 'Organização'];
+    var LV = { platinum: 'MercadoLíder Platinum', gold: 'MercadoLíder Gold' };
+    m.innerHTML = head('Produtos em alta', logo) + intro('A Stark pesquisa o Mercado Livre, ordena pelo que mais vende e mostra só fornecedores bem avaliados. Escolha um e a Stark monta o produto com fotos, título e descrição originais.') +
+      '<form class="searchbar pm-search" id="search"><input class="f" name="q" minlength="2" maxlength="60" required placeholder="Pesquise um nicho: casa e cozinha, fones, pet shop" aria-label="Nicho ou produto"><button class="btn">Pesquisar</button></form>' +
+      '<div class="pm-chips" id="niches">' + NICHES.map(function (n) { return '<button type="button" data-n="' + esc(n) + '">' + esc(n) + '</button>'; }).join('') + '</div>' +
+      '<div id="sups"></div><div class="pm-bar" id="bar" hidden><div class="pm-sort" id="sort"><button type="button" data-s="sold" class="on">Mais vendidos</button><button type="button" data-s="price">Menor preço</button><button type="button" data-s="sup">Melhor fornecedor</button></div><label class="pm-mg">Margem <select class="f" id="mg"><option>20</option><option selected>30</option><option>40</option><option>50</option><option>70</option></select> %</label></div>' +
+      '<div id="results" class="pm-grid" aria-live="polite"></div>';
+    var form = m.querySelector('form'), results = m.querySelector('#results'), sups = m.querySelector('#sups'), bar = m.querySelector('#bar');
+    var img = function (u) { return String(u || '').replace(/^http:/, 'https:').replace(/-I\.jpg$/, '-O.jpg'); };
+    var pot = function (i, s) { var sold = i.sold_quantity || 0; return Math.round(Math.min(100, (Math.log10(sold + 1) / 4.2) * 70 + (s ? s.score : 0) * 0.3)); };
+    var potLabel = function (v) { return v >= 75 ? 'Potencial muito alto' : v >= 55 ? 'Potencial alto' : v >= 35 ? 'Potencial médio' : 'Potencial baixo'; };
+    var sold = function (n) { return n ? n.toLocaleString('pt-BR') + (n >= 1000 ? '+' : '') + ' vendidos' : 'Novo no ranking'; };
+    function skeleton() { results.innerHTML = [1, 2, 3, 4, 5, 6].map(function () { return '<div class="pm-card pm-sk"><div class="pm-img"></div><div class="pm-body"><i></i><i></i><i style="width:45%"></i></div></div>'; }).join(''); sups.innerHTML = ''; bar.hidden = true; }
+    function draw() {
+      if (!data) return;
+      var by = {}; data.suppliers.forEach(function (s) { by[s.seller_id] = s; });
+      sups.innerHTML = data.suppliers.length ? '<div class="pm-sups"><div class="pm-sh"><b>Fornecedores verificados</b><span>' + data.suppliers.length + ' conectados a esta pesquisa</span></div><div class="pm-sl">' + data.suppliers.slice(0, 8).map(function (s) { return '<button type="button" class="pm-sc' + (supF === s.seller_id ? ' on' : '') + '" data-sup="' + esc(s.seller_id) + '"><b>' + esc(s.nickname) + '</b><span>' + esc(LV[s.level] || 'Vendedor') + '</span><small>' + (s.positive * 100).toFixed(1).replace('.', ',') + '% positivas · ' + s.completed.toLocaleString('pt-BR') + ' vendas</small></button>'; }).join('') + '</div></div>' : '';
+      var items = data.items.filter(function (i) { return !supF || String(i.seller.id) === supF; }).slice();
+      items.sort(function (a, b) { return sort === 'price' ? a.price - b.price : sort === 'sup' ? ((by[String(b.seller.id)] || {}).score || 0) - ((by[String(a.seller.id)] || {}).score || 0) : (b.sold_quantity || 0) - (a.sold_quantity || 0); });
+      bar.hidden = !data.items.length;
+      results.innerHTML = items.length ? items.map(function (i, k) {
+        var s = by[String(i.seller.id)] || null, p = pot(i, s), sale = Math.round(i.price * (1 + margin / 100) * 100) / 100, ok = done[i.id];
+        return '<article class="pm-card" style="--i:' + Math.min(k, 12) + '"><div class="pm-img"><img src="' + esc(img(i.thumbnail)) + '" data-fb="' + esc(String(i.thumbnail || '').replace(/^http:/, 'https:')) + '" alt="' + esc(i.title) + '" loading="lazy"><span class="pm-tag p' + (p >= 55 ? 'h' : 'm') + '">' + potLabel(p) + '</span></div>' +
+          '<div class="pm-body"><div class="pm-sold">' + sold(i.sold_quantity) + '</div><h3>' + esc(i.title) + '</h3><div class="pm-price">' + money(i.price) + '<small> no fornecedor</small></div>' +
+          '<div class="pm-meter" title="' + potLabel(p) + '"><i style="width:' + p + '%"></i></div>' +
+          '<div class="pm-sup"><b>' + esc(s ? s.nickname : 'Fornecedor') + '</b>' + (s ? '<span>' + esc(LV[s.level] || 'Vendedor') + ' · ' + (s.positive * 100).toFixed(1).replace('.', ',') + '% positivas</span>' : '') + '</div>' +
+          '<div class="pm-calc">Seu preço sugerido <b>' + money(sale) + '</b><span>Lucro bruto de ' + money(sale - i.price) + ' por venda (margem ' + margin + '%)</span></div>' +
+          '<div class="pm-act">' + (ok ? '<a class="btn btn--ghost" href="#produtos">Produto montado ✓ Ver em Meus produtos</a>' : '<button class="btn" data-import="' + esc(i.id) + '">Montar produto</button>') + (i.permalink ? '<a class="btn btn--ghost" target="_blank" rel="noopener" href="' + esc(i.permalink) + '">Ver anúncio</a>' : '') + '</div></div></article>';
+      }).join('') : '<div class="empty">Nenhum produto elegível neste nicho. Experimente outro termo.</div>';
+      results.querySelectorAll('img[data-fb]').forEach(function (im) { im.onerror = function () { im.onerror = null; im.src = im.dataset.fb; }; });
+    }
+    async function run(q) {
+      q = String(q || '').trim(); if (q.length < 2) return;
+      form.elements.q.value = q; supF = ''; skeleton();
+      var key = 'pm:' + q.toLowerCase();
+      try { var c = sessionStorage.getItem(key); if (c) { var o = JSON.parse(c); if (Date.now() - o.t < 6e5) { data = o.d; draw(); return; } } } catch (e) {}
       try {
-        var d = await api('/api/suppliers?q=' + encodeURIComponent(form.elements.q.value)); if (!m.contains(results)) return;
-        results.innerHTML = d.items.length ? d.items.map(function (i) {
-          var s = d.suppliers.find(function (s) { return s.seller_id === String(i.seller.id); });
-          return '<article class="lc"><img class="product-photo" src="' + esc(i.thumbnail.replace(/^http:/, 'https:')) + '" alt="' + esc(i.title) + '" loading="lazy"><span class="badge">Mercado Livre · foto do anúncio</span><h3>' + esc(i.title) + '</h3><strong>' + money(i.price) + '</strong><div class="score">' + esc(s.nickname) + ' · ' + s.score + '/100<br>' + (s.positive * 100).toFixed(1) + '% positivas · ' + s.completed.toLocaleString('pt-BR') + ' vendas</div><button class="btn btn--sm" data-import="' + esc(i.id) + '">Importar em 1 clique</button><a class="lk" href="#avaliacoes">Avaliar fornecedor · ID ' + esc(s.seller_id) + '</a></article>';
-        }).join('') : '<div class="empty">Nenhum fornecedor elegível neste nicho. Experimente outro termo.</div>';
-      } catch (e) { failure(results, e); } finally { b.disabled = false; }
-    };
+        var d = await api('/api/suppliers?q=' + encodeURIComponent(q)); if (!m.contains(results)) return;
+        data = d; try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d: d })); } catch (e) {} draw();
+      } catch (e) { failure(results, e); }
+    }
+    form.onsubmit = function (e) { e.preventDefault(); run(form.elements.q.value); };
+    m.querySelector('#niches').onclick = function (e) { var b = e.target.closest('[data-n]'); if (b) run(b.dataset.n); };
+    m.querySelector('#sort').onclick = function (e) { var b = e.target.closest('[data-s]'); if (!b) return; sort = b.dataset.s; m.querySelectorAll('#sort button').forEach(function (x) { x.classList.toggle('on', x === b); }); draw(); };
+    m.querySelector('#mg').onchange = function () { margin = Number(this.value) || 30; draw(); };
+    sups.onclick = function (e) { var b = e.target.closest('[data-sup]'); if (!b) return; supF = supF === b.dataset.sup ? '' : b.dataset.sup; draw(); };
     results.onclick = async function (e) {
-      var b = e.target.closest('[data-import]'); if (!b) return; b.disabled = true; b.textContent = 'Importando…';
-      try { await api('/api/import', { item_id: b.dataset.import, markup_pct: 30 }); b.textContent = 'Importado ✓'; toast('Produto salvo em Meus produtos. Revise o preço antes de publicar.'); }
-      catch (e) { toast(e.message); b.disabled = false; b.textContent = 'Tentar importar'; }
+      var b = e.target.closest('[data-import]'); if (!b) return; b.disabled = true; b.textContent = 'Montando produto…';
+      try { await api('/api/import', { item_id: b.dataset.import, markup_pct: margin }); done[b.dataset.import] = 1; toast('Produto montado com fotos, título e descrição. Revise em Meus produtos.'); draw(); }
+      catch (e) { toast(e.message); b.disabled = false; b.textContent = 'Montar produto'; }
     };
+    api('/api/me').then(function (d) { var n = d && d.account && d.account.niche; run(n || NICHES[0]); }).catch(function () { run(NICHES[0]); });
   };
   V.calculadora = function (m) {
     var fields = [['cost', 'Custo do produto (R$)', 50], ['shipping', 'Frete pago por você (R$)', 10], ['fixed', 'Outros custos por venda (R$)', 6], ['fee', 'Tarifa do marketplace (%)', 14], ['tax', 'Impostos (%)', 6], ['margin', 'Margem líquida desejada (%)', 20]];
