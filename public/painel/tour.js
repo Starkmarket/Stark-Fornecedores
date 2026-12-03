@@ -24,7 +24,7 @@
   var ME = null;
   function finalCopy() {
     var act = ME && ME.subscription && ME.subscription.active, ml = ME && ME.ml;
-    if (!act) return { d: 'Você viu como a Stark funciona. Para conectar o Mercado Livre e usar tudo isso, escolha um plano. Você pode cancelar quando quiser.', cta: 'Escolher meu plano', go: '#planos', alt: null };
+    if (!act) return { d: 'Você viu como a Stark funciona. Para conectar o Mercado Livre e usar tudo isso, escolha um plano. Você pode cancelar quando quiser.', cta: 'Escolher meu plano', go: '#planos', trust: 'Pix ou cartão · Cancele quando quiser' };
     if (!ml) return { d: 'Agora conecte o Mercado Livre em Integrações. Depois disso, é só montar ou importar seu primeiro produto.', cta: 'Conectar Mercado Livre', go: '#integracoes', alt: null };
     return { d: 'Sua conta já está conectada. Monte ou importe seu primeiro produto e publique.', cta: 'Buscar meu primeiro produto', go: '#fornecedores', alt: null };
   }
@@ -74,6 +74,19 @@
     '.tr-cta:active{transform:scale(.98)}.tr-cta[hidden]{display:none}' +
     '@keyframes trcta{0%,100%{box-shadow:0 8px 22px rgba(22,163,74,.35)}50%{box-shadow:0 8px 30px rgba(22,163,74,.6)}}' +
     'html[data-th=dark] .tr-chip{color:#4ade80;background:rgba(74,222,128,.14)}' +
+    '.tr-ok{display:none}' +
+    '.tr-card.final .tr-ok{display:grid;place-items:center;width:56px;height:56px;margin:2px auto 12px;border-radius:50%;background:rgba(22,163,74,.14);color:#16a34a;animation:trpop .55s cubic-bezier(.2,1.4,.4,1) both}' +
+    '.tr-card.final .tr-ok path{stroke-dasharray:30;stroke-dashoffset:30;animation:trdraw .45s ease-out .3s forwards}' +
+    '@keyframes trpop{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}@keyframes trdraw{to{stroke-dashoffset:0}}' +
+    '.tr-card.final{text-align:center;padding-top:16px}.tr-card.final .tr-top{justify-content:center;margin-bottom:6px}' +
+    '.tr-card.final .tr-n,.tr-card.final .tr-skip,.tr-card.final .tr-pause{display:none}' +
+    '.tr-card.final .tr-bar,.tr-card.final .tr-auto{display:none}' +
+    '.tr-card.final h3{font-size:21px;margin-bottom:8px}.tr-card.final p{max-width:300px;margin-left:auto;margin-right:auto}' +
+    '.tr-card.final .tr-cta{margin-top:18px;animation:none;box-shadow:0 6px 18px rgba(22,163,74,.3)}' +
+    '.tr-tr{margin:10px 0 0!important;font-size:12.5px!important;color:var(--t3,#737373)!important}.tr-tr[hidden]{display:none}' +
+    'html .tr-card.final .tr-act{justify-content:center;gap:4px;margin-top:6px}' +
+    'html .tr-card.final .tr-act .tr-b,html[data-th=dark] .tr-card.final .tr-act .tr-b.p{border:0!important;background:none!important;height:38px;padding:0 14px;font-weight:500;color:var(--t2,#737373)!important}' +
+    'html .tr-card.final .tr-act .tr-b:hover{color:var(--text,#0a0a0a)!important}' +
     '@media(prefers-reduced-motion:reduce){.tr-spot,.tr-card,.tr-bar i,.tr-ov{transition:none}.tr-card.in{animation:none}.tr-card.in h3,.tr-card.in p,.tr-chip,.tr-cta,.tr-chip:before{animation:none}}';
 
   var root, spot, card, ov, i = 0, running = false, back = '', tm = [];
@@ -146,6 +159,8 @@
     card.querySelector('p').textContent = fin ? fin.d : desc;
     card.querySelector('.tr-bar i').style.width = ((i + 1) / STEPS.length * 100) + '%';
     card.querySelector('.tr-prev').hidden = i === 0;
+    card.classList.toggle('final', !!fin);
+    var tr = card.querySelector('.tr-tr'); tr.hidden = !(fin && fin.trust); if (fin && fin.trust) tr.textContent = fin.trust;
     var cta = card.querySelector('.tr-cta'); cta.hidden = !fin;
     if (fin) { cta.textContent = fin.cta; cta.onclick = function () { var g = fin.go; end(); setTimeout(function () { location.hash = g; }, 60); }; }
     var au = card.querySelector('.tr-auto'); au.classList.remove('run'); void au.offsetWidth; if (!fin) au.classList.add('run');
@@ -195,8 +210,9 @@
     root.innerHTML = '<div class="tr-ov dim"></div><div class="tr-spot off"></div>' +
       '<div class="tr-card" role="dialog" aria-modal="true" aria-label="Tutorial do painel">' +
       '<div class="tr-main"><div class="tr-top"><span class="tr-n"></span><span><button type="button" class="tr-pause">Pausar</button><button type="button" class="tr-skip">Pular tutorial</button></span></div>' +
-      '<span class="tr-chip"></span><h3></h3><p></p><div class="tr-auto"><i></i></div><div class="tr-bar"><i></i></div>' +
+      '<div class="tr-ok" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><span class="tr-chip"></span><h3></h3><p></p><div class="tr-auto"><i></i></div><div class="tr-bar"><i></i></div>' +
       '<button type="button" class="tr-cta" hidden></button>' +
+      '<p class="tr-tr" hidden></p>' +
       '<div class="tr-act"><button type="button" class="tr-b tr-prev">Voltar</button><button type="button" class="tr-b p tr-next"></button></div></div>' +
       '<div class="tr-conf"><h3>Falta pouco para você começar</h3><p class="tr-cp"></p><div class="tr-act"><button type="button" class="tr-b tr-out">Pular mesmo assim</button><button type="button" class="tr-b p tr-stay">Continuar tutorial</button></div></div></div>';
     document.body.appendChild(root);
