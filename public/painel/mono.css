@@ -901,3 +901,10 @@ html.sbc .side a{height:40px;padding:0!important}
 .rf-box h2{max-width:none!important;font-size:21px!important}
 .rf-panel .rf-row{flex-direction:row!important}.rf-panel .rf-row input{flex:1!important;width:auto!important;height:100%!important}
 @media(max-width:480px){.rf-box{padding:24px 18px 20px!important}.rf-box h2{font-size:19px!important}.rf-panel .rf-row input{font-size:12px!important}}
+
+/* sem gradientes: só claro e escuro */
+.acs .acr{background:#101012!important}
+.acs .acr-i{background:#2F6FED!important}
+.pv-bar,.rf-top{background-image:none!important}
+html body::after{display:none!important}
+.rf-glow{display:none}

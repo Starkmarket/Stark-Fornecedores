@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Painel · Stark Drop</title><meta name="theme-color" content="#FAFAFA"><script src="/painel/theme.js"></script><link rel="icon" href="/favicon.png">
+<title>Painel · Stark Drop</title><meta name="theme-color" content="#FAFAFA"><script src="/painel/theme.js?v=2"></script><link rel="icon" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="/guard.js"></script>
@@ -9,8 +9,8 @@
 <link rel="stylesheet" href="/painel/operations.css">
 <link rel="stylesheet" href="/painel/theme.css">
 <link rel="stylesheet" href="/stripe-ui.css?v=1">
-<link rel="stylesheet" href="/painel/mono.css?v=16">
-<link rel="stylesheet" href="/painel/dark.css?v=19">
+<link rel="stylesheet" href="/painel/mono.css?v=17">
+<link rel="stylesheet" href="/painel/dark.css?v=20">
 <style>
 body{font-family:Inter,"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif}
 .pv-bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;position:sticky;top:0;z-index:30;padding:12px max(16px,env(safe-area-inset-left)) 12px max(16px,env(safe-area-inset-left));color:#fff;font-size:14px;line-height:1.4}
@@ -81,7 +81,7 @@ function _api(p,b,m){var o={};if(b!==undefined||m){o.method=m||'POST';o.headers=
      +'<a class="am-i" href="#planos" role="menuitem">'+ic(P.card)+'Planos</a><a class="am-i" target="_blank" rel="noopener" href="https://wa.me/5511918270427?text=Ol%C3%A1!%20Preciso%20de%20ajuda%20com%20a%20Stark." role="menuitem">'+ic(P.help)+'Suporte</a>'
      +'<div class="am-s"></div><button type="button" class="am-i" id="am-out" role="menuitem">'+ic(P.out)+'Sair</button>'
      +'<div class="am-sub am-acs" role="menu"><div class="am-l">Contas neste aparelho</div>'+accs().map(function(a){var cur=a.email===acc.email;return '<button type="button" class="am-i am-ac" data-ac="'+esc(a.email)+'"><i>'+esc(ini(a.name||a.email))+'</i><span><b>'+esc(a.name||'Conta')+'</b><small>'+esc(a.email)+'</small></span>'+(cur?ck:'')+'</button>'}).join('')+'<div class="am-s"></div><button type="button" class="am-i" id="am-add">'+ic('<path d="M12 5v14M5 12h14"/>')+'Adicionar outra conta</button></div>'
-     +'<div class="am-sub am-ths" role="menu"><div class="am-l">Tema</div>'+[['auto','Sistema',P.sys],['light','Claro',P.sun],['dark','Escuro',P.moon]].map(function(m){return '<button type="button" class="am-i" data-m="'+m[0]+'">'+ic(m[2])+m[1]+(m[0]===mode?ck:'')+'</button>'}).join('')+'<div class="am-s"></div><div class="am-l">Fundo do painel</div><div class="am-bg">'+['none','azul','aurora','poente'].map(function(b){return '<button type="button" data-b="'+b+'" class="'+(b===bg?'on':'')+'" aria-label="Fundo '+b+'"><i class="ap-sw" data-pbg="'+(b==='none'?'x':b)+'"></i></button>'}).join('')+'</div></div></div>';
+     +'<div class="am-sub am-ths" role="menu"><div class="am-l">Tema</div>'+[['light','Claro',P.sun],['dark','Escuro',P.moon]].map(function(m){return '<button type="button" class="am-i" data-m="'+m[0]+'">'+ic(m[2])+m[1]+(m[0]===mode?ck:'')+'</button>'}).join('')+'</div></div>';
    }
    document.body.appendChild(mn);
    function open(v){if(v){draw();var r=acw.querySelector('.acct').getBoundingClientRect();mn.style.left=Math.max(8,r.left-4)+'px';mn.style.bottom=(innerHeight-r.top+8)+'px';mn.hidden=false;requestAnimationFrame(function(){mn.classList.add('in')});acw.classList.add('mo')}else{mn.classList.remove('in','sub','aac');acw.classList.remove('mo');setTimeout(function(){if(!mn.classList.contains('in'))mn.hidden=true},180)}}
