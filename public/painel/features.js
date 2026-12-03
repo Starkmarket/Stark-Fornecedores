@@ -61,18 +61,43 @@ window.starkFeatures = function (app) {
     api('/api/me').then(function (d) { var n = d && d.account && d.account.niche; run(n || NICHES[0]); }).catch(function () { run(NICHES[0]); });
   };
   V.calculadora = function (m) {
-    var fields = [['cost', 'Custo do produto (R$)', 50], ['shipping', 'Frete pago por você (R$)', 10], ['fixed', 'Outros custos por venda (R$)', 6], ['fee', 'Tarifa do marketplace (%)', 14], ['tax', 'Impostos (%)', 6], ['margin', 'Margem líquida desejada (%)', 20]];
-    m.innerHTML = head('Calculadora mágica') + intro('Descubra o preço que cobre seus custos e preserva sua margem. Ajuste as taxas reais da sua categoria; os valores iniciais são apenas exemplos.') + '<div class="calc-grid"><form class="lc calc-fields">' + fields.map(function (f) { return '<label>' + f[1] + '<input class="f" name="' + f[0] + '" type="number" min="0" max="' + (['fee', 'tax', 'margin'].includes(f[0]) ? '99' : '10000000') + '" step="0.01" required value="' + f[2] + '"></label>'; }).join('') + '</form><div class="calc-result" aria-live="polite"></div></div>';
-    var form = m.querySelector('form'), result = m.querySelector('.calc-result'); form.onsubmit = function (e) { e.preventDefault(); };
-    function calculate() {
-      var values = fields.map(function (f) { return form.elements[f[0]].valueAsNumber; });
-      if (!form.checkValidity() || values.some(function (x) { return !Number.isFinite(x); })) { result.textContent = 'Preencha todos os campos com valores válidos.'; return; }
-      var cost = values[0] + values[1] + values[2], rate = (values[3] + values[4] + values[5]) / 100;
-      if (rate >= 1) { result.textContent = 'A soma de tarifas, impostos e margem deve ser menor que 100%.'; return; }
-      var price = Math.ceil(cost / (1 - rate) * 100) / 100, fees = price * (values[3] + values[4]) / 100, profit = price - cost - fees;
-      result.innerHTML = '<span>Preço de venda sugerido</span><b>' + money(price) + '</b><span class="badge ok">Margem líquida · ' + values[5] + '%</span><dl><dt>Produto, frete e custos</dt><dd>' + money(cost) + '</dd><dt>Tarifas e impostos</dt><dd>' + money(fees) + '</dd><dt>Lucro por venda</dt><dd>' + money(profit) + '</dd></dl><p class="m">Estimativa. Não inclui custos que você não informou e não altera seus anúncios.</p>';
+    var DEF = { fee: 14, tax: 6, shipping: 10, fixed: 6 }, cfg = DEF;
+    try { var sv = JSON.parse(localStorage.getItem('stark-calc') || 'null'); if (sv) cfg = Object.assign({}, DEF, sv); } catch (e) {}
+    var items = null, sim = { cost: 50, margin: 20 };
+    var KEYS = [['fee', 'Tarifa do marketplace', '%'], ['tax', 'Impostos', '%'], ['shipping', 'Frete pago por você', 'R$'], ['fixed', 'Outros custos por venda', 'R$']];
+    m.innerHTML = '<div class="mp-top"><div><h1 class="mp-h">Calculadora mágica</h1><p class="mp-sub">Lucro final de cada produto seu, já descontando tarifa, impostos, frete e custos. Ajuste as taxas reais da sua categoria e tudo é recalculado.</p></div></div>' +
+      '<div class="cc-kpis" id="ck"></div>' +
+      '<section class="cc-card"><header><div><h2>Taxas e custos</h2><p>Valem para todos os produtos da lista. Salvas neste aparelho.</p></div><button type="button" class="btn btn--ghost btn--sm" id="cr">Restaurar padrão</button></header><form class="cc-set" id="cs">' +
+      KEYS.map(function (k) { return '<label><span>' + k[1] + '</span><div class="cc-in"><input name="' + k[0] + '" type="number" inputmode="decimal" min="0" max="' + (k[2] === '%' ? 99 : 100000) + '" step="0.01" required value="' + cfg[k[0]] + '"><i>' + k[2] + '</i></div></label>'; }).join('') + '</form></section>' +
+      '<section class="cc-card cc-tb"><header><div><h2>Seus produtos</h2><p id="cn">Carregando...</p></div></header><div id="cl"></div></section>' +
+      '<section class="cc-card"><header><div><h2>Simular um novo produto</h2><p>Descubra o preço de venda ideal antes de importar.</p></div></header><div class="cc-sim"><form id="cf"><label><span>Custo do produto</span><div class="cc-in"><input name="cost" type="number" inputmode="decimal" min="0" step="0.01" value="50"><i>R$</i></div></label><label><span>Margem líquida desejada</span><div class="cc-in"><input name="margin" type="number" inputmode="decimal" min="0" max="90" step="0.01" value="20"><i>%</i></div></label></form><div id="cx" aria-live="polite"></div></div></section>';
+    var ck = m.querySelector('#ck'), cl = m.querySelector('#cl'), cn = m.querySelector('#cn'), cx = m.querySelector('#cx'), cs = m.querySelector('#cs'), cf = m.querySelector('#cf');
+    var pct = function (v) { return (Math.round(v * 10) / 10).toLocaleString('pt-BR') + '%'; };
+    function read() { KEYS.forEach(function (k) { var v = cs.elements[k[0]].valueAsNumber; cfg[k[0]] = Number.isFinite(v) && v >= 0 ? v : 0; }); try { localStorage.setItem('stark-calc', JSON.stringify(cfg)); } catch (e) {} }
+    function calc(cost, price) { var fees = price * (cfg.fee + cfg.tax) / 100, total = cost + cfg.shipping + cfg.fixed + fees, profit = price - total; return { fees: fees, extra: cfg.shipping + cfg.fixed, profit: profit, margin: price > 0 ? profit / price * 100 : 0 }; }
+    function draw() {
+      if (items) {
+        var rows = items.map(function (i) { var c = calc(Number(i.source_price) || 0, Number(i.sale_price) || 0); return { i: i, c: c }; });
+        var good = rows.filter(function (r) { return r.i.sale_price > 0; }), tot = good.reduce(function (s, r) { return s + r.c.profit; }, 0), avgM = good.length ? good.reduce(function (s, r) { return s + r.c.margin; }, 0) / good.length : 0, best = good.slice().sort(function (a, b) { return b.c.profit - a.c.profit; })[0], loss = good.filter(function (r) { return r.c.profit <= 0; }).length;
+        ck.innerHTML = [['Produtos analisados', String(good.length)], ['Lucro médio por venda', good.length ? money(tot / good.length) : '—'], ['Margem líquida média', good.length ? pct(avgM) : '—'], ['Com prejuízo', String(loss), loss ? 'bad' : '']].map(function (k) { return '<div class="' + (k[2] || '') + '"><span>' + k[0] + '</span><b>' + k[1] + '</b></div>'; }).join('');
+        cn.textContent = good.length ? (best ? 'Maior lucro por venda: ' + money(best.c.profit) + ' em ' + best.i.title.slice(0, 40) + (best.i.title.length > 40 ? '…' : '') : '') : 'Nenhum produto com preço de venda ainda.';
+        cl.innerHTML = rows.length ? '<div class="cc-th"><span>Produto</span><span>Custo</span><span>Seu preço</span><span>Tarifas e impostos</span><span>Frete e custos</span><span>Lucro por venda</span><span>Margem</span></div>' + rows.map(function (r) {
+          var p = r.c.profit, st = p <= 0 ? 'bad' : r.c.margin < 10 ? 'warn' : 'ok';
+          return '<article class="cc-row"><div class="cc-p">' + (r.i.picture ? '<img src="' + esc(r.i.picture) + '" alt="" loading="lazy">' : '<span class="cc-ph"></span>') + '<div><b>' + esc(r.i.title) + '</b><small>' + (r.i.status === 'published' ? 'Publicado' : 'Rascunho') + '</small></div></div>' +
+            '<span data-l="Custo">' + money(r.i.source_price) + '</span><span data-l="Seu preço">' + money(r.i.sale_price) + '</span><span data-l="Tarifas e impostos">− ' + money(r.c.fees) + '</span><span data-l="Frete e custos">− ' + money(r.c.extra) + '</span>' +
+            '<span data-l="Lucro por venda" class="cc-pf ' + st + '"><b>' + money(p) + '</b></span><span data-l="Margem"><em class="cc-bd ' + st + '">' + pct(r.c.margin) + '</em></span></article>';
+        }).join('') : '<div class="cc-empty"><b>Você ainda não tem produtos</b><p>Importe um produto em Buscar produtos para ver o lucro final dele aqui.</p><a class="btn" href="#fornecedores">Buscar produtos</a></div>';
+      }
+      var cost = cf.elements.cost.valueAsNumber, mg = cf.elements.margin.valueAsNumber, rate = (cfg.fee + cfg.tax + mg) / 100;
+      if (!Number.isFinite(cost) || !Number.isFinite(mg) || cost < 0) cx.innerHTML = '<p class="cc-er">Preencha custo e margem.</p>';
+      else if (rate >= 1) cx.innerHTML = '<p class="cc-er">Tarifas, impostos e margem somam 100% ou mais.</p>';
+      else { var base = cost + cfg.shipping + cfg.fixed, price = Math.ceil(base / (1 - rate) * 100) / 100, c = calc(cost, price); cx.innerHTML = '<span>Preço de venda sugerido</span><b>' + money(price) + '</b><dl><dt>Custo, frete e outros</dt><dd>' + money(base) + '</dd><dt>Tarifas e impostos</dt><dd>' + money(c.fees) + '</dd><dt>Lucro por venda</dt><dd>' + money(c.profit) + '</dd></dl>'; }
     }
-    form.oninput = calculate; calculate();
+    cs.onsubmit = cf.onsubmit = function (e) { e.preventDefault(); };
+    cs.oninput = function () { read(); draw(); }; cf.oninput = draw;
+    m.querySelector('#cr').onclick = function () { KEYS.forEach(function (k) { cs.elements[k[0]].value = DEF[k[0]]; }); read(); draw(); toast('Taxas restauradas'); };
+    ck.innerHTML = ''; draw();
+    api('/api/catalog').then(function (d) { items = d.items || []; if (m.isConnected) draw(); }).catch(function (e) { items = []; if (cn.isConnected) { cn.textContent = e.message; draw(); } });
   };
   V.monitor = function (m) {
     m.innerHTML = head('Preços e estoque') + intro('O monitor consulta o fornecedor em lotes a cada 5 minutos. Ative o estoque automático para enviar a quantidade disponível ao seu anúncio publicado. Seu preço de venda permanece sob seu controle.') + '<div class="list" id="monitor-list">Carregando…</div>';
