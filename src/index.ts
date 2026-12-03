@@ -16,6 +16,7 @@ import { draft, answerQuestion, type ItemFacts } from './ai.ts';
 import { operations, syncCatalog } from './operations.ts';
 import { consumeToken, mailConfigured, sendVerification, verifyReady } from './verify.ts';
 import { googleAuth, pendingGoogle, clearGooglePending } from './google-auth.ts';
+import { adminApi, adminPage, isBanned, isBannedEmail, maintenance } from './admin.ts';
 
 const json = (data: unknown, status = 200, headers: HeadersInit = {}) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', ...headers } });
 const attrs = 'Path=/; HttpOnly; Secure; SameSite=Lax';
@@ -88,6 +89,13 @@ const worker = {
   async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(req.url); const p = url.pathname;
     try {
+      if (p === '/admin' || p.startsWith('/admin/')) return await adminPage(req, env);
+      const adminResponse = await adminApi(req, env, p);
+      if (adminResponse) return adminResponse;
+      if (p.startsWith('/api/') && !p.startsWith('/api/applyfy/webhook/') && p !== '/api/plans' && p !== '/api/security/config' && p !== '/api/session' && p !== '/api/logout') {
+        const mt = await maintenance(env);
+        if (mt.on) return json({ error: mt.msg || 'A Stark está em manutenção rápida. Volte em alguns minutos.', code: 'maintenance' }, 503, { 'retry-after': '120' });
+      }
       if (p === '/api/plans') return json({ plans: PLANS });
       if (p === '/api/security/config') return securityConfig(env);
       const googleResponse = await googleAuth(req, env);
@@ -145,6 +153,7 @@ const worker = {
         const vr = await verifyReady(env);
         const a = await env.DB.prepare(`SELECT id,name,email,pass_salt,pass_hash${vr ? ',email_verified' : ''} FROM accounts WHERE email=?`).bind(String(b.email ?? '').trim().toLowerCase()).first<{ id: string; name: string; email: string; pass_salt: string; pass_hash: string; email_verified?: number }>();
         if (!a || !(await checkPassword(String(b.password ?? ''), a.pass_salt, a.pass_hash))) return json({ error: 'E-mail ou senha incorretos' }, 401);
+        if (await isBannedEmail(env, a.email)) return json({ error: 'Esta conta foi suspensa. Fale com o suporte.', code: 'banned' }, 403);
         if (vr && a.email_verified === 0) return json({ error: 'Confirme seu e-mail para entrar. Enviamos um link para a sua caixa de entrada.', code: 'unverified', email: a.email }, 403);
         await trackDevice(env, req, a.id);
         return json({ ok: true }, 200, { 'set-cookie': await sessionCookie(env, a.id) });
@@ -186,6 +195,7 @@ const worker = {
       if (p.startsWith('/api/')) {
         const acct = await accountId(req, env);
         if (!acct) return p === '/api/session' ? json({ account: null, subscription: null, ml: null }) : json({ error: 'Entre na sua conta' }, 401);
+        if (await isBanned(env, acct)) return json(p === '/api/session' ? { account: null, subscription: null, ml: null, banned: true } : { error: 'Esta conta foi suspensa. Fale com o suporte.', code: 'banned' }, p === '/api/session' ? 200 : 401, { 'set-cookie': clearCookie() });
 
         if (p === '/api/address/search') {
           const q = (url.searchParams.get('q') ?? '').trim();
