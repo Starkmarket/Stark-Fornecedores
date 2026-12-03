@@ -60,7 +60,7 @@
  }
  function bindOpts(re){el.querySelectorAll('.opt[data-k]').forEach(function(b){b.setAttribute('aria-pressed',String(b.classList.contains('on')));b.onclick=function(){S[b.dataset.k]=b.dataset.v;save();re()}})}
  function rSummary(){
-  S.cycle=S.cycle||(new URLSearchParams(location.search).get('ciclo')==='anual'?'year':'month');var recommended=S.goal==='Escalar o que já vendo'?'escala':S.goal==='Renda extra'?'start':'pro';S.rec=recommended;if(!new URLSearchParams(location.search).has('plano'))S.plan=recommended;
+  var qc=new URLSearchParams(location.search).get('ciclo');if(qc==='anual')S.cycle='year';else if(qc==='mensal')S.cycle='month';else S.cycle=S.cycle||'month';var recommended=S.goal==='Escalar o que já vendo'?'escala':S.goal==='Renda extra'?'start':'pro';S.rec=recommended;if(!new URLSearchParams(location.search).has('plano'))S.plan=recommended;
   el.innerHTML='<div class="step">Seu plano de ação</div><h1>Uma operação do seu jeito.</h1><p class="sub">Nicho: '+esc(S.niche)+'. Objetivo: '+esc(S.goal)+'. Recomendação: '+esc(recommended==='start'?'Start':recommended==='pro'?'Pro':'Escala')+' — você pode trocar antes de pagar.</p><div class="flow">'+[
    ['1','Defina seu canal',S.ml==='Mercado Livre'?'Conecte sua conta pelo painel para usar a integração disponível.':'Canal de interesse: '+S.ml+'. Confira as conexões disponíveis no painel antes de contratar.'],
    ['2',S.pick==='Eu escolho'?'Você escolhe os produtos':'Pesquise os produtos do nicho','Importe fotos originais e descrições de '+S.niche+'. '+(S.publish==='Eu reviso antes'?'Revise os rascunhos antes de publicar.':'Ative a publicação ao executar a importação.')],
