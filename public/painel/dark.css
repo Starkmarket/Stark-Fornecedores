@@ -193,7 +193,7 @@ html[data-th=dark] .ap-sw[data-pbg="poente"]{--pb:radial-gradient(ellipse 15% 13
 
 html[data-pbg] body::after{content:"";position:fixed;z-index:0;top:0;right:0;left:0;height:min(560px,70vh);background:var(--pb);pointer-events:none;-webkit-mask-image:linear-gradient(#000 35%,transparent 100%);mask-image:linear-gradient(#000 35%,transparent 100%);opacity:.9;animation:bgin .6s ease backwards}
 @media(min-width:900px){html[data-pbg] body::after{left:220px}}
-html[data-pbg] .side,html[data-pbg] .main{position:relative;z-index:1}
+html[data-pbg] .side{z-index:1}html[data-pbg] .main{position:relative;z-index:1}
 @keyframes bgin{from{opacity:0}}
 html[data-pbg] body{background:var(--bg)}
 html[data-pbg]:not([data-th=dark]) .main{--text:#0A0A0A}
@@ -514,3 +514,15 @@ html[data-th=dark] .side a,html[data-th=dark] .side .grp>span,html[data-th=dark]
 html[data-th=dark] .side .grp>span{font-size:13px}
 html[data-th=dark] .acr,html[data-th=dark] .acr2{background:#222221!important;border-color:#353533!important}html[data-th=dark] .acr{background-image:none!important}
 html[data-th=dark] .acr-i{background:linear-gradient(135deg,#6C9BFF,#2F6FED 55%,#D95BAE)!important}html[data-th=dark] .acr-i svg{stroke:#fff!important}html[data-th=dark] .acr2-i{background:rgba(108,155,255,.18)!important;color:#8FB0FF!important}html[data-th=dark] .acr2 svg{stroke:#8FB0FF!important}
+/* Aviso de prévia no escuro: faixa e degradê conectados */
+html[data-th=dark] body.pv::before{background:#1D1D1C!important}
+@media(min-width:900px){html[data-th=dark] body.pv::before{background:linear-gradient(90deg,#171716 220px,#1D1D1C 220px)!important}}
+html[data-pbg].pv body::after,html[data-pbg] body.pv::after{top:var(--pvt,76px)}
+html[data-th=dark] .pv-bar{background:#222221!important;color:#FDFDFC!important;border:1px solid #353533!important}
+html[data-th=dark] .pv-bar a{background:#FDFDFC!important;color:#1D1D1C!important}
+/* Bordas discretas em todos os cartões */
+html[data-th=dark] .main :is(div,section,article,a,button,li,dl,header,label,input,select,textarea,span){border-color:#30302E!important}
+html[data-th=dark] .main :is(.on,.sel,button.on)[class]{border-color:#454542!important}
+html[data-th=dark] .main *,html[data-th=dark] .main hr{border-color:#30302E!important}
+html[data-th=dark] .main hr{background:#30302E}
+html[data-th=dark] .main :is(.on,.sel)[class]{border-color:#454542!important}
