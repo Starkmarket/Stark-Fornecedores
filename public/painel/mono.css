@@ -437,3 +437,4 @@ body.pv .side{top:var(--pvt,76px)!important;height:calc(100vh - var(--pvt,76px))
 /* faixa fixa atrás do aviso: o conteúdo rola por baixo dela, nunca por trás das bordas do aviso */
 body.pv::before{content:"";position:fixed;left:0;right:0;top:0;height:var(--pvt,76px);background:#fafafa;z-index:49;pointer-events:none}
 .pv-bar{z-index:50!important}
+.nt{z-index:55!important}.nt-n{top:-5px;right:-5px}
