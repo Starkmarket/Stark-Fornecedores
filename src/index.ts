@@ -350,26 +350,26 @@ const worker = {
           const ml = await mlConn(env, acct); if (!ml) return json({ items: [] });
           const token = await merchantToken(env, acct);
           const from = new Date(Date.now() - 30 * 86_400_000).toISOString();
-          const o = await mlGet<{ results: { id: number; status: string; total_amount: number; date_created: string; shipping?: { id?: number }; order_items?: { item: { id: string; title: string }; quantity: number }[] }[] }>(`/orders/search?seller=${ml.ml_user_id}&order.date_created.from=${encodeURIComponent(from)}&sort=date_desc&limit=30`, token);
+          const o = await mlGet<{ results: { id: number; status: string; total_amount: number; date_created: string; shipping?: { id?: number }; pack_id?: number | null; buyer?: { nickname?: string }; payments?: { payment_method_id?: string; payment_type?: string }[]; order_items?: { item: { id: string; title: string }; quantity: number; unit_price?: number }[] }[] }>(`/orders/search?seller=${ml.ml_user_id}&order.date_created.from=${encodeURIComponent(from)}&sort=date_desc&limit=30`, token);
           const flRows = (await env.DB.prepare('SELECT order_id,status,tracking FROM fulfillment WHERE account_id=?').bind(acct).all()).results as { order_id: string; status: string; tracking: string | null }[];
           const fl = new Map(flRows.map((r) => [r.order_id, r.status])); const trk = new Map(flRows.map((r) => [r.order_id, r.tracking]));
-          const cat = (await env.DB.prepare('SELECT published_item_id pid, source_item_id sid, source_price cost FROM catalog WHERE merchant_id=?').bind(acct).all()).results as { pid: string; sid: string; cost: number }[];
+          const cat = (await env.DB.prepare('SELECT published_item_id pid, source_item_id sid, source_price cost, picture FROM catalog WHERE merchant_id=?').bind(acct).all()).results as { pid: string; sid: string; cost: number; picture: string | null }[];
           const items = [];
           for (const r of o.results.filter((x) => x.status === 'paid').slice(0, 15)) {
             const oi = r.order_items?.[0]; const c = cat.find((x) => x.pid === oi?.item.id);
             let ship: Record<string, string> | null = null;
-            let track: { ml_status: string | null; ml_substatus: string | null; code: string | null; eta: string | null; history: { status: string; at: string }[] } | null = null;
+            let track: { method: string | null; ship_id: number | null; ml_status: string | null; ml_substatus: string | null; code: string | null; eta: string | null; history: { status: string; at: string }[] } | null = null;
             if (r.shipping?.id) {
-              const sh = await mlGet<{ status?: string; substatus?: string; tracking_number?: string; receiver_address?: Record<string, any>; shipping_option?: { estimated_delivery_final?: { date?: string }; estimated_delivery_time?: { date?: string } } }>(`/shipments/${r.shipping.id}`, token).catch(() => null);
+              const sh = await mlGet<{ status?: string; substatus?: string; tracking_number?: string; receiver_address?: Record<string, any>; shipping_option?: { name?: string; estimated_delivery_final?: { date?: string }; estimated_delivery_time?: { date?: string } } }>(`/shipments/${r.shipping.id}`, token).catch(() => null);
               const a = sh?.receiver_address;
               if (a) ship = { nome: String(a.receiver_name ?? ''), rua: `${a.street_name ?? ''}, ${a.street_number ?? ''}`, complemento: String(a.comment ?? ''), cidade: `${a.city?.name ?? ''} - ${a.state?.name ?? ''}`, cep: String(a.zip_code ?? ''), telefone: String(a.receiver_phone ?? '') };
               if (sh) {
                 const hist = await mlGet<{ status?: string; date_created?: string }[] | { history?: { status?: string; date_created?: string }[] }>(`/shipments/${r.shipping.id}/history`, token).catch(() => null);
                 const hl = Array.isArray(hist) ? hist : hist?.history ?? [];
-                track = { ml_status: sh.status ?? null, ml_substatus: sh.substatus ?? null, code: sh.tracking_number ?? null, eta: sh.shipping_option?.estimated_delivery_final?.date ?? sh.shipping_option?.estimated_delivery_time?.date ?? null, history: hl.filter((h) => h.status && h.date_created).map((h) => ({ status: String(h.status), at: String(h.date_created) })).slice(-8) };
+                track = { method: sh.shipping_option?.name ?? null, ship_id: r.shipping.id ?? null, ml_status: sh.status ?? null, ml_substatus: sh.substatus ?? null, code: sh.tracking_number ?? null, eta: sh.shipping_option?.estimated_delivery_final?.date ?? sh.shipping_option?.estimated_delivery_time?.date ?? null, history: hl.filter((h) => h.status && h.date_created).map((h) => ({ status: String(h.status), at: String(h.date_created) })).slice(-12) };
               }
             }
-            items.push({ id: String(r.id), at: r.date_created, amount: r.total_amount, title: oi?.item.title ?? '', qty: oi?.quantity ?? 1, supplier_item: c ? `https://produto.mercadolivre.com.br/${c.sid.replace('MLB', 'MLB-')}` : null, cost: c ? c.cost * (oi?.quantity ?? 1) : null, ship, track, supplier_tracking: trk.get(String(r.id)) ?? null, status: fl.get(String(r.id)) ?? 'new' });
+            items.push({ id: String(r.id), pack: r.pack_id ? String(r.pack_id) : null, buyer: r.buyer?.nickname ?? null, pay: r.payments?.[0]?.payment_method_id ?? null, unit: oi?.unit_price ?? null, picture: c?.picture ?? null, at: r.date_created, amount: r.total_amount, title: oi?.item.title ?? '', qty: oi?.quantity ?? 1, supplier_item: c ? `https://produto.mercadolivre.com.br/${c.sid.replace('MLB', 'MLB-')}` : null, cost: c ? c.cost * (oi?.quantity ?? 1) : null, ship, track, supplier_tracking: trk.get(String(r.id)) ?? null, status: fl.get(String(r.id)) ?? 'new' });
           }
           return json({ items });
         }
