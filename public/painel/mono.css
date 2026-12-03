@@ -93,3 +93,32 @@ a.lk,.lk,.sup-meta a,.main a:not(.btn):not(.side a){color:var(--blue2)}
  .ftabs{overflow-x:auto;flex-wrap:nowrap}.ftabs button{flex:none}
  .wa-btn{width:52px;height:52px}
 }
+
+/* barra lateral agrupada, no padrão do painel */
+@media(min-width:900px){.side{display:flex;flex-direction:column;gap:6px;padding-bottom:12px}body.pv .side{top:62px;height:calc(100vh - 62px)}}
+.side>img{align-self:flex-start;margin:0 0 14px 6px}
+.side .sn{display:flex;flex-direction:column;gap:18px;flex:1}
+.side .grp{display:flex;flex-direction:column;gap:1px}
+.side .grp a{padding:8px 12px}
+.side .grp>span{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);padding:0 12px 6px}
+.side .acct{position:sticky;bottom:0;display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;text-decoration:none;color:var(--text)}
+.side .acct:hover{background:var(--soft)}.side .acct:before{display:none}
+.side .acct i{flex:none;width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:600;font-size:14px}
+.side .acct span{min-width:0;display:flex;flex-direction:column}.side .acct b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.side .acct small{font-size:12px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* minha conta */
+.ac-head{display:flex;align-items:center;gap:14px;margin:0 0 20px}
+.ac-head i{flex:none;width:52px;height:52px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:600;font-size:20px}
+.ac-head div{min-width:0;display:flex;flex-direction:column}.ac-head b{font-size:18px;font-weight:600;letter-spacing:-.01em}.ac-head span{font-size:14px;color:var(--t2);overflow-wrap:anywhere}
+.ac-card{background:#fff;border:1px solid var(--line);border-radius:8px;max-width:760px}
+.ac-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 20px}
+.ac-row+.ac-row{border-top:1px solid var(--line)}
+.ac-t{min-width:0}.ac-t h2{margin:0 0 4px;font-size:15px;font-weight:600;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ac-t p{margin:0;font-size:14px;color:var(--t2);line-height:1.45}
+.ac-a{display:flex;gap:8px;flex:none;flex-wrap:wrap;justify-content:flex-end}
+.ac-a .btn{min-height:36px;padding:0 14px;font-size:13.5px}
+@media(max-width:700px){.ac-row{flex-direction:column;align-items:stretch;gap:12px;padding:16px}.ac-a{justify-content:stretch}.ac-a .btn{flex:1;min-height:44px}}
+/* planos */
+.plan-grid .price{border:0;border-radius:0;padding:0;font-size:34px;font-weight:600;letter-spacing:-.03em;margin:10px 0 14px}
+.plan-grid .price small{font-size:14px;font-weight:500}
+.plan-card{display:flex;flex-direction:column;gap:6px;padding:22px}.plan-card ul{margin:0 0 16px;padding-left:18px}.plan-card .btn{margin-top:auto;width:100%;justify-content:center;text-align:center}
+.plan-card h2{margin:6px 0 0;font-size:20px}
+.plan-card .badge{align-self:flex-start}
