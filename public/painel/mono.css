@@ -362,7 +362,7 @@ body.pv .side{top:var(--pvt,76px)!important;height:calc(100vh - var(--pvt,76px))
 
 /* botão Conectar Mercado Livre: amarelo da marca + logo */
 .btn.btn-ml,.main .btn.btn-ml{background:#FFE600;color:#2D3277;border:1px solid #F0D800;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700}
-.btn.btn-ml::before{content:"";flex:none;width:28px;height:24px;background:url(/mercado-livre.png) left center/auto 24px no-repeat}
+.btn.btn-ml::before{content:"";flex:none;width:28px;height:24px;background:url(/mercado-livre-t.png) left center/auto 24px no-repeat}
 .btn.btn-ml:hover{background:#FFD900;color:#2D3277}
 .btn.btn-ml.btn--sm::before{width:24px;height:20px;background-size:auto 20px}
 
