@@ -252,7 +252,9 @@ const worker = {
         if (p === '/api/suppliers' && req.method === 'GET') {
           const q = (url.searchParams.get('q') ?? '').trim();
           if (q.length < 2) return json({ error: 'Informe o nicho ou produto' }, 400);
-          return json(await buildRanking(env, q));
+          if (!env.ML_CLIENT_ID || !env.ML_CLIENT_SECRET) return json({ error: 'A pesquisa do Mercado Livre ainda não está disponível. Fale com o suporte.' }, 503);
+          try { return json(await buildRanking(env, q)); }
+          catch (e) { console.error('[suppliers]', e instanceof Error ? e.message : e); return json({ error: 'Não foi possível consultar o Mercado Livre agora. Tente de novo em instantes.' }, 502); }
         }
         /* --- daqui para baixo: só com assinatura ativa --- */
         if (!isActive(await getSub(env, acct))) return json({ error: 'Assinatura inativa. Escolha um plano para continuar.', code: 'subscription' }, 402);
