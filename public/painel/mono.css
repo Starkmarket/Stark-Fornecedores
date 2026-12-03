@@ -461,3 +461,11 @@ body.pv::before{content:"";position:fixed;left:0;right:0;top:0;height:var(--pvt,
 @media(prefers-reduced-motion:reduce){.rf-ov,.rf-box,.rf-ic,.rf-in>*,.rf-ov.out,.rf-ov.out .rf-box{animation:none}}
 .rf-row input{font-size:13px;padding:0 12px}.rf-ac .btn{white-space:nowrap}
 @media(max-width:480px){.rf-row input{flex:none;width:100%;height:46px}}
+/* item selecionado: cor sólida, padrão Stark Checkout */
+.side a.on,.side .grp a.on{background:#0a0a0a;color:#fff;font-weight:600;border-radius:8px}
+.side a.on:before{display:none}
+.side a.on svg{stroke:#fff;color:#fff}
+.side a.on:hover{background:#0a0a0a;color:#fff}
+.side a:not(.on):not(.acct):hover{background:#f1f1f1}
+#tabs a.on{background:#0a0a0a;color:#fff}#tabs a.on svg{stroke:#fff}
+#tabs a.on{border-radius:12px;margin:4px 2px}
