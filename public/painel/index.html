@@ -320,7 +320,7 @@ function _api(p,b,m){var o={};if(b!==undefined||m){o.method=m||'POST';o.headers=
  document.addEventListener('click',function(e){if(!(me&&me.preview))return;var a=e.target.closest('a[href^="/api/"]');if(a){e.preventDefault();toast(LOCK)}},true);
 var wa=$('#wa');wa.querySelector('.wa-btn').onclick=function(){wa.classList.toggle('open')};wa.querySelector('.wa-x').onclick=function(){wa.classList.remove('open')};
  window.starkFeatures({VIEWS:VIEWS,api:api,esc:esc,brl:brl,head:head,toast:toast});
- function route(){clearInterval(timer);var w=document.getElementById('mdw');if(w)w.innerHTML='';var h=(location.hash||'#inicio').slice(1);if(!VIEWS[h])h='inicio';navs(h);var m=$('#m');m.innerHTML='';VIEWS[h](m);if(me&&me.preview&&h!=='conta'&&h!=='planos')m.insertAdjacentHTML('afterbegin','<span class="pv-lock">Modo prévia</span>');window.scrollTo(0,0)}
+ function route(){clearInterval(timer);var w=document.getElementById('mdw');if(w)w.innerHTML='';var h=(location.hash||'#inicio').slice(1);if(!VIEWS[h])h='inicio';navs(h.indexOf('integracoes-')===0?'integracoes':h);var m=$('#m');m.innerHTML='';VIEWS[h](m);if(me&&me.preview&&h!=='conta'&&h!=='planos')m.insertAdjacentHTML('afterbegin','<span class="pv-lock">Modo prévia</span>');window.scrollTo(0,0)}
  window.addEventListener('hashchange',route);
 
  /* ---------- Notificações (sino) ---------- */

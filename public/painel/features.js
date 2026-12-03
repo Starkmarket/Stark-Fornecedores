@@ -153,24 +153,92 @@ window.starkFeatures = function (app) {
   };
 
   /* ---------- Integrações ---------- */
+  /* ---------- Integrações (padrão Stark Checkout: lista de apps + página do app com abas) ---------- */
+  var WA = 'https://wa.me/5511918270427?text=';
+  var APPS = [
+    { id: 'mercadolivre', name: 'Mercado Livre', desc: 'Publique anúncios, receba pedidos e responda perguntas pela sua conta.', img: '/mercado-livre.png', bg: '#FFE600', live: true, dev: 'Mercado Livre', site: 'https://www.mercadolivre.com.br',
+      intro: 'Conecte a sua conta do Mercado Livre para a Stark publicar anúncios, ler pedidos e rastreamento e responder perguntas dos compradores.',
+      steps: ['Toque em Conectar Mercado Livre.', 'Entre na sua conta do Mercado Livre, se ainda não estiver.', 'Autorize a Stark. Você volta para o painel já conectado.'],
+      perms: [['Anúncios', 'Leitura e escrita', 'Criar, atualizar e pausar os anúncios publicados pela Stark.'], ['Pedidos', 'Leitura', 'Ler vendas pagas, dados de entrega e código de rastreio.'], ['Perguntas e avaliações', 'Leitura e escrita', 'Ler perguntas e responder, manualmente ou pela resposta automática.'], ['Dados da conta', 'Leitura', 'Apelido e identificação do vendedor.']] },
+    { id: 'shopee', name: 'Shopee', desc: 'Venda os mesmos produtos na Shopee com pedidos no mesmo painel.', img: '/integracoes-logos/shopee.png', bg: '#EE4D2D', dev: 'Shopee', site: 'https://shopee.com.br',
+      intro: 'Venda os produtos do seu catálogo também na Shopee e acompanhe os pedidos no mesmo painel.',
+      steps: ['Toque em Solicitar conexão e fale com a Stark pelo WhatsApp.', 'Informe o e-mail da sua conta de vendedor da Shopee.', 'A Stark libera a conexão e avisa você aqui no painel.'],
+      perms: [['Produtos', 'Leitura e escrita', 'Criar e atualizar produtos na sua loja da Shopee.'], ['Pedidos', 'Leitura', 'Ler vendas e dados de envio.']] },
+    { id: 'shopify', name: 'Shopify', desc: 'Conecte sua loja Shopify e sincronize catálogo e pedidos.', img: '/integracoes-logos/shopify.png', bg: '#004C3F', dev: 'Shopify', site: 'https://www.shopify.com/br',
+      intro: 'Sincronize catálogo e pedidos entre a sua loja Shopify e a Stark.',
+      steps: ['Toque em Solicitar conexão e fale com a Stark pelo WhatsApp.', 'Informe o endereço .myshopify.com da sua loja.', 'A Stark libera a conexão e avisa você aqui no painel.'],
+      perms: [['Produtos', 'Leitura e escrita', 'Importar e atualizar o catálogo da loja.'], ['Pedidos', 'Leitura', 'Ler vendas pagas e envio.']] },
+    { id: 'nuvemshop', name: 'Nuvemshop', desc: 'Leve seus produtos para a Nuvemshop e acompanhe as vendas.', img: '/integracoes-logos/nuvemshop.png', bg: '#1F4FD8', dev: 'Nuvemshop', site: 'https://www.nuvemshop.com.br',
+      intro: 'Leve os produtos do seu catálogo para a Nuvemshop e acompanhe as vendas pela Stark.',
+      steps: ['Toque em Solicitar conexão e fale com a Stark pelo WhatsApp.', 'Informe o endereço da sua loja na Nuvemshop.', 'A Stark libera a conexão e avisa você aqui no painel.'],
+      perms: [['Produtos', 'Leitura e escrita', 'Criar e atualizar produtos na loja.'], ['Pedidos', 'Leitura', 'Ler vendas e envio.']] },
+    { id: 'amazon', name: 'Amazon', desc: 'Anuncie na Amazon e centralize a operação na Stark.', img: '/integracoes-logos/amazon.png', bg: '#232F3E', dev: 'Amazon', site: 'https://venda.amazon.com.br',
+      intro: 'Anuncie na Amazon e centralize produtos e pedidos na Stark.',
+      steps: ['Toque em Solicitar conexão e fale com a Stark pelo WhatsApp.', 'Informe o e-mail da sua conta de vendedor da Amazon.', 'A Stark libera a conexão e avisa você aqui no painel.'],
+      perms: [['Produtos', 'Leitura e escrita', 'Criar e atualizar ofertas.'], ['Pedidos', 'Leitura', 'Ler vendas e envio.']] }
+  ];
+  var byId = {}; APPS.forEach(function (a) { byId[a.id] = a; });
+  var tile = function (a, s) { return '<span class="ip-lg" style="width:' + s + 'px;height:' + s + 'px;background:' + a.bg + '"><img src="' + a.img + '" alt="" loading="lazy"></span>'; };
+  var connected = function () { return api('/api/me').then(function (d) { return d.ml || null; }).catch(function () { return null; }); };
   V.integracoes = function (m) {
-    var WA = 'https://wa.me/5511918270427?text=';
-    var chans = [
-      ['Mercado Livre', 'Publique anúncios, receba pedidos e responda perguntas pela sua conta.', '/mercado-livre.png', 'M', true, '#FFE600'],
-      ['Shopee', 'Venda os mesmos produtos na Shopee com pedidos no mesmo painel.', '/integracoes-logos/shopee.png', 'S', false, '#EE4D2D'],
-      ['Shopify', 'Conecte sua loja Shopify e sincronize catálogo e pedidos.', '/integracoes-logos/shopify.png', 'S', false, '#004C3F'],
-      ['Nuvemshop', 'Leve seus produtos para a Nuvemshop e acompanhe as vendas.', '/integracoes-logos/nuvemshop.png', 'N', false, '#1F4FD8'],
-      ['Amazon', 'Anuncie na Amazon e centralize a operação na Stark.', '/integracoes-logos/amazon.png', 'A', false, '#232F3E']
-    ];
-    function card(c, on) {
-      var lg = c[2] ? '<img src="' + c[2] + '" alt="' + esc(c[0]) + '" loading="lazy">' : esc(c[3]);
-      var st = c[4] ? (on ? '<span class="dot on">Conectado</span>' : '<span class="dot">Disponível</span>') : '<span class="dot">Em liberação</span>';
-      var bt = c[4] ? '<a class="btn' + (on ? ' btn--ghost' : ' btn-ml') + '" href="/api/ml/auth">' + (on ? 'Reconectar' : 'Conectar') + '</a>' : '<a class="btn btn--ghost" target="_blank" rel="noopener" href="' + WA + encodeURIComponent('Olá! Quero conectar minha loja ' + c[0] + ' na Stark.') + '">Solicitar conexão</a>';
-      return '<div class="integ"><div class="hd"><span class="lg" style="background:' + c[5] + '">' + lg + '</span><div><div class="nm">' + esc(c[0]) + '</div>' + st + '</div></div><p>' + esc(c[1]) + '</p><div class="ft">' + bt + '</div></div>';
+    var tab = 'inst', q = '', ml = null, ready = false;
+    m.innerHTML = '<div class="mp-top"><div><h1 class="mp-h">Aplicativos</h1><p class="mp-sub">Conecte a Stark aos canais onde você vende. Produtos, pedidos e entregas em um lugar só.</p></div></div>' +
+      '<nav class="ip-tabs" aria-label="Aplicativos"><button type="button" data-t="inst" class="on">Instalado</button><button type="button" data-t="all">Todos os apps</button></nav>' +
+      '<label class="cf-s ip-s"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM20 21l-4.5-4.5"/></svg><input id="ipq" type="search" placeholder="Buscar aplicativos" aria-label="Buscar aplicativos"></label><div id="ipb"></div>';
+    function row(a, on) {
+      var live = !!a.live, act = live ? (on ? 'Gerenciar' : 'Conectar') : 'Ver detalhes';
+      return '<a class="ip-row" href="#integracoes-' + a.id + '">' + tile(a, 44) + '<span class="ip-t"><b>' + esc(a.name) + '</b><small>' + esc(a.desc) + '</small></span><span class="ip-st ' + (on ? 'on' : '') + '">' + (live ? (on ? 'Conectado' : 'Disponível') : 'Em liberação') + '</span><span class="ip-go">' + act + '</span></a>';
     }
-    m.innerHTML = head('Integrações') + intro('Conecte os canais onde você vende. A Stark centraliza produtos, pedidos e entregas em um lugar só.') + '<div class="integ-grid" id="ig"></div>';
-    function draw(on) { document.getElementById('ig').innerHTML = chans.map(function (c) { return card(c, on); }).join(''); }
-    draw(false);
-    api('/api/dashboard').then(function (d) { if (m.isConnected) draw(!!d.connected); }).catch(function () {});
+    function draw() {
+      var el = document.getElementById('ipb'); if (!el) return; var k = q.toLowerCase().trim();
+      var fit = function (a) { return !k || (a.name + ' ' + a.desc).toLowerCase().indexOf(k) > -1; };
+      if (!ready) { el.innerHTML = '<div class="empty">Carregando...</div>'; return; }
+      var list = tab === 'inst' ? APPS.filter(function (a) { return a.live && ml && fit(a); }) : APPS.filter(fit);
+      var out = '<div class="ip-card">' + (list.length ? list.map(function (a) { return row(a, !!(a.live && ml)); }).join('') : '<div class="ip-none"><b>' + (k ? 'Nenhum app encontrado.' : 'Nenhum aplicativo instalado ainda') + '</b>' + (k ? '' : '<p>Conecte o Mercado Livre para começar a vender com a Stark.</p><button type="button" class="btn" data-t="all">Ver todos os apps</button>') + '</div>') + '</div>';
+      if (tab === 'inst' && !k) {
+        var cols = [['Disponível agora', ['mercadolivre']], ['Em liberação', ['shopee', 'shopify']], ['Chegando em breve', ['nuvemshop', 'amazon']]];
+        out += '<h2 class="ip-h2">Apps recomendados</h2><div class="ip-cols">' + cols.map(function (c) { return '<div class="ip-col"><h3>' + c[0] + '</h3>' + c[1].map(function (id) { var a = byId[id]; return '<a class="ip-mini" href="#integracoes-' + a.id + '">' + tile(a, 40) + '<span class="ip-t"><b>' + esc(a.name) + '</b><small>' + esc(a.desc) + '</small></span><span class="ip-go">' + (a.live ? (ml ? 'Gerenciar' : 'Conectar') : 'Ver') + '</span></a>'; }).join('') + '</div>'; }).join('') + '</div>';
+      }
+      el.innerHTML = out;
+    }
+    m.querySelector('.ip-tabs').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; tab = b.dataset.t; m.querySelectorAll('.ip-tabs button').forEach(function (x) { x.classList.toggle('on', x === b); }); draw(); };
+    m.querySelector('#ipb').onclick = function (e) { var b = e.target.closest('button[data-t]'); if (!b) return; tab = b.dataset.t; m.querySelectorAll('.ip-tabs button').forEach(function (x) { x.classList.toggle('on', x.dataset.t === tab); }); draw(); };
+    m.querySelector('#ipq').oninput = function () { q = this.value; draw(); };
+    draw(); connected().then(function (c) { ml = c; ready = true; if (m.isConnected) draw(); });
   };
+  APPS.forEach(function (a) {
+    V['integracoes-' + a.id] = function (m) {
+      var tab = 'cfg', ml = null;
+      function render() {
+        var on = a.live && !!ml;
+        var menu = on ? '<div class="ip-kb"><button type="button" class="ip-kbb" aria-label="Mais opções" aria-haspopup="menu" aria-expanded="false">⋯</button><div class="ip-km" role="menu" hidden><button type="button" role="menuitem" id="ipoff">Desconectar</button></div></div>' : '';
+        var cfg;
+        if (a.live) {
+          cfg = (on ? '<dl class="ip-kv"><div><dt>Conta conectada</dt><dd>' + esc(ml.nickname || '—') + '</dd></div><div><dt>Situação</dt><dd>Ativa</dd></div><div><dt>Recursos liberados</dt><dd>Anúncios, pedidos, perguntas</dd></div></dl>' : '') +
+            '<p class="ip-p">' + esc(a.intro) + '</p><h2 class="ip-h2">Como conectar</h2><ol class="ip-ol">' + a.steps.map(function (s, i) { return '<li><i>' + (i + 1) + '</i>' + esc(s) + '</li>'; }).join('') + '</ol>' +
+            '<div class="ip-act"><a class="btn ' + (on ? 'btn--ghost' : 'btn-ml') + '" href="/api/ml/auth">' + (on ? 'Reconectar' : 'Conectar Mercado Livre') + '</a>' + (on ? '<button type="button" class="btn btn--ghost" id="ipoff2">Desconectar</button>' : '') + '</div><p class="ip-fn">Seus dados ficam só na sua conta e são usados apenas para operar o seu catálogo, pedidos e atendimento.</p>';
+        } else {
+          cfg = '<div class="ip-soon"><span class="ip-sb">Em liberação</span><p class="ip-p">' + esc(a.intro) + '</p></div><h2 class="ip-h2">Como conectar</h2><ol class="ip-ol">' + a.steps.map(function (s, i) { return '<li><i>' + (i + 1) + '</i>' + esc(s) + '</li>'; }).join('') + '</ol>' +
+            '<div class="ip-act"><a class="btn" target="_blank" rel="noopener" href="' + WA + encodeURIComponent('Olá! Quero conectar minha loja ' + a.name + ' na Stark.') + '">Solicitar conexão</a></div><p class="ip-fn">A conexão com ' + esc(a.name) + ' é liberada manualmente pela equipe da Stark.</p>';
+        }
+        var ext = '<div class="ip-empty">Este aplicativo não inclui extensões.</div>';
+        var about = '<h2 class="ip-h2" style="margin-top:0">Informações</h2><dl class="ip-info">' +
+          '<div><dt>Versão</dt><dd>1.0.0</dd></div>' +
+          '<div><dt>Suporte</dt><dd><a href="' + WA + encodeURIComponent('Olá! Preciso de ajuda com a integração ' + a.name + '.') + '" target="_blank" rel="noopener">Falar com a Stark no WhatsApp</a></dd></div>' +
+          '<div><dt>Criado por</dt><dd>' + esc(a.dev) + '<br><a href="' + a.site + '" target="_blank" rel="noopener">Site da empresa ↗</a></dd></div>' +
+          '<div><dt>Preços</dt><dd>Grátis para conectar. Incluído em todos os planos da Stark.</dd></div></dl>' +
+          '<h2 class="ip-h2">Permissões</h2><ul class="ip-perm">' + a.perms.map(function (p, i) { return '<li><button type="button" aria-expanded="false" data-p="' + i + '"><span class="ip-ch">›</span><b>' + esc(p[0]) + '</b><span>' + esc(p[1]) + '</span></button><p hidden>' + esc(p[2]) + '</p></li>'; }).join('') + '</ul>';
+        var body = tab === 'cfg' ? cfg : tab === 'ext' ? ext : about;
+        m.innerHTML = '<a class="ip-back" href="#integracoes">‹ Aplicativos</a><div class="ip-hd">' + tile(a, 60) + '<div class="ip-hdt"><h1>' + esc(a.name) + '</h1><span class="ip-st ' + (on ? 'on' : '') + '">' + (a.live ? (on ? 'Conectado' : 'Disponível') : 'Em liberação') + '</span></div>' + menu + '</div>' +
+          '<div class="ip-tabs ip-tabs2" role="tablist">' + [['cfg', 'Configurações do aplicativo'], ['ext', 'Extensões'], ['about', 'Sobre']].map(function (t) { return '<button type="button" role="tab" data-t="' + t[0] + '" aria-selected="' + (tab === t[0]) + '" class="' + (tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div><div class="ip-body">' + body + '</div>';
+        m.querySelector('.ip-tabs2').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; tab = b.dataset.t; render(); };
+        var kb = m.querySelector('.ip-kbb'); if (kb) { var km = m.querySelector('.ip-km'); kb.onclick = function (e) { e.stopPropagation(); km.hidden = !km.hidden; kb.setAttribute('aria-expanded', !km.hidden); }; document.addEventListener('click', function h() { if (!m.isConnected) return document.removeEventListener('click', h); if (km && km.isConnected) { km.hidden = true; kb.setAttribute('aria-expanded', 'false'); } }); }
+        var off = function () { if (!confirm('Desconectar o Mercado Livre? A publicação, o estoque e o rastreamento ficam pausados até reconectar.')) return; api('/api/ml/disconnect', {}).then(function () { toast('Mercado Livre desconectado'); ml = null; render(); }).catch(function (x) { toast(x.message); }); };
+        ['#ipoff', '#ipoff2'].forEach(function (s) { var b = m.querySelector(s); if (b) b.onclick = off; });
+        m.querySelectorAll('.ip-perm button').forEach(function (b) { b.onclick = function () { var p = b.nextElementSibling, open = p.hidden; p.hidden = !open; b.setAttribute('aria-expanded', open); b.querySelector('.ip-ch').style.transform = open ? 'rotate(90deg)' : ''; }; });
+      }
+      render();
+      if (a.live) connected().then(function (c) { ml = c; if (m.isConnected) render(); });
+    };
+  });
 };
