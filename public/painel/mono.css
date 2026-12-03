@@ -955,3 +955,4 @@ html[data-th=dark] .side img.sb-mk{filter:brightness(0) invert(1)!important}
 .acs .acr2:hover,.acs .acr:hover{transform:none!important}
 .acs:hover .acr2:hover{transform:translateY(-72px)!important}
 .acs::before{display:block!important;content:"";position:absolute;left:0;right:0;bottom:100%;height:12px}
+html.sbc .side .acs{display:none!important}
