@@ -24,7 +24,7 @@
   <h1 class="vh">Sua loja vendendo <em>todo dia.</em><br>Sem você procurar produto.</h1>
   <div class="vbox"><video id="v" src="/vsl.mp4" poster="/vsl-poster.jpg" muted playsinline loop autoplay preload="auto"></video><div class="vbar" aria-hidden="true"><i id="vb"></i></div></div>
   <p class="vsub">Diga só o <b>nicho</b>. A Stark acha o que mais vende, cria os anúncios e responde seus clientes. <b>Você só acompanha o dinheiro entrar.</b></p>
-  <a class="btn" id="buy" href="#planos">Ver planos <span aria-hidden="true">↓</span></a>
+  <a class="btn" id="buy" href="/comecar/">Começar a vender <span aria-hidden="true">→</span></a>
   <span class="hint">Toque no vídeo para ouvir</span>
  </div>
 </section>
@@ -228,7 +228,7 @@ setTimeout(show,1200);
 fetch('/api/session',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).then(function(d){
  if(d&&d.account){var on=d.subscription&&d.subscription.active&&d.account.quiz_done;
   v.innerHTML='<a class="va-in" href="'+(on?'/painel/':'/comecar/')+'">'+(on?'Meu painel':'Continuar cadastro')+'</a>'
-  if(on){var s=document.getElementById('planos');if(s)s.remove();document.querySelectorAll('a[href="#planos"]').forEach(function(a){if(a.id==='buy'){a.href='/painel/';a.innerHTML='Abrir meu painel <span aria-hidden="true">→</span>'}else{var li=a.closest('li');(li||a).remove()}})}}
+  if(on){var s=document.getElementById('planos');if(s)s.remove();var bb=document.getElementById('buy');if(bb){bb.href='/painel/';bb.innerHTML='Abrir meu painel <span aria-hidden="true">→</span>'}document.querySelectorAll('a[href="#planos"]').forEach(function(a){var li=a.closest('li');(li||a).remove()})}}
 }).catch(function(){}).then(show)})();
 </script>
 </body></html>
