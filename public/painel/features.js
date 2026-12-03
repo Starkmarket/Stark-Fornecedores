@@ -11,11 +11,10 @@ window.starkFeatures = function (app) {
     var LV = { platinum: 'MercadoLíder Platinum', gold: 'MercadoLíder Gold' };
     var CHV = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
     m.innerHTML = '<div class="mp-top"><div><h1 class="mp-h">Produtos em alta</h1><p class="mp-sub">Pesquise um nicho, filtre e monte o produto com um clique.</p></div></div>' +
-      '<form class="pf-bar" id="search"><label class="pf-plat" title="Plataforma"><img class="pf-pi" src="/mercado-livre-icon.png" alt=""><select id="platsel" aria-label="Plataforma"><option value="ml">Mercado Livre</option><option disabled>Shopee · em breve</option><option disabled>Amazon · em breve</option><option disabled>AliExpress · em breve</option></select>' + CHV + '</label>' +
+      '<form class="pf-bar" id="search"><div class="pf-plat"><img class="pf-pi" src="/mercado-livre-icon.png" alt=""><select id="platsel" aria-label="Plataforma"><option value="ml">Mercado Livre</option><option disabled>Shopee · em breve</option><option disabled>Amazon · em breve</option><option disabled>AliExpress · em breve</option></select>' + CHV + '</div>' +
       '<label class="pf-q"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM20 21l-4.5-4.5"/></svg><input name="q" minlength="2" maxlength="60" required placeholder="Pesquise um nicho ou produto" aria-label="Nicho ou produto" autocomplete="off"></label><button class="btn pf-go" type="submit">Pesquisar</button></form>' +
-      '<div class="pm-chips" id="niches">' + NICHES.map(function (n) { return '<button type="button" data-n="' + esc(n) + '">' + esc(n) + '</button>'; }).join('') + '</div>' +
       '<div id="sups"></div>' +
-      '<div class="pf-tools" id="bar" hidden><span class="pf-cnt" id="cnt"></span><div class="pf-r"><label class="pf-sort"><span>Ordenar</span><select id="sort" aria-label="Ordenar"><option value="sold">Mais vendidos</option><option value="price">Menor preço</option><option value="sup">Melhor fornecedor</option></select>' + CHV + '</label>' +
+      '<div class="pf-tools" id="bar" hidden><span class="pf-cnt" id="cnt"></span><div class="pf-r"><div class="pf-sort"><span>Ordenar</span><select id="sort" aria-label="Ordenar"><option value="sold">Mais vendidos</option><option value="price">Menor preço</option><option value="sup">Melhor fornecedor</option></select>' + CHV + '</div>' +
       '<div class="pf-fw"><button type="button" class="pf-fb" id="fbtn" aria-expanded="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Filtros<em id="fcn" hidden></em></button>' +
       '<div class="pf-pop" id="flt" role="dialog" aria-label="Filtros" hidden><div class="pf-g"><div class="pf-l">Preço do fornecedor</div><div class="pf-two"><label><span>R$</span><input id="fmin" type="number" inputmode="decimal" min="0" placeholder="Mínimo"></label><label><span>R$</span><input id="fmax" type="number" inputmode="decimal" min="0" placeholder="Máximo"></label></div></div>' +
       '<div class="pf-g"><div class="pf-l">Vendas mínimas</div><div class="pf-seg" id="fsoldw">' + [[0, 'Todas'], [50, '50+'], [200, '200+'], [1000, '1.000+']].map(function (v) { return '<button type="button" data-v="' + v[0] + '" class="' + (v[0] ? '' : 'on') + '">' + v[1] + '</button>'; }).join('') + '</div><input id="fsold" type="hidden" value="0"></div>' +
@@ -58,8 +57,20 @@ window.starkFeatures = function (app) {
         data = d; try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d: d })); } catch (e) {} draw();
       } catch (e) { failure(results, e); }
     }
+    function dd(sel) {
+      var w = sel.parentNode, b = document.createElement('button'), mn = document.createElement('div');
+      b.type = 'button'; b.className = 'pf-dd'; mn.className = 'pf-menu'; mn.hidden = true; mn.setAttribute('role', 'listbox');
+      sel.style.display = 'none'; sel.after(b); w.appendChild(mn);
+      function label() { var o = sel.options[sel.selectedIndex]; b.textContent = o ? o.textContent.replace(/ · em breve$/, '') : ''; }
+      function build() { mn.innerHTML = Array.prototype.map.call(sel.options, function (o, i) { var soon = / · em breve$/.test(o.textContent); return '<button type="button" role="option" data-i="' + i + '" class="' + (i === sel.selectedIndex ? 'on' : '') + '"' + (o.disabled ? ' disabled' : '') + '><span>' + esc(o.textContent.replace(/ · em breve$/, '')) + '</span>' + (soon ? '<em>Em breve</em>' : (i === sel.selectedIndex ? '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : '')) + '</button>'; }).join(''); }
+      function close() { mn.classList.remove('in'); setTimeout(function () { if (!mn.classList.contains('in')) mn.hidden = true; }, 160); b.setAttribute('aria-expanded', 'false'); }
+      b.onclick = function (e) { e.stopPropagation(); if (!mn.hidden && mn.classList.contains('in')) { close(); return; } m.querySelectorAll('.pf-menu').forEach(function (x) { x.classList.remove('in'); x.hidden = true; }); build(); mn.hidden = false; requestAnimationFrame(function () { mn.classList.add('in'); }); b.setAttribute('aria-expanded', 'true'); };
+      mn.onclick = function (e) { var o = e.target.closest('[data-i]'); if (!o || o.disabled) return; sel.selectedIndex = Number(o.dataset.i); label(); close(); sel.dispatchEvent(new Event('change')); };
+      document.addEventListener('click', function f(e) { if (!m.isConnected) { document.removeEventListener('click', f); return; } if (!mn.hidden && !w.contains(e.target)) close(); });
+      label();
+    }
+    dd(m.querySelector('#platsel')); dd(m.querySelector('#sort'));
     form.onsubmit = function (e) { e.preventDefault(); run(form.elements.q.value); };
-    m.querySelector('#niches').onclick = function (e) { var b = e.target.closest('[data-n]'); if (b) run(b.dataset.n); };
     m.querySelector('#sort').onchange = function () { sort = this.value; draw(); };
     function setMg(v) { v = Math.max(1, Math.min(300, Math.round(Number(v)) || 30)); margin = v; m.querySelector('#mgv').textContent = v + '%'; draw(); }
     m.querySelector('#mg').oninput = function () { setMg(this.value); };
