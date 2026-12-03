@@ -606,3 +606,5 @@ html[data-th=dark] .pf-plat select,html[data-th=dark] .pf-sort select,html[data-
 html[data-th=dark] .pf-sort select option,html[data-th=dark] .pf-plat select option{background:#222221;color:#FDFDFC}
 html[data-th=dark] .pf-ft{border-color:#353533!important}
 html[data-th=dark] .pf-plat:hover,html[data-th=dark] .pf-q:hover,html[data-th=dark] .pf-fb:hover{border-color:#4A4A47!important}
+html[data-th=dark] .btn.btn-ml,html[data-th=dark] .main .btn.btn-ml{background:#FFE600!important;color:#2D3277!important;border-color:#FFE600!important}
+html[data-th=dark] .btn.btn-ml:hover{background:#F5DB00!important;color:#2D3277!important}
