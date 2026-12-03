@@ -526,3 +526,7 @@ html[data-th=dark] .main :is(.on,.sel,button.on)[class]{border-color:#454542!imp
 html[data-th=dark] .main *,html[data-th=dark] .main hr{border-color:#30302E!important}
 html[data-th=dark] .main hr{background:#30302E}
 html[data-th=dark] .main :is(.on,.sel)[class]{border-color:#454542!important}
+/* Cores vivas: fundo sem desbotar e textos secundários mais claros */
+html[data-pbg] body::after{opacity:1!important;height:min(760px,95vh);-webkit-mask-image:linear-gradient(#000 60%,transparent 100%);mask-image:linear-gradient(#000 60%,transparent 100%)}
+:root[data-th=dark]{--t2:#C8C8C3;--t3:#A2A29D}
+html[data-th=dark] .main p,html[data-th=dark] .main small,html[data-th=dark] .main .sub{color:#C8C8C3}
