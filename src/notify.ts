@@ -8,7 +8,7 @@ const brl = (cents: number) => `R$ ${(cents / 100).toFixed(2).replace('.', ',')}
 const dateBR = (ms: number) => new Date(ms).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: 'long', year: 'numeric' });
 
 export type MailKind = 'paid' | 'renewed' | 'renewal_due' | 'payment_failed' | 'expired' | 'canceled'
-  | 'welcome' | 'password_changed' | 'no_ml' | 'no_import' | 'abandoned' | 'ml_expired' | 'cost_up' | 'out_of_stock' | 'weekly' | 'limit' | 'new_login' | 'order_new' | 'order_problem' | 'order_delivered';
+  | 'welcome' | 'password_changed' | 'no_ml' | 'no_import' | 'abandoned' | 'ml_expired' | 'cost_up' | 'out_of_stock' | 'weekly' | 'limit' | 'new_login' | 'order_new' | 'order_problem' | 'order_delivered' | 'referral_paid';
 /** E-mails não essenciais: respeitam "parar de receber". */
 const OPTIONAL = new Set<MailKind>(['no_ml', 'no_import', 'abandoned', 'cost_up', 'out_of_stock', 'weekly', 'limit', 'order_new', 'order_problem', 'order_delivered']);
 
@@ -41,6 +41,7 @@ function noteFor(kind: MailKind, ctx: Ctx): { title: string; body: string; link:
     case 'order_new': return { title: 'Pedido confirmado', body: ord, link: '#pedidos' };
     case 'order_delivered': return { title: 'Pedido entregue', body: ord, link: '#pedidos' };
     case 'order_problem': return { title: 'Atenção a um pedido', body: `${ord} ${String(d.reason ?? 'teve um problema')}`.trim(), link: '#pedidos' };
+    case 'referral_paid': return { title: 'Comissão de indicação', body: `Você ganhou ${brl(Number(d.amount ?? 0) * 100)} com uma indicação.`, link: '#indique' };
     case 'paid': return { title: 'Pagamento confirmado', body: 'Sua assinatura está ativa.', link: '#planos' };
     case 'renewed': return { title: 'Assinatura renovada', body: 'Sua assinatura continua ativa.', link: '#planos' };
     case 'renewal_due': return { title: 'Renove sua assinatura', body: 'Pague a renovação para manter o acesso.', link: '#planos' };

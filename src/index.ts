@@ -1,4 +1,5 @@
 import { notify } from './notify.ts';
+import { attachReferral, creditCommission, referralApi } from './referral.ts';
 import { trackDevice } from './device.ts';
 import { runLifecycle, runOrderAlerts } from './lifecycle.ts';
 import { appToken, authUrl, exchangeCode, merchantToken, mlGet, mlPost, type Env } from './ml.ts';
@@ -55,7 +56,7 @@ async function applyWebhook(env: Env, acct: string, body: any) { // eslint-disab
     env.DB.prepare('UPDATE subscriptions SET status=?, paid_until=COALESCE(?,paid_until), renewal_url=?, updated_at=? WHERE account_id=?').bind(status, paidUntil ?? null, renewal ?? null, Date.now(), acct).run();
   const ctx = { plan: sub.plan, method: sub.method };
   if (ev === 'SUBSCRIPTION_STARTED' || ev === 'SUBSCRIPTION_RENEWED') {
-    const until = next ?? Date.now() + 31 * 86_400_000; await set('active', until);
+    const until = next ?? Date.now() + 31 * 86_400_000; await set('active', until); await creditCommission(env, acct, sub.plan);
     return void (await notify(env, acct, ev === 'SUBSCRIPTION_STARTED' ? 'paid' : 'renewed', { ...ctx, paidUntil: until }));
   }
   if (ev === 'SUBSCRIPTION_RENEWAL_PENDING') {
@@ -67,7 +68,7 @@ async function applyWebhook(env: Env, acct: string, body: any) { // eslint-disab
   if (ev === 'SUBSCRIPTION_CANCELED') { await set('canceled', next); return void (await notify(env, acct, 'canceled', { ...ctx, paidUntil: next ?? sub.paid_until })); }
   if (ev === 'TRANSACTION_FAILED' || ev === 'TRANSACTION_REFUSED') return void (await notify(env, acct, 'payment_failed', { ...ctx, paidUntil: Date.now() }));
   if (ev === 'TRANSACTION_PAID' && body?.transaction?.status === 'COMPLETED' && sub.status === 'pending') {
-    const until = Date.now() + 31 * 86_400_000; await set('active', until); await notify(env, acct, 'paid', { ...ctx, paidUntil: until });
+    const until = Date.now() + 31 * 86_400_000; await set('active', until); await creditCommission(env, acct, sub.plan); await notify(env, acct, 'paid', { ...ctx, paidUntil: until });
   }
 }
 
@@ -115,6 +116,7 @@ const worker = {
           : env.DB.prepare('INSERT INTO accounts (id,name,email,phone,document,pass_salt,pass_hash,niche,quiz,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)').bind(id, name, email, phone, cpf, salt, hash, String(b.niche ?? '').slice(0, 80), JSON.stringify(b.quiz ?? {}).slice(0, 1000), Date.now());
         if (google) await env.DB.batch([create, env.DB.prepare('INSERT INTO google_identities (google_sub,account_id,created_at) VALUES (?,?,?)').bind(google.sub, id, Date.now())]);
         else await create.run();
+        await attachReferral(env, req, id);
         if (needVerify) {
           const sent = await sendVerification(env, id, email, name);
           return json({ ok: true, verify: true, email, sent: sent === 'sent' }, 200, { 'cache-control': 'no-store' });
@@ -287,6 +289,7 @@ const worker = {
           await env.DB.prepare('DELETE FROM ml_connections WHERE account_id=?').bind(acct).run();
           return json({ ok: true });
         }
+        if (p.startsWith('/api/referral')) { const rr = await referralApi(req, env, acct, p); if (rr) return rr; }
         if (p === '/api/notifications' && req.method === 'GET') {
           try {
             const rows = (await env.DB.prepare('SELECT id,kind,title,body,link,created_at,read_at FROM notifications WHERE account_id=? ORDER BY created_at DESC LIMIT 30').bind(acct).all()).results;

@@ -35,8 +35,8 @@ body{font-family:Inter,"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-ser
  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
  var brl=function(n){return Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})};
  var IC={home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',box:'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10',truck:'M2 6h11v10H2zM13 9h4l4 3v4h-8zM6 18.5a1.5 1.5 0 100-.01M17 18.5a1.5 1.5 0 100-.01',chat:'M4 5h16v11H9l-5 4z',user:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-4 4-6 8-6s7 2 8 6'};
- var AREAS=[['inicio','Início','home'],['fornecedores','Buscar produtos','box'],['meus','Meus fornecedores','users'],['integracoes','Integrações','plug'],['produtos','Meus produtos','box'],['calculadora','Calculadora mágica','calc'],['monitor','Preços e estoque','chart'],['pedidos','Rastreamento','truck'],['avaliacoes','Minhas avaliações','star'],['notas','Minhas notas','note'],['atendimento','Atendimento','chat'],['configuracoes','Configurações','gear'],['planos','Planos','chart'],['conta','Minha conta','user']];
- Object.assign(IC,{gear:'M4 7h9m4 0h3M4 17h3m4 0h9M15 5v4M9 15v4',lock:'M7 11V8a5 5 0 0110 0v3M6 11h12v9H6z',mail:'M4 6h16v12H4zM4 7l8 6 8-6',arrow:'M5 12h14m-6-6l6 6-6 6',users:'M16 20v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1M9.5 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM21 20v-1a4 4 0 00-3-3.9M16 4.2a3.5 3.5 0 010 6.6',plug:'M9 3v5M15 3v5M6 8h12v4a6 6 0 01-12 0zM12 18v3',calc:'M5 3h14v18H5zM8 7h8M8 12h2M14 12h2M8 16h2M14 16h2',chart:'M4 3v17h17M8 15v-4M13 15V7M18 15V5',star:'m12 3 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',note:'M5 3h14v18H5zM8 8h8M8 12h8M8 16h5'});
+ var AREAS=[['inicio','Início','home'],['fornecedores','Buscar produtos','box'],['meus','Meus fornecedores','users'],['integracoes','Integrações','plug'],['produtos','Meus produtos','box'],['calculadora','Calculadora mágica','calc'],['monitor','Preços e estoque','chart'],['pedidos','Rastreamento','truck'],['avaliacoes','Minhas avaliações','star'],['notas','Minhas notas','note'],['atendimento','Atendimento','chat'],['indique','Indique e ganhe','gift'],['configuracoes','Configurações','gear'],['planos','Planos','chart'],['conta','Minha conta','user']];
+ Object.assign(IC,{gift:'M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 110-5C11 2 12 7 12 7zm0 0h4.5a2.5 2.5 0 100-5C13 2 12 7 12 7z',copy:'M9 9h11v11H9zM5 15V4h11',gear:'M4 7h9m4 0h3M4 17h3m4 0h9M15 5v4M9 15v4',lock:'M7 11V8a5 5 0 0110 0v3M6 11h12v9H6z',mail:'M4 6h16v12H4zM4 7l8 6 8-6',arrow:'M5 12h14m-6-6l6 6-6 6',users:'M16 20v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1M9.5 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM21 20v-1a4 4 0 00-3-3.9M16 4.2a3.5 3.5 0 010 6.6',plug:'M9 3v5M15 3v5M6 8h12v4a6 6 0 01-12 0zM12 18v3',calc:'M5 3h14v18H5zM8 7h8M8 12h2M14 12h2M8 16h2M14 16h2',chart:'M4 3v17h17M8 15v-4M13 15V7M18 15V5',star:'m12 3 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',note:'M5 3h14v18H5zM8 8h8M8 12h8M8 16h5'});
  var me=null,timer=null,toastT;
  function toast(t){var e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){e.classList.remove('on')},3200)}
 
@@ -51,12 +51,12 @@ function _api(p,b,m){var o={};if(b!==undefined||m){o.method=m||'POST';o.headers=
    if(write)return Promise.reject(new Error(LOCK));
    if(DEMO[path])return Promise.resolve(DEMO[path]());
    if(path==='/api/me')return Promise.resolve({account:me.account,subscription:me.subscription});
-   if(path==='/api/plans')return _api(p,b,m);
+   if(path==='/api/plans'||path==='/api/referral')return _api(p,b,m);
   }
   return _api(p,b,m)}
 
  function svg(k){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+IC[k]+'"/></svg>'}
- var GROUPS=[['Operação',['inicio','fornecedores','produtos','monitor','pedidos','atendimento','avaliacoes']],['Ferramentas',['calculadora','meus','notas','integracoes']],['Conta',['configuracoes','planos','conta']]];
+ var GROUPS=[['Operação',['inicio','fornecedores','produtos','monitor','pedidos','atendimento','avaliacoes']],['Ferramentas',['calculadora','meus','notas','integracoes']],['Conta',['indique','configuracoes','planos','conta']]];
  function ini(n){return (String(n||'?').trim().charAt(0)||'?').toUpperCase()}
  function navs(cur){
   var by={};AREAS.forEach(function(a){by[a[0]]=a});
@@ -65,7 +65,7 @@ function _api(p,b,m){var o={};if(b!==undefined||m){o.method=m||'POST';o.headers=
   $('#tabs').innerHTML=AREAS.map(function(a){return '<a href="#'+a[0]+'" class="'+(a[0]===cur?'on':'')+'">'+svg(a[2])+a[1]+'</a>'}).join('')
  }
  function head(t,extra){return '<div class="ph"><h1>'+t+'</h1>'+(extra||'')+'</div>'}
- function needMl(){return '<div class="lc"><div class="t">Conecte sua conta do Mercado Livre</div><div class="m">É por ela que a Stark publica seus anúncios, lê seus pedidos e responde seus clientes.</div><a class="btn" href="/api/ml/auth">Conectar Mercado Livre</a></div>'}
+ function needMl(){return '<div class="lc"><div class="t">Conecte sua conta do Mercado Livre</div><div class="m">É por ela que a Stark publica seus anúncios, lê seus pedidos e responde seus clientes.</div><a class="btn btn-ml" href="/api/ml/auth">Conectar Mercado Livre</a></div>'}
  var VIEWS={};
 
  /* ---------- Início (resumo do faturamento, mesmo desenho do painel Stark Checkout) ---------- */
@@ -106,7 +106,7 @@ function _api(p,b,m){var o={};if(b!==undefined||m){o.method=m||'POST';o.headers=
    var ac=me&&me.account,hr=new Date().getHours(),gr=hr<12?'Bom dia':hr<18?'Boa tarde':'Boa noite';
    m.innerHTML='<div class="sd">'+
     '<div class="sd-top"><div><h1>Resumo do faturamento</h1><p>'+gr+(ac&&ac.name?', '+esc(first(ac.name)):'')+'. <span class="sd-live"><i></i>Ao vivo</span></p></div><div class="sd-ctl"><div class="sd-per" id="per">'+PER.map(function(p){return '<button type="button" data-k="'+p[0]+'" class="'+(p[0]===key?'on':'')+'">'+p[1]+'</button>'}).join('')+'</div><button type="button" class="sd-rf" id="rf" aria-label="Atualizar"><svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 10a6.5 6.5 0 1 1-2-4.7M16.5 3.5v3.3h-3.3"/></svg></button></div></div>'+
-    (conn?'':'<div class="sd-box sd-conn"><div><b>Conecte seu Mercado Livre</b><p>É por ele que a Stark lê suas vendas e publica seus anúncios. Enquanto isso, os números abaixo ficam zerados.</p></div><a class="btn" href="/api/ml/auth">Conectar Mercado Livre</a></div>')+
+    (conn?'':'<div class="sd-box sd-conn"><div><b>Conecte seu Mercado Livre</b><p>É por ele que a Stark lê suas vendas e publica seus anúncios. Enquanto isso, os números abaixo ficam zerados.</p></div><a class="btn btn-ml" href="/api/ml/auth">Conectar Mercado Livre</a></div>')+
     '<div class="sd-kp">'+kpi('Volume bruto',brl(tot),pv.length||ptot?dl(tot,ptot):undefined)+kpi('Pedidos pagos',String(cur.length),dl(cur.length,pv.length))+kpi('Ticket médio',brl(avg),pv.length?dl(Math.round(avg),Math.round(pavg)):undefined)+kpi('Lucro bruto estimado',brl(pr),ppr?dl(pr,ppr):undefined)+'</div>'+
     '<div class="sd-row"><section class="sd-box"><div class="sd-sh"><div><h2>Volume de vendas</h2><p>'+r.l+'</p></div><div class="sd-lg"><span><i></i>Período</span><span><i class="d"></i>Anterior</span></div></div>'+chart(s,ps)+'</section>'+
     '<aside class="sd-box sd-op"><h2>Sua operação</h2><p>Vendas pagas (30 dias)</p><strong>'+brl(paid30)+'</strong><hr><h3>Comece a vender</h3><a href="#fornecedores">Buscar produtos em alta →</a><a href="#produtos">Gerenciar catálogo →</a><a href="#integracoes">Conectar plataformas →</a><a href="#calculadora">Calculadora mágica →</a></aside></div>'+
@@ -241,7 +241,7 @@ function _api(p,b,m){var o={};if(b!==undefined||m){o.method=m||'POST';o.headers=
   var CARDS=[
    ['Pessoal',[['Perfil','Seu nome, e-mail e dados da conta.','#conta','user','nome'],['Acesso e senha','Altere a senha e encerre o acesso neste aparelho.','#conta','lock','pw'],['Preferências de comunicação','Escolha quais e-mails de operação receber.','#conta','mail','']]],
    ['Operação',[['Integrações','Mercado Livre e outras plataformas de venda.','#integracoes','plug'],['Meus fornecedores','Fornecedores verificados e os seus cadastros.','#meus','users'],['Preços e estoque','Monitor de custo e sincronização de estoque.','#monitor','chart'],['Atendimento','Perguntas, avaliações e resposta automática.','#atendimento','chat'],['Minhas notas','Anotações privadas de pedidos e tarefas.','#notas','note']]],
-   ['Plano',[['Planos','Compare os planos e escolha o ideal para a sua loja.','#planos','star'],['Assinatura e cobrança','Plano atual, renovação e cancelamento.','#conta','chart','']]],
+   ['Plano',[['Indique e ganhe','Receba 50% de comissão por cada assinante que entrar pelo seu link.','#indique','gift'],['Planos','Compare os planos e escolha o ideal para a sua loja.','#planos','star'],['Assinatura e cobrança','Plano atual, renovação e cancelamento.','#conta','chart','']]],
    ['Ajuda',[['Suporte pelo WhatsApp','Fale com a Stark para tirar dúvidas ou configurar a operação.','https://wa.me/5511918270427?text=Ol%C3%A1!%20Preciso%20de%20ajuda%20com%20a%20Stark.','chat','']]]
   ];
   var ac=(me&&me.account)||{};
@@ -254,6 +254,25 @@ function _api(p,b,m){var o={};if(b!==undefined||m){o.method=m||'POST';o.headers=
   draw('');
   $('#cfq').oninput=function(){draw(this.value)};
   $('#cfg').onclick=function(e){var a=e.target.closest('[data-open]');if(a)window.__acOpen=a.dataset.open||''};
+ };
+
+ VIEWS.indique=function(m){
+  m.innerHTML='<div class="mp-top"><div><h1 class="mp-h">Indique e ganhe</h1><p class="mp-sub">Indique a Stark e receba 50% de comissão sobre cada mensalidade paga por quem entrar pelo seu link.</p></div></div><div class="empty">Carregando...</div>';
+  api('/api/referral').then(function(d){
+   var s=d.stats||{},fm=function(c){return brl((c||0)/100)};
+   var wa='https://wa.me/?text='+encodeURIComponent('Conheça a Stark: monte e venda produtos de fornecedores do Mercado Livre sem estoque. Entre pelo meu link: '+d.link);
+   var pay='https://wa.me/5511918270427?text='+encodeURIComponent('Olá! Quero sacar minhas comissões de indicação da Stark. Meu código: '+d.code+'. Valor disponível: '+fm(s.pending_cents)+'.');
+   m.innerHTML='<div class="mp-top"><div><h1 class="mp-h">Indique e ganhe</h1><p class="mp-sub">Indique a Stark e receba <b>'+d.rate+'% de comissão</b> sobre cada mensalidade paga por quem entrar pelo seu link.</p></div></div>'
+    +'<div class="ig-hero"><div class="ig-rate"><b>'+d.rate+'%</b><span>de comissão em cada mensalidade</span></div><div class="ig-link"><label for="igl">Seu link de indicação</label><div class="ig-row"><input id="igl" readonly value="'+esc(d.link)+'"><button class="btn" id="igc" type="button">Copiar link</button></div><div class="ig-sh"><a class="btn btn--ghost btn--sm" target="_blank" rel="noopener" href="'+wa+'">Compartilhar no WhatsApp</a><span>Código <b>'+esc(d.code)+'</b></span></div></div></div>'
+    +'<div class="ig-st"><div><b>'+(s.signups||0)+'</b><span>Cadastros pelo seu link</span></div><div><b>'+(s.paying||0)+'</b><span>Assinantes que pagaram</span></div><div><b>'+fm(s.pending_cents)+'</b><span>A receber</span></div><div><b>'+fm(s.paid_cents)+'</b><span>Já recebido</span></div></div>'
+    +'<h3 class="ac-g">Como funciona</h3><div class="ig-steps"><div><i>1</i><b>Compartilhe o link</b><span>Envie seu link para quem quer vender com dropshipping.</span></div><div><i>2</i><b>A pessoa assina</b><span>O cadastro fica ligado a você por 30 dias depois do clique.</span></div><div><i>3</i><b>Você recebe 50%</b><span>A cada mensalidade paga, metade do valor vira comissão para você.</span></div></div>'
+    +'<h3 class="ac-g">Receber as comissões</h3><div class="ac-card"><section class="ac-row"><div class="ac-r1"><div class="ac-t"><h2>Chave Pix</h2><p>Os pagamentos são feitos por Pix, pela equipe da Stark, depois que você pedir o saque.</p></div></div><form class="ac-form ig-pix" id="igp"><label>Sua chave Pix<input name="k" maxlength="120" value="'+esc(d.pix_key||'')+'" placeholder="CPF, e-mail, celular ou chave aleatória" required></label><div class="ac-fb"><button class="btn btn--sm">Salvar chave</button>'+((s.pending_cents||0)>0?'<a class="btn btn--ghost btn--sm" target="_blank" rel="noopener" href="'+pay+'">Pedir saque de '+fm(s.pending_cents)+'</a>':'')+'</div></form></section></div>'
+    +'<h3 class="ac-g">Histórico de comissões</h3><div class="list">'+((d.items||[]).length?d.items.map(function(i){var mo=String(i.month).split('-');return '<article class="lc"><div class="r"><div><strong>'+esc(i.who)+'</strong><div class="m">Mensalidade de '+(mo[1]||'')+'/'+(mo[0]||'')+'</div></div><div style="text-align:right"><strong>'+fm(i.amount_cents)+'</strong><div><span class="badge '+(i.status==='paid'?'ok':'warn')+'">'+(i.status==='paid'?'Pago':'A receber')+'</span></div></div></div></article>'}).join(''):'<div class="empty">Suas comissões vão aparecer aqui quando alguém assinar pelo seu link.</div>')+'</div>'
+    +'<p class="m" style="margin-top:14px">Você não ganha comissão pela sua própria conta. A comissão vale por cobrança paga e confirmada.</p>';
+   $('#igc').onclick=function(){var b=this;function ok(){b.textContent='Link copiado';toast('Link copiado');setTimeout(function(){b.textContent='Copiar link'},1800)}if(navigator.clipboard)navigator.clipboard.writeText(d.link).then(ok).catch(function(){$('#igl').select();document.execCommand('copy');ok()});else{$('#igl').select();document.execCommand('copy');ok()}};
+   $('#igl').onclick=function(){this.select()};
+   $('#igp').onsubmit=function(e){e.preventDefault();var b=e.target.querySelector('.btn');b.disabled=true;api('/api/referral/pix',{pix_key:e.target.k.value}).then(function(){toast('Chave Pix salva');d.pix_key=e.target.k.value}).catch(function(x){toast(x.message)}).then(function(){b.disabled=false})};
+  }).catch(function(e){m.innerHTML='<div class="mp-top"><div><h1 class="mp-h">Indique e ganhe</h1></div></div><div class="empty">'+esc(e.message||'Indisponível agora.')+'</div>'})
  };
 
  VIEWS.conta=function(m){
@@ -278,7 +297,7 @@ function _api(p,b,m){var o={};if(b!==undefined||m){o.method=m||'POST';o.headers=
     +grp('Integrações',
       row('r-ml','Mercado Livre',d.ml?'Conectado como '+esc(d.ml.nickname):'É por esta conta que a Stark publica anúncios e lê seus pedidos.',
         '<span class="badge '+(d.ml?'ok':'')+'">'+(d.ml?'Conectado':'Não conectado')+'</span>',
-        '<a class="btn btn--ghost btn--sm" href="/api/ml/auth">'+(d.ml?'Reconectar':'Conectar')+'</a>'+(d.ml?'<button class="btn btn--ghost btn--sm" id="mld" type="button">Desconectar</button>':''),'')
+        '<a class="btn '+(d.ml?'btn--ghost btn--sm':'btn-ml btn--sm')+'" href="/api/ml/auth">'+(d.ml?'Reconectar':'Conectar')+'</a>'+(d.ml?'<button class="btn btn--ghost btn--sm" id="mld" type="button">Desconectar</button>':''),'')
       +row('r-int','Outras plataformas','Shopee, Shopify, Nuvemshop e Amazon.','','<a class="btn btn--ghost btn--sm" href="#integracoes">Ver integrações</a>',''))
     +grp('Assinatura',
       row('r-pl','Plano',act?('Plano '+esc(pl)+(until?' · ativo até '+until:'')+' · '+(s.method==='card'?'cobrança no cartão':'cobrança por Pix')):'Você ainda não tem um plano ativo. Escolha um plano para usar a plataforma.',

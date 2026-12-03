@@ -1,0 +1,1 @@
+(function(){try{var r=new URLSearchParams(location.search).get('ref');if(r&&/^[A-Za-z0-9]{6,12}$/.test(r))document.cookie='sd_ref='+r.toUpperCase()+';path=/;max-age=2592000;samesite=lax'+(location.protocol==='https:'?';secure':'')}catch(e){}})();

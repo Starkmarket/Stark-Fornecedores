@@ -165,7 +165,7 @@ window.starkFeatures = function (app) {
     function card(c, on) {
       var lg = c[2] ? '<img src="' + c[2] + '" alt="' + esc(c[0]) + '" loading="lazy">' : esc(c[3]);
       var st = c[4] ? (on ? '<span class="dot on">Conectado</span>' : '<span class="dot">Disponível</span>') : '<span class="dot">Em liberação</span>';
-      var bt = c[4] ? '<a class="btn' + (on ? ' btn--ghost' : '') + '" href="/api/ml/auth">' + (on ? 'Reconectar' : 'Conectar') + '</a>' : '<a class="btn btn--ghost" target="_blank" rel="noopener" href="' + WA + encodeURIComponent('Olá! Quero conectar minha loja ' + c[0] + ' na Stark.') + '">Solicitar conexão</a>';
+      var bt = c[4] ? '<a class="btn' + (on ? ' btn--ghost' : ' btn-ml') + '" href="/api/ml/auth">' + (on ? 'Reconectar' : 'Conectar') + '</a>' : '<a class="btn btn--ghost" target="_blank" rel="noopener" href="' + WA + encodeURIComponent('Olá! Quero conectar minha loja ' + c[0] + ' na Stark.') + '">Solicitar conexão</a>';
       return '<div class="integ"><div class="hd"><span class="lg" style="background:' + c[5] + '">' + lg + '</span><div><div class="nm">' + esc(c[0]) + '</div>' + st + '</div></div><p>' + esc(c[1]) + '</p><div class="ft">' + bt + '</div></div>';
     }
     m.innerHTML = head('Integrações') + intro('Conecte os canais onde você vende. A Stark centraliza produtos, pedidos e entregas em um lugar só.') + '<div class="integ-grid" id="ig"></div>';
