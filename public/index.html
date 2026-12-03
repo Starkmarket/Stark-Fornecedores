@@ -227,7 +227,8 @@ var vb=document.getElementById('vb');v.addEventListener('timeupdate',function(){
 setTimeout(show,1200);
 fetch('/api/session',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).then(function(d){
  if(d&&d.account){var on=d.subscription&&d.subscription.active&&d.account.quiz_done;
-  v.innerHTML='<a class="va-in" href="'+(on?'/painel/':'/comecar/')+'">'+(on?'Meu painel':'Continuar cadastro')+'</a>'}
+  v.innerHTML='<a class="va-in" href="'+(on?'/painel/':'/comecar/')+'">'+(on?'Meu painel':'Continuar cadastro')+'</a>'
+  if(on){var s=document.getElementById('planos');if(s)s.remove();document.querySelectorAll('a[href="#planos"]').forEach(function(a){if(a.id==='buy'){a.href='/painel/';a.innerHTML='Abrir meu painel <span aria-hidden="true">→</span>'}else{var li=a.closest('li');(li||a).remove()}})}}
 }).catch(function(){}).then(show)})();
 </script>
 </body></html>
