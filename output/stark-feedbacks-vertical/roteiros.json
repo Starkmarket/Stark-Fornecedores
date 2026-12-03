@@ -1,0 +1,362 @@
+{
+  "formatoSolicitado": "9:16",
+  "promptBase": "Generate ONE finished portrait social media artwork in STRICT 9:16 aspect ratio, target 1080x1920 pixels. This replaces the previous format. Input image 1 is the visual reference: reproduce the WhatsApp conversation panel from it with high fidelity to its typeface (plain iOS WhatsApp sans-serif, regular weight), compact text size, small bubble corner radius, dark near-black wallpaper and faint gray WhatsApp doodles, charcoal gray received message bubbles, small muted gray timestamps in each bubble, narrow spacing, flat edges and authentic proportions. Do NOT use the large rounded, glossy, modern redesign; no pill-shaped bubbles, no 3D, no huge chat fonts. Input image 2 is an authorized portrait to place as a tiny circular avatar only, preserve the photographed person's appearance, original facial features and colors, do not beautify or redraw the face. No real person name; contact name 'Conversa ilustrativa' and small subtitle 'Simulação'. Outer canvas ONLY is Stark blue #2563EB and #0B1B3A with very subtle blue waves. Top: supplied benefit heading in bold white. Under it small text 'Exemplo de feedback • Stark Drop'. Center the WhatsApp screenshot-like panel as in reference, a plain rectangle with no device frame, about 780px wide, no bottom text input composer. Conversation crop height varies with message count. Incoming customer dialogue left, outgoing Stark support replies right in authentic dark WhatsApp green when relevant. DO NOT reproduce original perfume messages or original brand. Text must match supplied dialogue, accurate Portuguese accents. Vary realistic timestamps starting at supplied time. Essential bottom disclosure outside chat: 'CONVERSA ILUSTRATIVA' in readable white text, then smaller but readable 'Mensagens fictícias. Não é um depoimento real.' This is fictional dramatization, not real customer evidence. No Stark logo or other business logo. Use generous margins. Exact content: ",
+  "artes": [
+    {
+      "numero": 1,
+      "titulo": "Menos tarefas.\nMais tempo para sua loja.",
+      "horario": "09:14",
+      "mensagens": [
+        "Eu travava na hora de montar os anúncios 😅",
+        "Era foto de um lado, descrição do outro...",
+        "Na Stark, você importa as fotos e a descrição para revisar.",
+        "Isso já deixa tudo muito mais organizado!"
+      ]
+    },
+    {
+      "numero": 2,
+      "titulo": "Seu próximo produto\ncomeça com uma boa pesquisa.",
+      "horario": "14:32",
+      "mensagens": [
+        "Como eu escolho um fornecedor sem ir no escuro?",
+        "A Stark mostra critérios de reputação para ajudar na comparação.",
+        "Então consigo analisar antes de importar?",
+        "Sim. E conferir os custos antes de publicar.",
+        "É esse controle que eu queria 🙌"
+      ]
+    },
+    {
+      "numero": 3,
+      "titulo": "O detalhe que muda\na rotina da loja.",
+      "horario": "18:07",
+      "mensagens": [
+        "Fazer conta de preço toda vez cansa demais",
+        "Já olhou a calculadora de margem?",
+        "Ela considera custo e taxas?",
+        "Você informa os valores e confere a composição do preço.",
+        "Aí sim. Quero decidir com os números na frente"
+      ]
+    },
+    {
+      "numero": 4,
+      "titulo": "Sua loja organizada.\nDo produto ao pedido.",
+      "horario": "11:46",
+      "mensagens": [
+        "O pedido entrou. E agora?",
+        "No painel, você consulta os dados e o link do fornecedor.",
+        "A compra sou eu que finalizo, né?",
+        "Isso. Você mantém o controle dessa etapa.",
+        "Boa! Assim eu sei exatamente o que fazer"
+      ]
+    },
+    {
+      "numero": 5,
+      "titulo": "Menos copiar e colar.\nMais atenção ao cliente.",
+      "horario": "16:21",
+      "mensagens": [
+        "Tem pergunta que se repete o dia inteiro 😂",
+        "A Stark prepara sugestões de resposta para você revisar.",
+        "E eu posso ajustar o texto?",
+        "Pode, antes de enviar.",
+        "Perfeito. Quero agilidade sem perder meu jeito"
+      ]
+    },
+    {
+      "numero": 6,
+      "titulo": "Uma operação\nmais fácil de acompanhar.",
+      "horario": "08:53",
+      "mensagens": [
+        "Tenho medo de me perder com vários produtos",
+        "O catálogo reúne seus produtos e os rascunhos.",
+        "Então consigo preparar tudo antes de publicar?",
+        "Sim. Revise cada anúncio no seu ritmo.",
+        "Era isso que faltava pra eu organizar o começo"
+      ]
+    },
+    {
+      "numero": 7,
+      "titulo": "Escolher melhor\nfaz parte de vender.",
+      "horario": "20:18",
+      "mensagens": [
+        "Não quero importar produto só porque parece bonito",
+        "Faz sentido. Compare fornecedor, custo e margem.",
+        "A Stark ajuda nessa pesquisa?",
+        "Ajuda a pesquisar por nicho e analisar os dados disponíveis.",
+        "Quero começar assim: com critério"
+      ]
+    },
+    {
+      "numero": 8,
+      "titulo": "O próximo passo\npode ser mais simples.",
+      "horario": "10:05",
+      "mensagens": [
+        "Já tenho os fornecedores com quem trabalho",
+        "Posso cadastrar eles também?",
+        "Pode. Registre contatos, links e observações no painel.",
+        "Ótimo! Não queria deixar essas informações espalhadas"
+      ]
+    },
+    {
+      "numero": 9,
+      "titulo": "Seu preço merece\numa conta bem-feita.",
+      "horario": "13:42",
+      "mensagens": [
+        "O produto parece barato... até somar as taxas 😅",
+        "Por isso vale calcular antes de publicar.",
+        "Quero ver o custo e a margem juntos",
+        "Use a calculadora para comparar os valores.",
+        "Bem melhor do que adivinhar o preço"
+      ]
+    },
+    {
+      "numero": 10,
+      "titulo": "Mais clareza.\nMenos abas abertas.",
+      "horario": "17:36",
+      "mensagens": [
+        "Meu navegador virou uma coleção de abas kkk",
+        "Uma pra cada produto e fornecedor?",
+        "Exatamente 😂",
+        "Na Stark, você reúne os produtos importados no catálogo.",
+        "É dessa organização que eu preciso"
+      ]
+    },
+    {
+      "numero": 11,
+      "titulo": "Prepare hoje.\nRevise antes de publicar.",
+      "horario": "07:58",
+      "mensagens": [
+        "Eu prefiro conferir cada anúncio antes",
+        "Você pode trabalhar com rascunhos.",
+        "E ajustar a descrição?",
+        "Sim. Revise as informações e o preço antes de publicar.",
+        "Assim eu fico bem mais à vontade"
+      ]
+    },
+    {
+      "numero": 12,
+      "titulo": "Cuidar da loja\nnão precisa ser confuso.",
+      "horario": "15:09",
+      "mensagens": [
+        "Onde eu vejo se o fornecedor mudou o custo?",
+        "No monitor de preços, você acompanha as consultas.",
+        "A Stark troca meu preço sozinha?",
+        "Não. Você decide quando ajustar seu preço de venda.",
+        "Boa. Quero esse controle comigo"
+      ]
+    },
+    {
+      "numero": 13,
+      "titulo": "Uma boa resposta\ncomeça com contexto.",
+      "horario": "19:24",
+      "mensagens": [
+        "Recebi uma avaliação e queria responder direito",
+        "Você pode usar uma sugestão da Stark como ponto de partida.",
+        "Aí eu reviso antes?",
+        "Sim. Confira e adapte o texto.",
+        "Bem melhor do que responder correndo"
+      ]
+    },
+    {
+      "numero": 14,
+      "titulo": "Mais organização\npara cada entrega.",
+      "horario": "12:17",
+      "mensagens": [
+        "O cliente perguntou do pedido",
+        "Consulte o rastreamento disponível no painel.",
+        "Dá pra ver o status?",
+        "Sim, conforme os dados do canal conectado.",
+        "Ajuda muito ter isso à mão"
+      ]
+    },
+    {
+      "numero": 15,
+      "titulo": "Seu catálogo,\ndo seu jeito.",
+      "horario": "21:03",
+      "mensagens": [
+        "Quero começar pequeno, sem bagunça",
+        "Escolha um plano que comporte seu catálogo.",
+        "Rascunho conta no limite também?",
+        "Conta. Assim você sabe o espaço disponível.",
+        "Certo! Vou organizar os primeiros produtos"
+      ]
+    },
+    {
+      "numero": 16,
+      "titulo": "Deixe a pesquisa\nmenos no improviso.",
+      "horario": "09:47",
+      "mensagens": [
+        "Posso pesquisar só produtos de casa e cozinha?",
+        "Pode direcionar a pesquisa pelo nicho.",
+        "Não preciso ficar vendo tudo misturado então",
+        "Exato. Comece pela categoria que faz sentido pra sua loja.",
+        "Isso facilita bastante a escolha"
+      ]
+    },
+    {
+      "numero": 17,
+      "titulo": "Antes de vender,\nsaiba o que vai publicar.",
+      "horario": "14:06",
+      "mensagens": [
+        "As fotos vêm do anúncio original?",
+        "Sim, na importação você traz as fotos do produto.",
+        "E a descrição também?",
+        "Também. Confira tudo antes de publicar.",
+        "Bem mais prático do que montar do zero"
+      ]
+    },
+    {
+      "numero": 18,
+      "titulo": "Uma conexão.\nMais visibilidade.",
+      "horario": "18:51",
+      "mensagens": [
+        "Como sei qual fornecedor está ligado ao produto?",
+        "O produto importado mantém a referência de origem.",
+        "Então posso acompanhar o custo dele?",
+        "Sim, pelo monitor no painel.",
+        "Ótimo. Quero rastrear de onde vem cada item"
+      ]
+    },
+    {
+      "numero": 19,
+      "titulo": "Mais tempo\npara decidir melhor.",
+      "horario": "11:12",
+      "mensagens": [
+        "Quero automatizar, mas não tudo de uma vez",
+        "Você escolhe os recursos que vai ativar.",
+        "Posso começar só organizando o catálogo?",
+        "Pode. Configure sua operação por etapas.",
+        "Assim faz sentido pra mim"
+      ]
+    },
+    {
+      "numero": 20,
+      "titulo": "Organização também\né parte da venda.",
+      "horario": "16:44",
+      "mensagens": [
+        "Tenho um monte de anotação solta",
+        "Preço, fornecedor, lembrete... tudo junto",
+        "Use as notas para organizar as pendências da operação.",
+        "Boa! Quero parar de procurar informação em toda conversa"
+      ]
+    },
+    {
+      "numero": 21,
+      "titulo": "Cada produto\ncom um próximo passo.",
+      "horario": "08:26",
+      "mensagens": [
+        "Importei o produto. Preciso publicar na hora?",
+        "Não. Você pode manter como rascunho.",
+        "Vou conferir o preço com calma então",
+        "Boa ideia. Revise custo, taxas e margem.",
+        "Prefiro começar organizado"
+      ]
+    },
+    {
+      "numero": 22,
+      "titulo": "Seu estoque\nmerece atenção.",
+      "horario": "13:19",
+      "mensagens": [
+        "E se o estoque do fornecedor mudar?",
+        "Você pode ativar a sincronização por produto.",
+        "Eu escolho em quais produtos usar?",
+        "Sim, para os anúncios compatíveis conectados.",
+        "Ótimo. Não quero ativar tudo sem revisar"
+      ]
+    },
+    {
+      "numero": 23,
+      "titulo": "A loja cresce melhor\ncom informação à mão.",
+      "horario": "19:08",
+      "mensagens": [
+        "Quero ver os pedidos sem ficar me perdendo",
+        "O painel reúne os pedidos do canal conectado.",
+        "E o fornecedor fica fácil de encontrar?",
+        "Você consulta o vínculo do produto e os dados do pedido.",
+        "Isso deixa a operação mais clara"
+      ]
+    },
+    {
+      "numero": 24,
+      "titulo": "Menos retrabalho.\nMais controle.",
+      "horario": "10:38",
+      "mensagens": [
+        "Toda vez eu copiava a mesma descrição manualmente",
+        "Na importação, a descrição acompanha o produto.",
+        "Aí só confiro e ajusto o necessário?",
+        "Isso. A revisão continua com você.",
+        "Esse tipo de tarefa eu quero simplificar"
+      ]
+    },
+    {
+      "numero": 25,
+      "titulo": "Seu próximo passo:\num catálogo organizado.",
+      "horario": "15:57",
+      "mensagens": [
+        "Ainda estou montando minha loja",
+        "Posso planejar os produtos primeiro?",
+        "Sim. Pesquise, importe e revise o catálogo.",
+        "Gostei. Quero entender os custos antes de colocar no ar"
+      ]
+    },
+    {
+      "numero": 26,
+      "titulo": "Atender bem\nsem começar do zero.",
+      "horario": "20:41",
+      "mensagens": [
+        "Às vezes eu sei a resposta, só falta organizar o texto",
+        "Uma sugestão pronta pode ajudar nesse começo.",
+        "Mas posso mudar o jeito de falar?",
+        "Claro. Revise e adapte antes de usar.",
+        "É isso! Agilidade com cuidado"
+      ]
+    },
+    {
+      "numero": 27,
+      "titulo": "O fornecedor certo\nmerece uma análise.",
+      "horario": "07:31",
+      "mensagens": [
+        "O que a Stark olha no fornecedor?",
+        "Reputação pública, histórico e critérios de seleção.",
+        "Não é só comparar o preço então",
+        "Não. O preço é uma parte da análise.",
+        "Boa. Quero olhar o conjunto"
+      ]
+    },
+    {
+      "numero": 28,
+      "titulo": "Sua rotina,\nmais fácil de entender.",
+      "horario": "12:54",
+      "mensagens": [
+        "Produto, preço, pedido... eu misturava todas as etapas",
+        "Organize uma etapa por vez no painel.",
+        "Primeiro monto o catálogo?",
+        "Pode começar pesquisando e revisando os produtos.",
+        "Fechado. Um passo de cada vez"
+      ]
+    },
+    {
+      "numero": 29,
+      "titulo": "Decida com calma.\nPublique com clareza.",
+      "horario": "17:13",
+      "mensagens": [
+        "Quero conferir tudo antes de vender",
+        "Use o rascunho para revisar fotos, descrição e preço.",
+        "A Stark não publica só por eu responder o cadastro?",
+        "Não. O cadastro registra suas preferências.",
+        "Boa! Quero saber o que estou ativando"
+      ]
+    },
+    {
+      "numero": 30,
+      "titulo": "Mais clareza\npara tocar sua loja.",
+      "horario": "21:46",
+      "mensagens": [
+        "Eu não preciso de mais uma planilha complicada 😅",
+        "A ideia é reunir as informações da operação.",
+        "Produtos, fornecedor e pedidos no painel?",
+        "Isso, conforme os recursos e o canal conectado.",
+        "É esse caminho mais organizado que eu quero"
+      ]
+    }
+  ]
+}
