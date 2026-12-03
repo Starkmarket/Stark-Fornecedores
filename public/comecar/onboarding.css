@@ -28,3 +28,7 @@ body.flowpage{background:#f5f7fa;padding-bottom:0;font-family:var(--font)}
 .plans-cy button.on em,.cy2 button.on em{background:#16a34a}
 .pr s,.pc2-pr s{opacity:.55;font-size:.5em;font-weight:500;margin-right:6px}
 .plan-yr{margin:-4px 0 12px;font-size:13px;opacity:.7}
+/* Seleção sem sumir: só o cartão de informação anima; as opções trocam suavemente */
+.opt{transition:border-color .18s,background-color .18s,box-shadow .18s}
+.opt .rd{transition:border-color .18s,background-color .18s}
+body.flowpage .opts .opt{animation:none}

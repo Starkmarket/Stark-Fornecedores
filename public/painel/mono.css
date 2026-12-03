@@ -753,3 +753,78 @@ body.pv::before{content:"";position:fixed;left:0;right:0;top:0;height:var(--pvt,
 @media(prefers-reduced-motion:reduce){.acr2{transition:none}}
 .acs .acr-t b{white-space:nowrap}.acs .acr-t{padding-right:40px}.acs .acr-i{width:44px}
 .acr2{inset:auto 0 0 0;transform:translateY(-8px) scale(.95)}
+
+/* ===== Barra lateral: sem barra de rolagem e recolhível por seta ===== */
+.side{scrollbar-width:none;-ms-overflow-style:none}.side::-webkit-scrollbar{display:none}
+.sb-t{display:none}
+@media(min-width:900px){
+:root{--sbw:220px}html.sc{--sbw:68px}
+.sb-t{position:fixed;z-index:60;left:calc(var(--sbw) - 13px);top:calc(var(--pvt,0px) + 26px);display:grid;place-items:center;width:26px;height:26px;padding:0;border:1px solid var(--line2);border-radius:50%;background:var(--s1,#fff);color:var(--t2);cursor:pointer;transition:left .22s cubic-bezier(.2,.8,.2,1),color .15s,border-color .15s}
+body:not(.pv) .sb-t{top:26px}
+.sb-t:hover{color:var(--text);border-color:var(--ink)}
+.sb-t svg{transition:transform .22s}html.sc .sb-t svg{transform:rotate(180deg)}
+.app{transition:grid-template-columns .22s cubic-bezier(.2,.8,.2,1)}
+html.sc .app{grid-template-columns:68px 1fr!important}
+html.sc .side{padding-left:10px;padding-right:10px;overflow:hidden}
+html.sc .side a{font-size:0!important;justify-content:center;gap:0;padding:0!important;height:40px}
+html.sc .side a svg{margin:0}
+html.sc .side .grp>span{display:none}html.sc .side .grp{padding-top:6px;border-top:1px solid var(--line)}html.sc .side .grp:first-child{border-top:0}
+html.sc .side>img{width:26px;height:22px;object-fit:cover;object-position:left;margin-left:6px}
+html.sc .side .acs{display:none}
+html.sc .side .acw{padding:10px 0 14px;display:flex;justify-content:center}
+html[data-pbg].sc body::after{left:68px}
+}
+@media(prefers-reduced-motion:reduce){.sb-t,.app{transition:none}}
+
+/* planos: verificados e selo em verde; sem barra de rolagem da página */
+.pl2-c li span{background:#DCFCE7;color:#15803D}
+.pl2-tr i.y{background:#16A34A;color:#fff}
+.pl2-cy em{background:#16A34A;color:#fff}
+.dk li span{background:rgba(34,197,94,.2);color:#4ADE80}
+html,body{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
+
+/* lateral: largura maior, rótulos em uma linha, sem barra */
+.side,.side *{scrollbar-width:none!important;-ms-overflow-style:none!important}
+.side::-webkit-scrollbar,.side *::-webkit-scrollbar{display:none!important;width:0!important}
+@media(min-width:900px){
+:root{--sbw:240px}html.sc{--sbw:68px}
+html:not(.sc) .app{grid-template-columns:240px 1fr!important}
+html:not(.sc) .side a{white-space:nowrap;font-size:14px}
+}
+
+/* cartões do perfil: hover estável, clicável e com animação mais suave */
+.side .acw{z-index:30}
+.acs{z-index:5}
+.acs::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:80px;pointer-events:none}
+.acs:not(:hover):not(:focus-within)::before{display:none}
+.acr2{height:62px;cursor:pointer;pointer-events:auto;transition:transform .32s cubic-bezier(.34,1.4,.5,1),opacity .2s,border-color .2s,background .2s}
+.acs:hover .acr2,.acs:focus-within .acr2{transform:translateY(-70px) scale(1)}
+.acr2::after{content:"";position:absolute;left:0;right:0;top:100%;height:14px}
+.acr2:hover{border-color:#4a4a52}
+.acr2 .acr-t small{white-space:normal;line-height:1.3}
+.acr2-i{transition:transform .25s cubic-bezier(.34,1.4,.5,1)}.acr2:hover .acr2-i{transform:rotate(-8deg) scale(1.1)}
+.acs .acr{cursor:pointer;transition:border-color .2s,transform .2s}
+.acs .acr:hover{border-color:#4a4a52}
+.acs .acr:hover .acr-i svg{transform:scale(1.12) rotate(-6deg)}
+
+/* modal Indique e ganhe: cabeçalho azul vivo, animações leves */
+.rf-top{background:linear-gradient(120deg,#0B1B4D 0%,#1D4ED8 55%,#7C3AED 120%)!important;color:#fff!important}
+.rf-top::after{background:radial-gradient(circle,rgba(255,255,255,.22),transparent 70%)!important}
+.rf-top::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.16) 50%,transparent 65%);transform:translateX(-120%);animation:rfsw 3.2s 0.6s ease-in-out infinite}
+@keyframes rfsw{to{transform:translateX(120%)}}
+.rf-ic{background:rgba(255,255,255,.16)!important;border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(4px);animation:rfpop .55s .12s cubic-bezier(.2,1.4,.4,1) both,rfflt 3s 1s ease-in-out infinite}
+.rf-ic svg{stroke:#fff!important}
+@keyframes rfflt{50%{transform:translateY(-3px) rotate(-4deg)}}
+.rf-pc b{color:#fff;position:relative}.rf-pc span{color:#fff;opacity:.85}
+.rf-st div{transition:transform .2s cubic-bezier(.34,1.4,.5,1),border-color .2s}.rf-st div:hover{transform:translateY(-2px)}
+.rf-st div:nth-child(1) b{color:#2563EB}.rf-st div:nth-child(2) b{color:#7C3AED}.rf-st div:nth-child(3) b{color:#16A34A}
+.rf-in .rf-st div{animation:rfup .45s cubic-bezier(.2,.8,.2,1) both}.rf-in .rf-st div:nth-child(2){animation-delay:.07s}.rf-in .rf-st div:nth-child(3){animation-delay:.14s}
+.rf-row .btn{transition:transform .15s,background .2s}.rf-row .btn:active{transform:scale(.97)}
+.rf-row .btn.ok{background:#16A34A!important;color:#fff!important;border-color:#16A34A!important}
+@media(prefers-reduced-motion:reduce){.rf-top::before,.rf-ic{animation:none}}
+
+/* botão flutuante verde do WhatsApp; ao passar o mouse abre o convite do assistente */
+.bt-btn{background:#25D366!important;transition:transform .2s cubic-bezier(.34,1.4,.5,1),background .2s}
+.bt-btn:hover{transform:scale(1.08);background:#20BD5A!important}
+.bt-btn svg{width:30px;height:30px}.bt-i2{width:24px!important;height:24px!important}
+.bt-btn:focus-visible{outline-color:#25D366}

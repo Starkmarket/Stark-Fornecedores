@@ -9,8 +9,8 @@
 <link rel="stylesheet" href="/painel/operations.css">
 <link rel="stylesheet" href="/painel/theme.css">
 <link rel="stylesheet" href="/stripe-ui.css?v=1">
-<link rel="stylesheet" href="/painel/mono.css?v=4">
-<link rel="stylesheet" href="/painel/dark.css?v=8">
+<link rel="stylesheet" href="/painel/mono.css?v=10">
+<link rel="stylesheet" href="/painel/dark.css?v=14">
 <style>
 body{font-family:Inter,"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif}
 .pv-bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;position:sticky;top:0;z-index:30;padding:12px max(16px,env(safe-area-inset-left)) 12px max(16px,env(safe-area-inset-left));color:#fff;font-size:14px;line-height:1.4}
@@ -30,7 +30,7 @@ body{font-family:Inter,"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-ser
 <div class="wa-fab" id="wa"></div>
 <div class="toast" id="toast" role="status"></div>
 <script src="/painel/features.js"></script>
-<script src="/painel/bot.js?v=2" defer></script>
+<script src="/painel/bot.js?v=3" defer></script>
 <script>
 (function(){
  var $=function(s){return document.querySelector(s)};
@@ -101,6 +101,10 @@ function _api(p,b,m){var o={};if(b!==undefined||m){o.method=m||'POST';o.headers=
    document.addEventListener('click',function(e){if(!mn.hidden&&!acw.contains(e.target)&&!mn.contains(e.target))open(false)});
    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!mn.hidden)open(false)});
   }
+  var sbt=document.getElementById('sbt');
+  if(!sbt){sbt=document.createElement('button');sbt.id='sbt';sbt.type='button';sbt.className='sb-t';sbt.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>';document.body.appendChild(sbt);
+   sbt.onclick=function(){var c=document.documentElement.classList.toggle('sc');try{localStorage.setItem('stark-sc',c?'1':'0')}catch(e){}sbt.setAttribute('aria-label',c?'Expandir barra lateral':'Recolher barra lateral');sbt.setAttribute('aria-expanded',String(!c))}}
+  sbt.setAttribute('aria-label',document.documentElement.classList.contains('sc')?'Expandir barra lateral':'Recolher barra lateral');
   var ar=document.getElementById('acr');if(ar){ar.onclick=function(){window.starkRef()};ar.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();window.starkRef()}}}
   var PR=['inicio','fornecedores','produtos','pedidos'],SH={fornecedores:'Buscar',produtos:'Produtos',pedidos:'Pedidos'};
   var more=PR.indexOf(cur)<0;

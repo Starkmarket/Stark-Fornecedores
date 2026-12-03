@@ -49,7 +49,13 @@
   var q=Q[k],cur=S[k];if(!q.o.some(function(o){return o[0]===cur})){cur='';S[k]=''}
   el.innerHTML='<div class="step">Passo '+q.n+'</div><h1>'+q.t+'</h1><p class="sub">'+q.s+'</p>'+opts(q.o.map(function(o){return [o[0],o[1]]}),cur,k)+'<div id="inf"></div>'+nav(!!cur,'Continuar',true);
   if(cur){var o=q.o.filter(function(x){return x[0]===cur})[0];var parts=o[2].split('|');$('#inf').innerHTML='<div class="info"><i>Stark</i><p>'+esc(parts[0])+'</p>'+(parts.length>1?'<ul>'+parts.slice(1).map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':'')+'</div>'}
-  bindOpts(function(){rQ(k);var selected=el.querySelector('.opt.on');if(selected)selected.focus({preventScroll:true})});
+  bindOpts(function(){
+   /* troca a seleção no lugar, sem redesenhar a tela (evita sumir e voltar) */
+   var v=S[k];el.querySelectorAll('.opt[data-k]').forEach(function(b){var on=b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+   var o=q.o.filter(function(x){return x[0]===v})[0],inf=$('#inf');
+   if(o&&inf){var parts=o[2].split('|');inf.innerHTML='<div class="info"><i>Stark</i><p>'+esc(parts[0])+'</p>'+(parts.length>1?'<ul>'+parts.slice(1).map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':'')+'</div>'}
+   var nx=$('#nx');if(nx){nx.disabled=false;nx.style.opacity=''}
+  });
   wire(function(){go(S.i+1)})
  }
  function bindOpts(re){el.querySelectorAll('.opt[data-k]').forEach(function(b){b.setAttribute('aria-pressed',String(b.classList.contains('on')));b.onclick=function(){S[b.dataset.k]=b.dataset.v;save();re()}})}
