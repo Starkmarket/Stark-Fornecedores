@@ -173,10 +173,35 @@ window.starkFeatures = function (app) {
     list.onclick = async function (e) { var b = e.target.closest('[data-delete]'); if (!b || !confirm('Excluir esta nota?')) return; b.disabled = true; try { await api('/api/notes/' + b.dataset.delete, undefined, 'DELETE'); await load(); } catch (e) { toast(e.message); b.disabled = false; } }; load();
   };
   V.planos = function (m) {
-    m.innerHTML = head('Um plano para cada fase') + intro('Mesmos recursos de operação. Escolha o limite de catálogo adequado à sua loja. Preços mensais em reais; Pix com renovação por link e cartão com cobrança recorrente.') + '<div class="plan-grid" id="plan-list">Carregando…</div>';
-    var list = m.querySelector('#plan-list'); Promise.all([api('/api/plans'), api('/api/me')]).then(function (data) { if (!list.isConnected) return; var current = data[1].subscription, active = !!(current && current.active);
-      list.innerHTML = data[0].plans.map(function (p) { return '<article class="plan-card ' + (p.highlight ? 'featured' : '') + '"><span class="badge">' + (active && current.plan === p.id ? 'Seu plano atual' : p.highlight ? 'Mais vendido' : 'Stark') + '</span><h2 class="section-title">' + esc(p.name) + '</h2><p class="m">' + esc(p.tagline) + '</p><div class="price">' + money(p.price_cents / 100) + '<small class="m"> /mês</small></div><ul>' + p.details.filter(function (x, i, a) { return a.indexOf(x) === i && !(i > 0 && /sem limite/i.test(x) && /sem limite/i.test(a[0])); }).map(function (f, i) { return '<li' + (i === 0 ? ' class="cap"' : '') + '>' + esc(f) + '</li>'; }).join('') + '</ul>' + (active ? (current.plan === p.id ? '<button class="btn btn--ghost" type="button" disabled>Plano atual</button>' : '<a class="btn btn--ghost" target="_blank" rel="noopener" href="https://wa.me/5511918270427?text=' + encodeURIComponent('Olá! Quero trocar para o plano ' + p.name + '.') + '">Trocar de plano</a>') : '<a class="btn" href="/comecar/?plano=' + encodeURIComponent(p.id) + '&pagar=1">Escolher ' + esc(p.name) + '</a>') + '</article>'; }).join('') + '<p class="m">Cancele quando quiser. A troca de um plano ativo é feita pelo nosso suporte.</p>';
-    }).catch(function (e) { failure(list, e); });
+    var WAP = 'https://wa.me/5511918270427?text=';
+    var CK = '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>';
+    var ROWS = [
+      ['Catálogo', [['Produtos no catálogo', ['30', '150', 'Ilimitado']]]],
+      ['Vender', [['Pesquisa por nicho e importação em 1 clique', [1, 1, 1]], ['Calculadora de preço, custos e margem', [1, 1, 1]], ['Monitor de preços e estoque automático', [1, 1, 1]], ['Rastreamento dos pedidos do Mercado Livre', [1, 1, 1]]]],
+      ['Atendimento', [['Sugestões de resposta para perguntas', [1, 1, 1]], ['Respostas sugeridas para avaliações', [0, 1, 1]], ['Resposta automática a perguntas', [0, 1, 1]]]],
+      ['Resultados', [['Faturamento e lucro em tempo real', [0, 1, 1]]]],
+      ['Suporte', [['Atendimento da equipe Stark', ['Padrão', 'Padrão', 'Prioridade']]]]
+    ];
+    var COPY = {
+      start: { for: 'Para quem está começando', lead: 'Tudo para publicar e acompanhar suas primeiras vendas.', head: 'Incluído', items: ['Até 30 produtos no catálogo', 'Pesquisa por nicho e importação em 1 clique', 'Calculadora de preço, custos e margem', 'Rastreamento dos pedidos', 'Monitor de preços e estoque'] },
+      pro: { for: 'Para quem quer crescer', lead: 'Atendimento no automático e números da operação em tempo real.', head: 'Tudo do Start, mais', items: ['Até 150 produtos no catálogo', 'Resposta automática a perguntas', 'Respostas sugeridas para avaliações', 'Faturamento e lucro em tempo real'] },
+      escala: { for: 'Para quem vende em volume', lead: 'Sem limite de catálogo e com a equipe Stark priorizando você.', head: 'Tudo do Pro, mais', items: ['Catálogo sem limite de produtos', 'Prioridade no suporte', 'Tudo do plano Pro incluído'] }
+    };
+    m.innerHTML = '<div class="mp-top"><div><h1 class="mp-h">Planos</h1><p class="mp-sub">Os recursos de operação são os mesmos em todos. O que muda é o tamanho do catálogo e o nível de automação. Cancele quando quiser.</p></div></div><div class="pl2" id="pl2"><div class="empty">Carregando...</div></div><section class="cc-card pl2-cmp" id="pl2c" hidden><header><div><h2>Compare os planos</h2><p>Veja o que cada plano inclui.</p></div></header><div class="pl2-t" id="pl2t"></div></section><p class="pl2-fn">Pagamento por Pix ou cartão de crédito. A troca de um plano ativo é feita pelo nosso suporte.</p>';
+    var box = m.querySelector('#pl2');
+    Promise.all([api('/api/plans'), api('/api/me')]).then(function (data) {
+      if (!box.isConnected) return;
+      var plans = data[0].plans, cur = data[1].subscription, active = !!(cur && cur.active);
+      box.innerHTML = plans.map(function (p, i) {
+        var c = COPY[p.id] || { for: p.tagline, lead: '', head: 'Incluído', items: p.features || [] }, mine = active && cur.plan === p.id, dark = !!p.highlight;
+        var cta = active ? (mine ? '<button class="btn btn--ghost" type="button" disabled>Seu plano atual</button>' : '<a class="btn ' + (dark ? 'pl2-w' : 'btn--ghost') + '" target="_blank" rel="noopener" href="' + WAP + encodeURIComponent('Olá! Quero trocar para o plano ' + p.name + '.') + '">Trocar para ' + esc(p.name) + '</a>') : '<a class="btn ' + (dark ? 'pl2-w' : '') + '" href="/comecar/?plano=' + encodeURIComponent(p.id) + '&pagar=1">Assinar ' + esc(p.name) + '</a>';
+        return '<article class="pl2-c' + (dark ? ' dk' : '') + '" style="--i:' + i + '"><div class="pl2-h"><h2>' + esc(p.name) + '</h2>' + (mine ? '<span class="pl2-b">Seu plano</span>' : dark ? '<span class="pl2-b">Mais escolhido</span>' : '') + '</div><p class="pl2-for">' + esc(c.for) + '</p><div class="pl2-pr"><b>' + money(p.price_cents / 100) + '</b><span>/mês</span></div><p class="pl2-ld">' + esc(c.lead) + '</p>' + cta + '<div class="pl2-ih">' + esc(c.head) + '</div><ul>' + c.items.map(function (t, k) { return '<li style="--k:' + k + '"><span>' + CK + '</span>' + esc(t) + '</li>'; }).join('') + '</ul></article>';
+      }).join('');
+      var cmp = m.querySelector('#pl2c'), t = m.querySelector('#pl2t'); cmp.hidden = false;
+      t.innerHTML = '<div class="pl2-tr pl2-th"><span></span>' + plans.map(function (p) { return '<span class="' + (active && cur.plan === p.id ? 'me' : '') + '">' + esc(p.name) + '</span>'; }).join('') + '</div>' + ROWS.map(function (g) {
+        return '<div class="pl2-tg">' + g[0] + '</div>' + g[1].map(function (r) { return '<div class="pl2-tr"><span>' + r[0] + '</span>' + r[1].map(function (v) { return '<span>' + (v === 1 ? '<i class="y">' + CK + '</i>' : v === 0 ? '<i class="n">—</i>' : '<b>' + v + '</b>') + '</span>'; }).join('') + '</div>'; }).join('');
+      }).join('');
+    }).catch(function (e) { failure(box, e); });
   };
 
   /* ---------- Integrações ---------- */
