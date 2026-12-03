@@ -38,12 +38,12 @@ export async function attachReferral(env: Env, req: Request, newId: string): Pro
 }
 
 /** 50% de cada cobrança paga do indicado, no máximo uma comissão por mês e por indicado. Nunca lança erro. */
-export async function creditCommission(env: Env, referredId: string, planId: string): Promise<void> {
+export async function creditCommission(env: Env, referredId: string, planId: string, cycle: 'month' | 'year' = 'month'): Promise<void> {
   try {
     const r = await env.DB.prepare('SELECT referrer_id id FROM referrals WHERE referred_id=?').bind(referredId).first<{ id: string }>();
     const plan = planById(planId as never);
     if (!r || !plan) return;
-    const amount = Math.floor(plan.price_cents * REFERRAL_RATE);
+    const amount = Math.floor((cycle === 'year' ? (plan.annual_price_cents ?? plan.price_cents * 6) : plan.price_cents) * REFERRAL_RATE);
     const month = new Date().toISOString().slice(0, 7);
     const ins = await env.DB.prepare('INSERT OR IGNORE INTO referral_commissions(id,referrer_id,referred_id,ref,amount_cents,status,created_at) VALUES (?,?,?,?,?,?,?)').bind(crypto.randomUUID(), r.id, referredId, month, amount, 'pending', Date.now()).run();
     if (ins.meta.changes) await notify(env, r.id, 'referral_paid', { ref: `${referredId}-${month}`, data: { amount: amount / 100 } });

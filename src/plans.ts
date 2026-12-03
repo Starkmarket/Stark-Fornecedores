@@ -1,6 +1,9 @@
 /** Planos mensais. Preços definidos pelo dono; ajuste aqui (fonte única da landing, do cadastro e da cobrança). */
 export type PlanId = 'start' | 'pro' | 'escala';
-export type Plan = { id: PlanId; name: string; tagline: string; price_cents: number; max_products: number | null; features: string[]; details?: string[]; highlight?: boolean };
+export type Cycle = 'month' | 'year';
+/** Desconto do plano anual sobre 12 mensalidades. */
+export const ANNUAL_DISCOUNT = 0.5;
+export type Plan = { id: PlanId; name: string; tagline: string; price_cents: number; annual_price_cents?: number; max_products: number | null; features: string[]; details?: string[]; highlight?: boolean };
 export const PLANS: Plan[] = [
   { id: 'start', name: 'Start', tagline: 'Para começar a vender', price_cents: 4990, max_products: 30, features: ['Até 30 produtos publicados', 'Pesquisa por nicho', 'Atendimento manual com sugestões'] },
   { id: 'pro', name: 'Pro', tagline: 'O mais escolhido para crescer', price_cents: 9790, max_products: 150, highlight: true, features: ['Até 150 produtos publicados', 'Respostas a avaliações', 'Resposta automática a perguntas'] },
@@ -27,4 +30,8 @@ for (const plan of PLANS) plan.details = [
   plan.max_products ? `Até ${plan.max_products} produtos no catálogo (inclui rascunhos)` : 'Catálogo sem limite de produtos no plano',
   ...DETAILS[plan.id],
 ];
+for (const plan of PLANS) plan.annual_price_cents = Math.round(plan.price_cents * 12 * (1 - ANNUAL_DISCOUNT));
+export const cycleOf = (v: unknown): Cycle => (v === 'year' ? 'year' : 'month');
+export const priceFor = (plan: Plan, cycle: Cycle) => (cycle === 'year' ? (plan.annual_price_cents ?? plan.price_cents * 6) : plan.price_cents);
+export const cycleMs = (cycle: Cycle) => (cycle === 'year' ? 366 : 31) * 86_400_000;
 export const planById = (id: string) => PLANS.find((p) => p.id === id);

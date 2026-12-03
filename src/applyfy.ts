@@ -29,19 +29,19 @@ function shape(d: any): SubResult { // eslint-disable-line @typescript-eslint/no
     errorDescription: typeof d.errorDescription === 'string' ? scrub(d.errorDescription).slice(0, 160) : null,
   };
 }
-const sub = (id: string, name: string, amount: number) => ({ product: { id, name, price: amount }, subscription: { periodicityType: 'MONTHS', periodicity: 1, firstChargeIn: 0 } });
+const sub = (id: string, name: string, amount: number, months = 1) => ({ product: { id, name, price: amount }, subscription: { periodicityType: 'MONTHS', periodicity: months, firstChargeIn: 0 } });
 
-export async function subscribePix(env: Env, a: { identifier: string; amount: number; planId: string; planName: string; client: Client; callbackUrl: string; orderId: string }) {
+export async function subscribePix(env: Env, a: { identifier: string; amount: number; planId: string; planName: string; months?: number; client: Client; callbackUrl: string; orderId: string }) {
   return shape(await post(env, '/pix/subscription', {
-    identifier: a.identifier, amount: a.amount, ...sub(`plano-${a.planId}`, `Stark ${a.planName}`, a.amount),
+    identifier: a.identifier, amount: a.amount, ...sub(`plano-${a.planId}${a.months === 12 ? '-anual' : ''}`, `Stark ${a.planName}${a.months === 12 ? ' Anual' : ''}`, a.amount, a.months ?? 1),
     client: { ...a.client, phone: a.client.phone.replace(/\D/g, ''), document: a.client.document.replace(/\D/g, '') },
     metadata: { provider: 'StarkFornecedores', orderId: a.orderId }, callbackUrl: a.callbackUrl, isStrictWebhookToken: true,
   }));
 }
 export type Address = { country: string; zipCode: string; state: string; city: string; street: string; neighborhood: string; number: string; complement?: string };
-export async function subscribeCard(env: Env, a: { identifier: string; amount: number; planId: string; planName: string; client: Client; address: Address; card: { number: string; owner: string; expiresAt: string; cvv: string }; clientIp: string; callbackUrl: string; orderId: string }) {
+export async function subscribeCard(env: Env, a: { identifier: string; amount: number; planId: string; planName: string; months?: number; client: Client; address: Address; card: { number: string; owner: string; expiresAt: string; cvv: string }; clientIp: string; callbackUrl: string; orderId: string }) {
   return shape(await post(env, '/card/subscription', {
-    identifier: a.identifier, amount: a.amount, ...sub(`plano-${a.planId}`, `Stark ${a.planName}`, a.amount),
+    identifier: a.identifier, amount: a.amount, ...sub(`plano-${a.planId}${a.months === 12 ? '-anual' : ''}`, `Stark ${a.planName}${a.months === 12 ? ' Anual' : ''}`, a.amount, a.months ?? 1),
     clientIp: a.clientIp, card: a.card, statementDescriptor: 'STARK FORNEC',
     client: { ...a.client, phone: a.client.phone.replace(/\D/g, ''), document: a.client.document.replace(/\D/g, '') },
     address: a.address, metadata: { provider: 'StarkFornecedores', orderId: a.orderId }, callbackUrl: a.callbackUrl, isStrictWebhookToken: true,

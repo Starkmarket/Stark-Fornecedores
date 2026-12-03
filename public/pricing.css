@@ -33,3 +33,12 @@
 @media(min-width:701px){#planos .plans{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:701px) and (max-width:950px){#planos .pl{padding:20px 16px}#planos .pr{font-size:32px}#planos .plan-heading{flex-wrap:wrap;align-content:center;min-height:54px}#planos .plan-tagline{min-height:36px}}
 @media(max-width:700px){#planos .plans{grid-template-columns:1fr;gap:18px;margin-top:28px}#planos .pl{padding:26px}#planos .pr{font-size:42px}#planos .pl ul{font-size:12px}#planos .paym-t{width:auto}#planos .paym-n{max-width:300px;line-height:1.6}#planos .lp-intro{font-size:15px}}
+
+/* Ciclo mensal / anual (landing e cadastro) */
+.plans-cy,.cy2{display:flex;width:max-content;max-width:100%;gap:4px;padding:4px;margin:0 auto 24px;border-radius:12px;background:rgba(127,127,127,.16)}
+.plans-cy button,.cy2 button{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 18px;border:0;border-radius:9px;background:none;color:inherit;opacity:.7;font:500 14px/1 inherit;font-family:inherit;cursor:pointer;transition:background .2s,opacity .2s}
+.plans-cy button.on,.cy2 button.on{background:#fff;color:#0a0a0a;opacity:1;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.plans-cy em,.cy2 em{font-style:normal;font-size:11px;font-weight:700;padding:3px 7px;border-radius:999px;background:#0a0a0a;color:#fff}
+.plans-cy button.on em,.cy2 button.on em{background:#16a34a}
+.pr s,.pc2-pr s{opacity:.55;font-size:.5em;font-weight:500;margin-right:6px}
+.plan-yr{margin:-4px 0 12px;font-size:13px;opacity:.7}

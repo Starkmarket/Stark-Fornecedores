@@ -1,0 +1,502 @@
+/* Painel: modo escuro e fundos (Azul, Aurora, Poente). Carregar depois de mono.css. */
+:root[data-th=dark]{color-scheme:dark;--bg:#1D1D1C;--s1:#222221;--s2:#262625;--soft:#2D2D2B;--side:#1D1D1C;--line:#353533;--line2:#454542;--text:#FDFDFC;--t2:#B5B5B0;--t3:#8C8C87;--ink:#FDFDFC;--blue:#6C9BFF;--blue-h:#8FB0FF;--blue2:#6C9BFF;--ok:#FDFDFC}
+:root[data-th=dark] body{background:var(--bg);color:var(--text)}
+html[data-th=dark] .side{background:var(--s1)!important}
+html[data-th=dark] .lc,html[data-th=dark] .kc,html[data-th=dark] .tool-grid a,html[data-th=dark] .plan-card,html[data-th=dark] .calc-result,html[data-th=dark] .empty,html[data-th=dark] .tw,html[data-th=dark] .integ{background:var(--s1)!important}
+html[data-th=dark] .workspace-banner{background:#FDFDFC!important;color:#0A0A0A!important;border-color:#FAFAFA!important}
+html[data-th=dark] .calc-result{background:var(--s1)!important}
+html[data-th=dark] .btn--ghost{background:var(--s1)!important}
+html[data-th=dark] .btn--ghost:hover{background:var(--s1)!important}
+html[data-th=dark] .main input.f,html[data-th=dark] .main textarea.f,html[data-th=dark] .main select.f,html[data-th=dark] .lc textarea,html[data-th=dark] .lc input.f,html[data-th=dark] select.f{background:var(--s1)!important}
+html[data-th=dark] .badge.ok{background:var(--s1)!important}
+html[data-th=dark] .ftabs button{background:var(--s1)!important}
+html[data-th=dark] .toast{background:#FDFDFC!important;color:#0A0A0A!important;border-color:#FAFAFA!important}
+html[data-th=dark] .integ .lg{background:#FDFDFC!important;color:#0A0A0A!important;border-color:#FAFAFA!important}
+html[data-th=dark] .pv-bar{background:#FDFDFC!important;color:#0A0A0A!important;border-color:#FAFAFA!important}
+html[data-th=dark] .pv-bar a{background:var(--s1)!important}
+html[data-th=dark] .product-photo,html[data-th=dark] .lc img,html[data-th=dark] .monitor-row img{background:var(--s1)!important}
+html[data-th=dark] .wa-pop{background:var(--s1)!important}
+html[data-th=dark] .side .acct{background:var(--s1)!important}
+html[data-th=dark] .ac-card{background:var(--s1)!important}
+html[data-th=dark] .pm-chips button{background:var(--s1)!important}
+html[data-th=dark] .pm-sups{background:var(--s1)!important}
+html[data-th=dark] .pm-sc{background:var(--s1)!important}
+html[data-th=dark] .pm-sort button{background:var(--s1)!important}
+html[data-th=dark] .pm-card{background:var(--s1)!important}
+html[data-th=dark] .pm-img{background:var(--s1)!important}
+html[data-th=dark] .sd-box{background:var(--s1)!important}
+html[data-th=dark] .sd-per{background:var(--s1)!important}
+html[data-th=dark] .sd-rf{background:var(--s1)!important}
+html[data-th=dark] .sd-tip{background:var(--s1)!important}
+html[data-th=dark] .mp-f button{background:var(--s1)!important}
+html[data-th=dark] .mp-row{background:var(--s1)!important}
+html[data-th=dark] .mp-th{background:var(--s1)!important}
+html[data-th=dark] .mp-empty{background:var(--s1)!important}
+html[data-th=dark] .mp-md{background:var(--s1)!important}
+html[data-th=dark] .av-sum>div{background:var(--s1)!important}
+html[data-th=dark] .mp-md .mp-x{background:var(--s1)!important}
+html[data-th=dark] .mp-md section.mp-o{background:var(--s1)!important}
+html[data-th=dark] .mp-n{background:#FDFDFC!important;color:#0A0A0A!important;border-color:#FAFAFA!important}
+html[data-th=dark] .mp-md input:not([type=checkbox]){background:var(--s1)!important}
+html[data-th=dark] .rt-q{background:var(--s1)!important}
+html[data-th=dark] .rt-e.on i{background:#FDFDFC!important;color:#0A0A0A!important;border-color:#FAFAFA!important}
+html[data-th=dark] .nt-b{background:var(--s1)!important}
+html[data-th=dark] .nt-p{background:var(--s1)!important}
+html[data-th=dark] .ac-form input{background:var(--s1)!important}
+html[data-th=dark] .ac-sw::after{background:var(--s1)!important}
+html[data-th=dark] .ac-sw.on{background:#FDFDFC!important;color:#0A0A0A!important;border-color:#FAFAFA!important}
+html[data-th=dark] .cf-me{background:var(--s1)!important}
+html[data-th=dark] .cf-me i{background:#FDFDFC!important;color:#0A0A0A!important;border-color:#FAFAFA!important}
+html[data-th=dark] .cf-s input{background:var(--s1)!important}
+html[data-th=dark] .cf-c{background:var(--s1)!important}
+html[data-th=dark] .cf-c:hover .cf-i{background:#FDFDFC!important;color:#0A0A0A!important;border-color:#FAFAFA!important}
+html[data-th=dark] .ig-hero{background:var(--s1)!important}
+html[data-th=dark] .ig-rate{background:#FDFDFC!important;color:#0A0A0A!important;border-color:#FAFAFA!important}
+html[data-th=dark] .ig-st>div{background:var(--s1)!important}
+html[data-th=dark] .ig-steps>div{background:var(--s1)!important}
+html[data-th=dark] .ig-steps i{background:#FDFDFC!important;color:#0A0A0A!important;border-color:#FAFAFA!important}
+html[data-th=dark] .ip-card{background:var(--s1)!important}
+html[data-th=dark] .ip-col{background:var(--s1)!important}
+html[data-th=dark] .ip-kbb{background:var(--s1)!important}
+html[data-th=dark] .ip-km{background:var(--s1)!important}
+html[data-th=dark] .ip-kv>div{background:var(--s1)!important}
+html[data-th=dark] .ip-ol i{background:#FDFDFC!important;color:#0A0A0A!important;border-color:#FAFAFA!important}
+html[data-th=dark] .acr{background:var(--s1)!important}
+html[data-th=dark] .acr-i{background:#FDFDFC!important;color:#0A0A0A!important;border-color:#FAFAFA!important}
+html[data-th=dark] .rf-box{background:var(--s1)!important}
+html[data-th=dark] .rf-ic{background:#FDFDFC!important;color:#0A0A0A!important;border-color:#FAFAFA!important}
+html[data-th=dark] .main .pm-chips button{background:var(--s1)!important}
+html[data-th=dark] .main .pm-bar{background:var(--s1)!important}
+html[data-th=dark] .main .pm-sort button.on{background:var(--s1)!important}
+html[data-th=dark] .main .pm-mg select{background:var(--s1)!important}
+html[data-th=dark] .main .pm-grid>.empty{background:var(--s1)!important}
+html[data-th=dark] .rf-top{background:#FDFDFC!important;color:#0A0A0A!important;border-color:#FAFAFA!important}
+html[data-th=dark] .rf-ic{background:var(--s1)!important}
+html[data-th=dark] .side a.on,html[data-th=dark] .side .grp a.on{background:#FDFDFC!important;color:#0A0A0A!important;border-color:#FAFAFA!important}
+html[data-th=dark] .side a.on:hover{background:#FDFDFC!important;color:#0A0A0A!important;border-color:#FAFAFA!important}
+html[data-th=dark] #tabs a.on{background:#FDFDFC!important;color:#0A0A0A!important;border-color:#FAFAFA!important}
+html[data-th=dark] .cc-kpis div{background:var(--s1)!important}
+html[data-th=dark] .cc-card{background:var(--s1)!important}
+html[data-th=dark] .cc-in input{background:var(--s1)!important}
+html[data-th=dark] .cc-p img,html[data-th=dark] .cc-ph{background:var(--s1)!important}
+html[data-th=dark] #cx{background:#FDFDFC!important;color:#0A0A0A!important;border-color:#FAFAFA!important}
+html[data-th=dark] .ig2-steps i{background:#FDFDFC!important;color:#0A0A0A!important;border-color:#FAFAFA!important}
+html[data-th=dark] .ig2-tabs button.on{background:var(--s1)!important}
+html[data-th=dark] .dp-b{background:var(--s1)!important}
+html[data-th=dark] .dp-p{background:var(--s1)!important}
+html[data-th=dark] .dp-ps button{background:var(--s1)!important}
+html[data-th=dark] .dp-ps button.on{background:#FDFDFC!important;color:#0A0A0A!important;border-color:#FAFAFA!important}
+html[data-th=dark] .dp-c input{background:var(--s1)!important}
+html[data-th=dark] .pm-mgp button.on{background:var(--s1)!important}
+html[data-th=dark] .pm-mgc input{background:var(--s1)!important}
+html[data-th=dark] .imd-tabs button{background:var(--s1)!important}
+html[data-th=dark] .imd-tabs button.on{background:#FDFDFC!important;color:#0A0A0A!important;border-color:#FAFAFA!important}
+html[data-th=dark] .imd .mp-fl input{background:var(--s1)!important}
+html[data-th=dark] .pl2-c{background:var(--s1)!important}
+html[data-th=dark] .pl2-c.dk{background:#FDFDFC!important;color:#0A0A0A!important;border-color:#FAFAFA!important}
+html[data-th=dark] .dk .pl2-b{background:var(--s1)!important}
+html[data-th=dark] .pl2-c>.btn.pl2-w{background:var(--s1)!important}
+html[data-th=dark] .pl2-tr i.y{background:#FDFDFC!important;color:#0A0A0A!important;border-color:#FAFAFA!important}
+html[data-th=dark] .mtabs a.on,html[data-th=dark] .mtabs button.on{background:#FDFDFC!important;color:#0A0A0A!important;border-color:#FAFAFA!important}
+html[data-th=dark] .msh-p{background:var(--s1)!important}
+html[data-th=dark] .msh-s a.on{background:#FDFDFC!important;color:#0A0A0A!important;border-color:#FAFAFA!important}
+html[data-th=dark] .pm-plat button{background:var(--s1)!important}
+html[data-th=dark] .pm-plat button.on{background:#FDFDFC!important;color:#0A0A0A!important;border-color:#FAFAFA!important}
+html[data-th=dark] .pm-flt{background:var(--s1)!important}
+html[data-th=dark] .pm-flt input,html[data-th=dark] .pm-flt select{background:var(--s1)!important}
+html[data-th=dark] .bt-btn{background:#FDFDFC!important;color:#0A0A0A!important;border-color:#FAFAFA!important}
+html[data-th=dark] .bt-tease{background:var(--s1)!important}
+html[data-th=dark] .bt{background:var(--s1)!important}
+html[data-th=dark] .bt-h{background:#FDFDFC!important;color:#0A0A0A!important;border-color:#FAFAFA!important}
+html[data-th=dark] .bt-m.bot>div:first-child{background:var(--s1)!important}
+html[data-th=dark] .bt-m.me>div:first-child{background:#FDFDFC!important;color:#0A0A0A!important;border-color:#FAFAFA!important}
+html[data-th=dark] .bt-go{background:var(--s1)!important}
+html[data-th=dark] .bt-c{background:var(--s1)!important}
+html[data-th=dark] .bt-c button{background:var(--s1)!important}
+html[data-th=dark] .bt-f{background:var(--s1)!important}
+html[data-th=dark] .bt-f button{background:#FDFDFC!important;color:#0A0A0A!important;border-color:#FAFAFA!important}
+html[data-th=dark] .product-photo{background:var(--s1)!important}
+html[data-th=dark] .monitor-row img{background:var(--s1)!important}
+html[data-th=dark] .product-photo,html[data-th=dark] .lc img,html[data-th=dark] .monitor-row img{background:var(--s1)!important}
+html[data-th=dark] .main input.f,html[data-th=dark] .main textarea.f,html[data-th=dark] .main select.f,html[data-th=dark] .lc textarea,html[data-th=dark] .lc input.f,html[data-th=dark] select.f{background:var(--s1)!important}
+html[data-th=dark] .it img{background:var(--s1)!important}
+html[data-th=dark] .pixbox canvas,html[data-th=dark] .pixbox img,html[data-th=dark] .pixbox svg.qr{background:var(--s1)!important}
+html[data-th=dark] .lc img{background:var(--s1)!important}
+html[data-th=dark] .sw button:after{background:var(--s1)!important}
+html[data-th=dark] .vbox{background:#FDFDFC!important;color:#0A0A0A!important;border-color:#FAFAFA!important}
+html[data-th=dark] .vbox video{background:#FDFDFC!important;color:#0A0A0A!important;border-color:#FAFAFA!important}
+html[data-th=dark] .win{background:#FDFDFC!important;color:#0A0A0A!important;border-color:#FAFAFA!important}
+html[data-th=dark] .ph1{background:#FDFDFC!important;color:#0A0A0A!important;border-color:#FAFAFA!important}
+html[data-th=dark] .tabsx button.on:after{background:var(--s1)!important}
+html[data-th=dark] .btn--ghost,html[data-th=dark] .btn.ghost{background:var(--s1)!important}
+html[data-th=dark] .pv-bar a{color:var(--text)!important}
+html[data-th=dark] .stars{color:var(--text)!important}
+html[data-th=dark] .mp-md .mp-x{color:var(--text)!important}
+html[data-th=dark] .mp-md input:not([type=checkbox]){color:var(--text)!important}
+html[data-th=dark] .mp-md input:focus{border-color:var(--line)!important}
+html[data-th=dark] .rt-q:focus{border-color:var(--line)!important}
+html[data-th=dark] .rt-meta b{color:var(--text)!important}
+html[data-th=dark] .nt-b{color:var(--text)!important}
+html[data-th=dark] .ac-form input:focus{border-color:var(--line)!important}
+html[data-th=dark] .cf-me:hover{border-color:var(--line)!important}
+html[data-th=dark] .cf-s input:focus{border-color:var(--line)!important}
+html[data-th=dark] .cf-c:hover{border-color:var(--line)!important}
+html[data-th=dark] .cf-i{color:var(--text)!important}
+html[data-th=dark] .main .cf-c,html[data-th=dark] .main .cf-c:hover,html[data-th=dark] .main .cf-me{color:var(--text)!important}
+html[data-th=dark] .main .cf-c .cf-t b{color:var(--text)!important}
+html[data-th=dark] .main .cf-me b{color:var(--text)!important}
+html[data-th=dark] .ig-sh b{color:var(--text)!important}
+html[data-th=dark] .ip-tabs button.on{color:var(--text)!important;border-color:var(--line)!important}
+html[data-th=dark] .ip-go{color:var(--text)!important}
+html[data-th=dark] .ip-back:hover{color:var(--text)!important}
+html[data-th=dark] .ip-info a{color:var(--text)!important}
+html[data-th=dark] .main .ip-row,html[data-th=dark] .main .ip-mini,html[data-th=dark] .main .ip-row .ip-t b,html[data-th=dark] .main .ip-mini .ip-t b{color:var(--text)!important}
+html[data-th=dark] .main .ip-back:hover{color:var(--text)!important}
+html[data-th=dark] .main .ip-go{color:var(--text)!important}
+html[data-th=dark] .acr-t b{color:var(--text)!important}
+html[data-th=dark] .main .pm-chips button:hover{color:var(--text)!important;border-color:var(--line)!important}
+html[data-th=dark] .main .pm-sort button.on{color:var(--text)!important}
+html[data-th=dark] .main .pm-mg select{color:var(--text)!important}
+html[data-th=dark] .main .pm-sc span{color:var(--text)!important}
+html[data-th=dark] .rf-row input:focus{border-color:var(--line)!important}
+html[data-th=dark] .cc-in input:focus{border-color:var(--line)!important}
+html[data-th=dark] .ig2-code b{color:var(--text)!important}
+html[data-th=dark] .ig2-tabs button.on{color:var(--text)!important}
+html[data-th=dark] .dp-b{color:var(--text)!important}
+html[data-th=dark] .dp-c input{color:var(--text)!important}
+html[data-th=dark] .dp-c input:focus{border-color:var(--line)!important}
+html[data-th=dark] .pm-mgp button.on{color:var(--text)!important}
+html[data-th=dark] .pm-mgc input:focus{border-color:var(--line)!important}
+html[data-th=dark] .imd input:focus{border-color:var(--line)!important}
+html[data-th=dark] .pl2-b{color:var(--text)!important}
+html[data-th=dark] .pl2-c>.btn.pl2-w{color:var(--text)!important}
+html[data-th=dark] .pl2-ih{color:var(--text)!important}
+html[data-th=dark] .pl2-c li span{color:var(--text)!important}
+html[data-th=dark] .pl2-th .me{color:var(--text)!important}
+html[data-th=dark] .pm-flt input:focus,html[data-th=dark] .pm-flt select:focus{border-color:var(--line)!important}
+html[data-th=dark] .bt-go:hover{border-color:var(--line)!important}
+html[data-th=dark] .bt-c button:hover{border-color:var(--line)!important}
+html[data-th=dark] .bt-f input:focus{border-color:var(--line)!important}
+/* ===== Fundos Azul, Aurora e Poente (os mesmos do Stark Checkout) ===== */
+html[data-pbg="azul"]{--pb:radial-gradient(ellipse 15% 13% at 50% 63%, rgba(70,120,255,.55) 0%, transparent 100%), radial-gradient(ellipse 40% 60% at 50% 0%, rgba(255,255,255,.85) 0%, rgba(255,255,255,.5) 38%, rgba(255,255,255,.17) 70%, transparent 100%), linear-gradient(180deg, #FFFFFF 0%, #8FB0FF 24%, #BCD0FF 46%, #7FA3FA 72%, #3556C8 100%)}
+html[data-th=dark][data-pbg="azul"]{--pb:radial-gradient(ellipse 15% 13% at 50% 63%, rgba(47,111,237,.85) 0%, transparent 100%), radial-gradient(ellipse 40% 60% at 50% 0%, rgba(29,29,28,.85) 0%, rgba(29,29,28,.5) 38%, rgba(29,29,28,.17) 70%, transparent 100%), linear-gradient(180deg, #1D1D1C 0%, #2F6FED 24%, #6C9BFF 46%, #3D68DB 72%, #16318F 100%)}
+.ap-sw[data-pbg="azul"]{--pb:radial-gradient(ellipse 15% 13% at 50% 63%, rgba(70,120,255,.55) 0%, transparent 100%), radial-gradient(ellipse 40% 60% at 50% 0%, rgba(255,255,255,.85) 0%, rgba(255,255,255,.5) 38%, rgba(255,255,255,.17) 70%, transparent 100%), linear-gradient(180deg, #FFFFFF 0%, #8FB0FF 24%, #BCD0FF 46%, #7FA3FA 72%, #3556C8 100%)}
+html[data-th=dark] .ap-sw[data-pbg="azul"]{--pb:radial-gradient(ellipse 15% 13% at 50% 63%, rgba(47,111,237,.85) 0%, transparent 100%), radial-gradient(ellipse 40% 60% at 50% 0%, rgba(29,29,28,.85) 0%, rgba(29,29,28,.5) 38%, rgba(29,29,28,.17) 70%, transparent 100%), linear-gradient(180deg, #1D1D1C 0%, #2F6FED 24%, #6C9BFF 46%, #3D68DB 72%, #16318F 100%)}
+html[data-pbg="aurora"]{--pb:radial-gradient(ellipse 15% 13% at 50% 63%, rgba(120,100,240,.5) 0%, transparent 100%), radial-gradient(ellipse 40% 60% at 50% 0%, rgba(255,255,255,.85) 0%, rgba(255,255,255,.5) 38%, rgba(255,255,255,.17) 70%, transparent 100%), linear-gradient(180deg, #FFFFFF 0%, #8F80F5 24%, #A66FF0 42%, #F07CC4 66%, #FFA8D6 100%)}
+html[data-th=dark][data-pbg="aurora"]{--pb:radial-gradient(ellipse 15% 13% at 50% 63%, rgba(91,63,203,.85) 0%, transparent 100%), radial-gradient(ellipse 40% 60% at 50% 0%, rgba(29,29,28,.85) 0%, rgba(29,29,28,.5) 38%, rgba(29,29,28,.17) 70%, transparent 100%), linear-gradient(180deg, #1D1D1C 0%, #5B3FCB 24%, #8B5CF6 42%, #D95BAE 66%, #F08AD0 100%)}
+.ap-sw[data-pbg="aurora"]{--pb:radial-gradient(ellipse 15% 13% at 50% 63%, rgba(120,100,240,.5) 0%, transparent 100%), radial-gradient(ellipse 40% 60% at 50% 0%, rgba(255,255,255,.85) 0%, rgba(255,255,255,.5) 38%, rgba(255,255,255,.17) 70%, transparent 100%), linear-gradient(180deg, #FFFFFF 0%, #8F80F5 24%, #A66FF0 42%, #F07CC4 66%, #FFA8D6 100%)}
+html[data-th=dark] .ap-sw[data-pbg="aurora"]{--pb:radial-gradient(ellipse 15% 13% at 50% 63%, rgba(91,63,203,.85) 0%, transparent 100%), radial-gradient(ellipse 40% 60% at 50% 0%, rgba(29,29,28,.85) 0%, rgba(29,29,28,.5) 38%, rgba(29,29,28,.17) 70%, transparent 100%), linear-gradient(180deg, #1D1D1C 0%, #5B3FCB 24%, #8B5CF6 42%, #D95BAE 66%, #F08AD0 100%)}
+html[data-pbg="poente"]{--pb:radial-gradient(ellipse 15% 13% at 50% 63%, rgba(255,120,80,.5) 0%, transparent 100%), radial-gradient(ellipse 40% 60% at 50% 0%, rgba(255,255,255,.85) 0%, rgba(255,255,255,.5) 38%, rgba(255,255,255,.17) 70%, transparent 100%), linear-gradient(180deg, #FFFFFF 0%, #FF9C7E 24%, #FF8466 46%, #FFA26B 72%, #FFC48F 100%)}
+html[data-th=dark][data-pbg="poente"]{--pb:radial-gradient(ellipse 15% 13% at 50% 63%, rgba(217,80,58,.85) 0%, transparent 100%), radial-gradient(ellipse 40% 60% at 50% 0%, rgba(29,29,28,.85) 0%, rgba(29,29,28,.5) 38%, rgba(29,29,28,.17) 70%, transparent 100%), linear-gradient(180deg, #1D1D1C 0%, #9A3A38 24%, #D9503A 46%, #FF8A5E 72%, #FFB070 100%)}
+.ap-sw[data-pbg="poente"]{--pb:radial-gradient(ellipse 15% 13% at 50% 63%, rgba(255,120,80,.5) 0%, transparent 100%), radial-gradient(ellipse 40% 60% at 50% 0%, rgba(255,255,255,.85) 0%, rgba(255,255,255,.5) 38%, rgba(255,255,255,.17) 70%, transparent 100%), linear-gradient(180deg, #FFFFFF 0%, #FF9C7E 24%, #FF8466 46%, #FFA26B 72%, #FFC48F 100%)}
+html[data-th=dark] .ap-sw[data-pbg="poente"]{--pb:radial-gradient(ellipse 15% 13% at 50% 63%, rgba(217,80,58,.85) 0%, transparent 100%), radial-gradient(ellipse 40% 60% at 50% 0%, rgba(29,29,28,.85) 0%, rgba(29,29,28,.5) 38%, rgba(29,29,28,.17) 70%, transparent 100%), linear-gradient(180deg, #1D1D1C 0%, #9A3A38 24%, #D9503A 46%, #FF8A5E 72%, #FFB070 100%)}
+
+html[data-pbg] body::after{content:"";position:fixed;z-index:0;top:0;right:0;left:0;height:min(560px,70vh);background:var(--pb);pointer-events:none;-webkit-mask-image:linear-gradient(#000 35%,transparent 100%);mask-image:linear-gradient(#000 35%,transparent 100%);opacity:.9;animation:bgin .6s ease backwards}
+@media(min-width:900px){html[data-pbg] body::after{left:220px}}
+html[data-pbg] .side,html[data-pbg] .main{position:relative;z-index:1}
+@keyframes bgin{from{opacity:0}}
+html[data-pbg] body{background:var(--bg)}
+html[data-pbg]:not([data-th=dark]) .main{--text:#0A0A0A}
+/* Aparência (Configurações) */
+.ap{background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:20px;margin:0 0 20px}
+.ap-h b{display:block;font-size:16px;color:var(--text)}.ap-h span{display:block;color:var(--t2);font-size:13.5px;margin-top:4px}
+.ap-l{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--t3);margin:18px 0 8px}
+.ap-m{display:flex;gap:8px;flex-wrap:wrap}
+.ap-m button{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border:1px solid var(--line2);border-radius:10px;background:var(--s1);color:var(--t2);font:500 14px/1 Inter,system-ui,sans-serif;cursor:pointer;transition:border-color .15s,background .15s}
+.ap-m button:hover,.ap-b button:hover{border-color:var(--ink)}
+.ap-m button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);color:var(--text);font-weight:600}
+.ap-b{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.ap-b button{display:flex;flex-direction:column;gap:8px;padding:6px 6px 10px;border:1px solid var(--line2);border-radius:12px;background:var(--s1);color:var(--t2);font:500 13px/1 Inter,system-ui,sans-serif;cursor:pointer;transition:border-color .15s}
+.ap-b button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);color:var(--text);font-weight:600}
+.ap-sw{display:block;height:64px;border-radius:8px;background:var(--pb,var(--soft));border:1px solid var(--line)}
+.ap-sw[data-pbg=x]{background:var(--bg)}
+@media(max-width:560px){.ap-b{grid-template-columns:repeat(2,1fr)}}
+
+/* ===== Escuro: texto, bordas e superfícies cinza ===== */
+html[data-th=dark] .side img,html[data-th=dark] .side .logo{filter:brightness(0) invert(1)!important}
+html[data-th=dark] input,html[data-th=dark] select,html[data-th=dark] textarea{color:var(--text)}
+html[data-th=dark] ::placeholder{color:var(--t3)}
+html[data-th=dark] .bars i.now{background:#FDFDFC!important;color:#0A0A0A!important}
+html[data-th=dark] .bars i.now svg{stroke:#0A0A0A!important}
+html[data-th=dark] .workspace-banner svg{stroke:#0A0A0A!important}
+html[data-th=dark] .btn{background:#FDFDFC!important;color:#0A0A0A!important}
+html[data-th=dark] .btn svg{stroke:#0A0A0A!important}
+html[data-th=dark] .badge.warn{color:var(--t2)!important;background:var(--soft)!important}
+html[data-th=dark] .ftabs button.on{background:#FDFDFC!important;color:#0A0A0A!important}
+html[data-th=dark] .ftabs button.on svg{stroke:#0A0A0A!important}
+html[data-th=dark] .sw button.on{background:#FDFDFC!important;color:#0A0A0A!important}
+html[data-th=dark] .sw button.on svg{stroke:#0A0A0A!important}
+html[data-th=dark] .toast svg{stroke:#0A0A0A!important}
+html[data-th=dark] .tl .tp.on i{background:#FDFDFC!important;color:#0A0A0A!important}
+html[data-th=dark] .tl .tp.on i svg{stroke:#0A0A0A!important}
+html[data-th=dark] .integ .lg svg{stroke:#0A0A0A!important}
+html[data-th=dark] .pv-bar svg{stroke:#0A0A0A!important}
+html[data-th=dark] .pv-bar a{color:var(--text)!important}
+html[data-th=dark] .pv-bar a:hover{background:var(--soft)!important}
+html[data-th=dark] .side .acct i{background:#FDFDFC!important;color:#0A0A0A!important}
+html[data-th=dark] .side .acct i svg{stroke:#0A0A0A!important}
+html[data-th=dark] .ac-head i{background:#FDFDFC!important;color:#0A0A0A!important}
+html[data-th=dark] .ac-head i svg{stroke:#0A0A0A!important}
+html[data-th=dark] .pm-sort button.on{background:#FDFDFC!important;color:#0A0A0A!important}
+html[data-th=dark] .pm-sort button.on svg{stroke:#0A0A0A!important}
+html[data-th=dark] .pm-tag.ph{background:#FDFDFC!important;color:#0A0A0A!important}
+html[data-th=dark] .pm-tag.ph svg{stroke:#0A0A0A!important}
+html[data-th=dark] .pm-meter{background:var(--soft)!important}
+html[data-th=dark] .pm-meter i{background:#FDFDFC!important;color:#0A0A0A!important}
+html[data-th=dark] .pm-meter i svg{stroke:#0A0A0A!important}
+html[data-th=dark] .sd-conn{background:var(--soft)!important}
+html[data-th=dark] .sd-k small.up{color:var(--t2)!important}
+html[data-th=dark] .sd-k small.dn{color:var(--t2)!important}
+html[data-th=dark] .sd-op a:hover{color:var(--t2)!important}
+html[data-th=dark] .sd-list li+li{border-color:var(--line)!important}
+html[data-th=dark] .mp-f button.on{background:#FDFDFC!important;color:#0A0A0A!important}
+html[data-th=dark] .mp-f button.on svg{stroke:#0A0A0A!important}
+html[data-th=dark] .av-sum>div{border-color:var(--line)!important}
+html[data-th=dark] .av-sum span{color:var(--t2)!important}
+html[data-th=dark] .stars{color:var(--text)!important}
+html[data-th=dark] .sd2-m{color:var(--t2)!important}
+html[data-th=dark] .mp-hd{border-color:var(--line)!important}
+html[data-th=dark] .mp-hd .mp-s{color:var(--t2)!important}
+html[data-th=dark] .mp-md .mp-x{color:var(--text)!important;border-color:var(--line)!important}
+html[data-th=dark] .mp-md .mp-x:hover{background:var(--soft)!important}
+html[data-th=dark] .mp-bd{background:var(--soft)!important}
+html[data-th=dark] .mp-md section.mp-o{border-color:var(--line)!important}
+html[data-th=dark] .mp-oh p{color:var(--t2)!important}
+html[data-th=dark] .mp-n svg{stroke:#0A0A0A!important}
+html[data-th=dark] .mp-md input:not([type=checkbox]){color:var(--text)!important;border-color:var(--line)!important}
+html[data-th=dark] .mp-fl{color:var(--t2)!important}
+html[data-th=dark] .mp-ck{color:var(--t2)!important}
+html[data-th=dark] .mp-md small{color:var(--t2)!important}
+html[data-th=dark] .rt-q{border-color:var(--line)!important}
+html[data-th=dark] .rt-hd{color:var(--t2)!important;background:var(--soft)!important;border-color:var(--line)!important}
+html[data-th=dark] .rt-id{color:var(--t2)!important}
+html[data-th=dark] .rt-img{background:var(--soft)!important;border-color:var(--line)!important}
+html[data-th=dark] .rt-p{color:var(--t2)!important}
+html[data-th=dark] .rt-tot small{color:var(--t2)!important}
+html[data-th=dark] .rt-meta{color:var(--t2)!important}
+html[data-th=dark] .rt-meta b{color:var(--text)!important}
+html[data-th=dark] .rt-trk{border-color:var(--line)!important}
+html[data-th=dark] .rt-code{background:var(--soft)!important}
+html[data-th=dark] .rt-e.on i svg{stroke:#0A0A0A!important}
+html[data-th=dark] .rt-e span{color:var(--t2)!important}
+html[data-th=dark] .rt-dt{border-color:var(--line)!important}
+html[data-th=dark] .nt-b{color:var(--text)!important;border-color:var(--line)!important}
+html[data-th=dark] .nt-b:hover{background:var(--soft)!important}
+html[data-th=dark] .nt-p{border-color:var(--line)!important}
+html[data-th=dark] .nt-h{border-color:var(--line)!important}
+html[data-th=dark] .nt-h button{color:var(--t2)!important}
+html[data-th=dark] .nt-e{color:var(--t2)!important}
+html[data-th=dark] .nt-i:hover{background:var(--soft)!important}
+html[data-th=dark] .nt-i.un{background:var(--soft)!important}
+html[data-th=dark] .nt-i span{color:var(--t2)!important}
+html[data-th=dark] .ac-g{color:var(--t2)!important}
+html[data-th=dark] .ac-f{border-color:var(--line)!important}
+html[data-th=dark] .ac-form label{color:var(--t2)!important}
+html[data-th=dark] .ac-form input{border-color:var(--line)!important}
+html[data-th=dark] .ac-sw.on svg{stroke:#0A0A0A!important}
+html[data-th=dark] .cf-me{border-color:var(--line)!important}
+html[data-th=dark] .cf-me i svg{stroke:#0A0A0A!important}
+html[data-th=dark] .cf-me small{color:var(--t2)!important}
+html[data-th=dark] .cf-s input{border-color:var(--line)!important}
+html[data-th=dark] .cf-g h2{color:var(--t2)!important}
+html[data-th=dark] .cf-c{border-color:var(--line)!important}
+html[data-th=dark] .cf-i{color:var(--text)!important;background:var(--soft)!important}
+html[data-th=dark] .cf-c:hover .cf-i svg{stroke:#0A0A0A!important}
+html[data-th=dark] .cf-t small{color:var(--t2)!important}
+html[data-th=dark] .cf-none{color:var(--t2)!important}
+html[data-th=dark] .main .cf-c,html[data-th=dark] .main .cf-c:hover,html[data-th=dark] .main .cf-me{color:var(--text)!important}
+html[data-th=dark] .main .cf-t small,html[data-th=dark] .main .cf-me small{color:var(--t2)!important}
+html[data-th=dark] .main .cf-c .cf-t b{color:var(--text)!important}
+html[data-th=dark] .main .cf-me b{color:var(--text)!important}
+html[data-th=dark] .ig-hero{border-color:var(--line)!important}
+html[data-th=dark] .ig-rate svg{stroke:#0A0A0A!important}
+html[data-th=dark] .ig-row input{background:var(--soft)!important;border-color:var(--line)!important}
+html[data-th=dark] .ig-sh{color:var(--t2)!important}
+html[data-th=dark] .ig-sh b{color:var(--text)!important}
+html[data-th=dark] .ig-st>div{border-color:var(--line)!important}
+html[data-th=dark] .ig-st span{color:var(--t2)!important}
+html[data-th=dark] .ig-steps>div{border-color:var(--line)!important}
+html[data-th=dark] .ig-steps i svg{stroke:#0A0A0A!important}
+html[data-th=dark] .ig-steps span{color:var(--t2)!important}
+html[data-th=dark] .btn.btn-ml,html[data-th=dark] .main .btn.btn-ml{color:var(--t2)!important}
+html[data-th=dark] .btn.btn-ml:hover{color:var(--t2)!important}
+html[data-th=dark] .ip-tabs{border-color:var(--line)!important}
+html[data-th=dark] .ip-tabs button{color:var(--t2)!important}
+html[data-th=dark] .ip-tabs button.on{color:var(--text)!important}
+html[data-th=dark] .ip-card{border-color:var(--line)!important}
+html[data-th=dark] .ip-row:hover{background:var(--soft)!important}
+html[data-th=dark] .ip-t small{color:var(--t2)!important}
+html[data-th=dark] .ip-st{color:var(--t2)!important}
+html[data-th=dark] .ip-go{color:var(--text)!important}
+html[data-th=dark] .ip-none p{color:var(--t2)!important}
+html[data-th=dark] .ip-col{border-color:var(--line)!important}
+html[data-th=dark] .ip-col h3{color:var(--t2)!important}
+html[data-th=dark] .ip-back{color:var(--t2)!important}
+html[data-th=dark] .ip-back:hover{color:var(--text)!important}
+html[data-th=dark] .ip-kbb{border-color:var(--line)!important}
+html[data-th=dark] .ip-kbb:hover{background:var(--soft)!important}
+html[data-th=dark] .ip-km{border-color:var(--line)!important}
+html[data-th=dark] .ip-km button{color:var(--t2)!important}
+html[data-th=dark] .ip-km button:hover{background:var(--soft)!important}
+html[data-th=dark] .ip-kv>div{border-color:var(--line)!important}
+html[data-th=dark] .ip-kv dt{color:var(--t2)!important}
+html[data-th=dark] .ip-p{color:var(--t2)!important}
+html[data-th=dark] .ip-soon{background:var(--soft)!important;border-color:var(--line)!important}
+html[data-th=dark] .ip-sb{background:var(--soft)!important}
+html[data-th=dark] .ip-ol li{color:var(--t2)!important}
+html[data-th=dark] .ip-ol i svg{stroke:#0A0A0A!important}
+html[data-th=dark] .ip-empty{color:var(--t2)!important;border-color:var(--line)!important}
+html[data-th=dark] .ip-info{border-color:var(--line)!important}
+html[data-th=dark] .ip-info dd{color:var(--t2)!important}
+html[data-th=dark] .ip-info a{color:var(--text)!important}
+html[data-th=dark] .ip-perm button span:last-child{color:var(--t2)!important}
+html[data-th=dark] .ip-perm p{color:var(--t2)!important}
+html[data-th=dark] .main .ip-row,html[data-th=dark] .main .ip-mini,html[data-th=dark] .main .ip-row .ip-t b,html[data-th=dark] .main .ip-mini .ip-t b{color:var(--text)!important}
+html[data-th=dark] .main .ip-back{color:var(--t2)!important}
+html[data-th=dark] .main .ip-back:hover{color:var(--text)!important}
+html[data-th=dark] .main .ip-go{color:var(--text)!important}
+html[data-th=dark] .acr{border-color:var(--line)!important}
+html[data-th=dark] .acr-i svg{stroke:#0A0A0A!important}
+html[data-th=dark] .acr-t b{color:var(--text)!important}
+html[data-th=dark] .acr-t small{color:var(--t2)!important}
+html[data-th=dark] .rf-x{color:var(--t2)!important}
+html[data-th=dark] .rf-x:hover{background:var(--soft)!important}
+html[data-th=dark] .rf-ic svg{stroke:#0A0A0A!important}
+html[data-th=dark] .rf-box>p{color:var(--t2)!important}
+html[data-th=dark] .rf-st div{background:var(--soft)!important;border-color:var(--line)!important}
+html[data-th=dark] .rf-st span{color:var(--t2)!important}
+html[data-th=dark] .rf-ld{color:var(--t2)!important}
+html[data-th=dark] .main .pm-chips button{color:var(--t2)!important;border-color:var(--line)!important}
+html[data-th=dark] .main .pm-chips button:hover{color:var(--text)!important}
+html[data-th=dark] .main .pm-bar{border-color:var(--line)!important}
+html[data-th=dark] .main .pm-sort{background:var(--soft)!important}
+html[data-th=dark] .main .pm-sort button{color:var(--t2)!important}
+html[data-th=dark] .main .pm-sort button.on{color:var(--text)!important}
+html[data-th=dark] .main .pm-mg{color:var(--t2)!important}
+html[data-th=dark] .main .pm-mg select{color:var(--text)!important;border-color:var(--line)!important}
+html[data-th=dark] .main .pm-sups{border-color:var(--line)!important}
+html[data-th=dark] .main .pm-sc{border-color:var(--line)!important}
+html[data-th=dark] .main .pm-sc span{color:var(--text)!important}
+html[data-th=dark] .main .pm-grid>.empty{color:var(--t2)!important;border-color:var(--line)!important}
+html[data-th=dark] .main .pm-grid>.empty.error{color:var(--t2)!important;background:var(--soft)!important}
+html[data-th=dark] .main .pm-card{border-color:var(--line)!important}
+html[data-th=dark] .main .pm-calc{background:var(--soft)!important}
+html[data-th=dark] .main .pm-sup span{color:var(--t2)!important}
+html[data-th=dark] body.pv::before{background:var(--soft)!important}
+html[data-th=dark] .rf-top svg{stroke:#0A0A0A!important}
+html[data-th=dark] .rf-box .rf-bd>p{color:var(--t2)!important}
+html[data-th=dark] .rf-row input{background:var(--soft)!important;border-color:var(--line)!important}
+html[data-th=dark] .rf-er{color:var(--t2)!important}
+html[data-th=dark] .side a.on svg,html[data-th=dark] .side .grp a.on svg{stroke:#0A0A0A!important}
+html[data-th=dark] .side a.on:hover svg{stroke:#0A0A0A!important}
+html[data-th=dark] .side a:not(.on):not(.acct):hover{background:var(--soft)!important}
+html[data-th=dark] #tabs a.on svg{stroke:#0A0A0A!important}
+html[data-th=dark] .cc-kpis div{border-color:var(--line)!important}
+html[data-th=dark] .cc-kpis span{color:var(--t2)!important}
+html[data-th=dark] .cc-kpis .bad b{color:var(--t2)!important}
+html[data-th=dark] .cc-card{border-color:var(--line)!important}
+html[data-th=dark] .cc-card header p{color:var(--t2)!important}
+html[data-th=dark] .cc-set label>span,html[data-th=dark] .cc-sim label>span{color:var(--t2)!important}
+html[data-th=dark] .cc-in input{border-color:var(--line)!important}
+html[data-th=dark] .cc-th{color:var(--t2)!important;background:var(--soft)!important}
+html[data-th=dark] .cc-row:hover{background:var(--soft)!important}
+html[data-th=dark] .cc-p img,html[data-th=dark] .cc-ph{border-color:var(--line)!important}
+html[data-th=dark] .cc-pf.bad b{color:var(--t2)!important}
+html[data-th=dark] .cc-pf.ok b{color:var(--t2)!important}
+html[data-th=dark] .cc-pf.warn b{color:var(--t2)!important}
+html[data-th=dark] .cc-bd{background:var(--soft)!important}
+html[data-th=dark] .cc-bd.ok{color:var(--t2)!important;background:var(--soft)!important}
+html[data-th=dark] .cc-bd.warn{color:var(--t2)!important;background:var(--soft)!important}
+html[data-th=dark] .cc-bd.bad{color:var(--t2)!important;background:var(--soft)!important}
+html[data-th=dark] .cc-empty p{color:var(--t2)!important}
+html[data-th=dark] #cx svg{stroke:#0A0A0A!important}
+html[data-th=dark] .ig2-code{color:var(--t2)!important}
+html[data-th=dark] .ig2-code b{color:var(--text)!important}
+html[data-th=dark] .ig2-steps i svg{stroke:#0A0A0A!important}
+html[data-th=dark] .ig2-steps span{color:var(--t2)!important}
+html[data-th=dark] .ig2-kpis span{color:var(--t2)!important}
+html[data-th=dark] .ig2-bh span{color:var(--t2)!important}
+html[data-th=dark] .ig2-bal>.btn[disabled]{background:var(--soft)!important;border-color:var(--line)!important}
+html[data-th=dark] .ig2-pix label{color:var(--t2)!important}
+html[data-th=dark] .ig2-tabs{background:var(--soft)!important}
+html[data-th=dark] .ig2-tabs button{color:var(--t2)!important}
+html[data-th=dark] .ig2-tabs button.on{color:var(--text)!important}
+html[data-th=dark] .dp-b{color:var(--text)!important;border-color:var(--line)!important}
+html[data-th=dark] .dp-b:hover{background:var(--soft)!important}
+html[data-th=dark] .dp-b svg{color:var(--t2)!important}
+html[data-th=dark] .dp-p{border-color:var(--line)!important}
+html[data-th=dark] .dp-ps button{color:var(--t2)!important;border-color:var(--line)!important}
+html[data-th=dark] .dp-ps button:hover{background:var(--soft)!important}
+html[data-th=dark] .dp-ps button.on svg{stroke:#0A0A0A!important}
+html[data-th=dark] .dp-c label{color:var(--t2)!important}
+html[data-th=dark] .dp-c input{color:var(--text)!important;border-color:var(--line)!important}
+html[data-th=dark] .pm-mgl{color:var(--t2)!important}
+html[data-th=dark] .pm-mgp{background:var(--soft)!important}
+html[data-th=dark] .pm-mgp button{color:var(--t2)!important}
+html[data-th=dark] .pm-mgp button.on{color:var(--text)!important}
+html[data-th=dark] .pm-mgc input{border-color:var(--line)!important}
+html[data-th=dark] .imd-hd p{color:var(--t2)!important}
+html[data-th=dark] .imd-tabs button{color:var(--t2)!important;border-color:var(--line)!important}
+html[data-th=dark] .imd-tabs button:hover{background:var(--soft)!important}
+html[data-th=dark] .imd-tabs button.on svg{stroke:#0A0A0A!important}
+html[data-th=dark] .imd-p>p{color:var(--t2)!important}
+html[data-th=dark] .imd .mp-i input{border-color:var(--line)!important}
+html[data-th=dark] .imd .mp-fl{color:var(--t2)!important}
+html[data-th=dark] .imd .mp-fl input{border-color:var(--line)!important}
+html[data-th=dark] .imd .mp-ck{color:var(--t2)!important}
+html[data-th=dark] .imd small{color:var(--t2)!important}
+html[data-th=dark] .pl2-c{border-color:var(--line)!important}
+html[data-th=dark] .pl2-c.dk svg{stroke:#0A0A0A!important}
+html[data-th=dark] .pl2-b{color:var(--text)!important;background:var(--soft)!important}
+html[data-th=dark] .pl2-for{color:var(--t2)!important}
+html[data-th=dark] .pl2-ld{color:var(--t2)!important}
+html[data-th=dark] .pl2-c>.btn.pl2-w{color:var(--text)!important}
+html[data-th=dark] .pl2-ih{color:var(--text)!important;border-color:var(--line)!important}
+html[data-th=dark] .pl2-c li{color:var(--t2)!important}
+html[data-th=dark] .pl2-c li span{color:var(--text)!important;background:var(--soft)!important}
+html[data-th=dark] .pl2-th{color:var(--t2)!important;background:var(--soft)!important}
+html[data-th=dark] .pl2-th .me{color:var(--text)!important}
+html[data-th=dark] .pl2-tr i.y svg{stroke:#0A0A0A!important}
+html[data-th=dark] .mtabs a.on svg,html[data-th=dark] .mtabs button.on svg{stroke:#0A0A0A!important}
+html[data-th=dark] .msh-s a.on svg{stroke:#0A0A0A!important}
+html[data-th=dark] .pm-plat button.on svg{stroke:#0A0A0A!important}
+html[data-th=dark] .bt-btn svg{stroke:#0A0A0A!important}
+html[data-th=dark] .bt-h svg{stroke:#0A0A0A!important}
+html[data-th=dark] .bt-b{background:var(--soft)!important}
+html[data-th=dark] .bt-m.me>div:first-child svg{stroke:#0A0A0A!important}
+html[data-th=dark] .bt-f button svg{stroke:#0A0A0A!important}
+html[data-th=dark] .workspace-banner{background:var(--soft)!important}
+html[data-th=dark] .calc-result{background:var(--soft)!important}
+html[data-th=dark] .badge{background:var(--soft)!important}
+html[data-th=dark] .badge.ok{background:var(--soft)!important}
+html[data-th=dark] .th{background:var(--soft)!important}
+html[data-th=dark] .bt-btn svg{stroke:#0A0A0A}html[data-th=dark] .bt-h{background:var(--soft);color:var(--text)}html[data-th=dark] .bt-av{background:rgba(255,255,255,.1)}html[data-th=dark] .bt-av svg,html[data-th=dark] .bt-x{stroke:#fff;color:#fff}html[data-th=dark] .bt-m.me>div:first-child,html[data-th=dark] .bt-f button{background:#FAFAFA;color:#0A0A0A}html[data-th=dark] .bt-b{background:var(--bg)}html[data-th=dark] .bt-m.bot>div:first-child,html[data-th=dark] .bt,html[data-th=dark] .bt-c,html[data-th=dark] .bt-f,html[data-th=dark] .bt-go,html[data-th=dark] .bt-tease{background:var(--s1)!important;color:var(--text)!important}html[data-th=dark] .bt-go.wa{background:#25D366!important;color:#fff!important}
+html[data-th=dark] .side .acw{background:var(--side,#101012)}html[data-th=dark] .side .acw .acct i{background:#FAFAFA;color:#0A0A0A}html[data-th=dark] .side .acw .acct::after{border-color:var(--side,#101012)}
+html[data-th=dark] .am-p,html[data-th=dark] .am-sub{background:var(--s1)!important}html[data-th=dark] .am-h i{background:#FAFAFA;color:#0A0A0A}
+
+/* Escuro no padrão Stark: superfícies #222221, bordas finas #353533, texto branco 600 */
+html[data-th=dark] body{background:#1D1D1C}
+html[data-th=dark] .side,html[data-th=dark] .side .acw{background:#1D1D1C!important;border-color:#2A2A29}
+html[data-th=dark] .main h1,html[data-th=dark] .main h2,html[data-th=dark] .main h3,html[data-th=dark] .main b{color:#FDFDFC}
+html[data-th=dark] .side a{color:#B5B5B0;font-weight:600}html[data-th=dark] .side a:hover{background:#2A2A29!important;color:#FDFDFC}
+html[data-th=dark] .side a.on{background:#2D2D2B!important;color:#FDFDFC!important;border:0!important}html[data-th=dark] .side a.on svg{stroke:#FDFDFC!important}
+html[data-th=dark] .am-p,html[data-th=dark] .am-sub{background:#242423!important;border-color:#353533;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+html[data-th=dark] .am-i,html[data-th=dark] .am-h{color:#FDFDFC;font-weight:600}html[data-th=dark] .am-h:hover,html[data-th=dark] .am-i:hover,html[data-th=dark] .am-i.on{background:#2F2F2D}
+html[data-th=dark] .am-s{background:#353533}html[data-th=dark] .am-l,html[data-th=dark] .am-h small,html[data-th=dark] .am-ac small{color:#8C8C87}
+html[data-th=dark] .am-ac i{background:#2F6B2A;color:#fff}html[data-th=dark] .am-h i{background:#2F6B2A;color:#fff}
+html[data-th=dark] .am-bg button.on{border-color:#FDFDFC}
+html[data-th=dark] .lc,html[data-th=dark] .kc,html[data-th=dark] .pm-card,html[data-th=dark] .ap,html[data-th=dark] .cf-c,html[data-th=dark] .ac-card{background:#222221!important;border-color:#353533!important}
+html[data-th=dark] .btn:not(.btn--ghost){background:#FDFDFC!important;color:#1D1D1C!important}
+html[data-th=dark] .btn--ghost{background:#2D2D2B!important;color:#FDFDFC!important;border-color:#353533!important}
+html[data-th=dark] input,html[data-th=dark] select,html[data-th=dark] textarea{background:#222221!important;border-color:#353533!important;color:#FDFDFC}
+html[data-th=dark] .pl2-cy button.on{background:#3A3A38!important;color:#FDFDFC!important}html[data-th=dark] .pl2-cy em{background:#FDFDFC;color:#1D1D1C}
+html[data-th=dark] .side .sn a.on,html[data-th=dark] .side nav a.on,html[data-th=dark] #side a.on{background:#2D2D2B!important;color:#FDFDFC!important}html[data-th=dark] .side a.on svg{stroke:#FDFDFC!important}
+html[data-th=dark] .ap2-top,html[data-th=dark] .ap2-box{background:#222221!important;border-color:#353533!important}html[data-th=dark] .ap2-chip{background:#2D2D2B;border-color:#454542;color:#FDFDFC}html[data-th=dark] .ap2-st.on{background:#14351f;color:#86efac}html[data-th=dark] .ap2-st.soon{background:#3a2f12;color:#fcd34d}
+/* Bordas discretas, sem sombras nem efeitos pesados */
+html[data-th=dark] .main *,html[data-th=dark] .side *{box-shadow:none!important}
+html[data-th=dark] .lc,html[data-th=dark] .kc,html[data-th=dark] .pm-card,html[data-th=dark] .ap,html[data-th=dark] .cf-c,html[data-th=dark] .ac-card,html[data-th=dark] .ap2-top,html[data-th=dark] .ap2-box,html[data-th=dark] .cc-card,html[data-th=dark] section,html[data-th=dark] .pl2-c{border-color:#2F2F2D!important}
+html[data-th=dark] input,html[data-th=dark] select,html[data-th=dark] textarea,html[data-th=dark] .btn--ghost{border-color:#3A3A38!important}
+html[data-th=dark] .am-p,html[data-th=dark] .am-sub{border-color:#353533!important}
+html[data-th=dark] .btn-ml,html[data-th=dark] .btn-ml *{color:#1a1a1a!important}html[data-th=dark] .btn-ml{background:#FFE600!important}
+html[data-th=dark] .ap2-empty{background:#222221!important;border-color:#2F2F2D!important}html[data-th=dark] .ap2-iso{--soft:#2D2D2B;--s1:#222221}
+html[data-th=dark] .main a.btn.btn-ml,html[data-th=dark] .main a.btn.btn-ml *,html[data-th=dark] .main .btn-ml:not(.x){color:#1a1a1a!important;-webkit-text-fill-color:#1a1a1a}

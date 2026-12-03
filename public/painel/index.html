@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Painel · Stark Drop</title><meta name="theme-color" content="#FAFAFA"><link rel="icon" href="/favicon.png">
+<title>Painel · Stark Drop</title><meta name="theme-color" content="#FAFAFA"><script src="/painel/theme.js"></script><link rel="icon" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="/guard.js"></script>
@@ -9,7 +9,8 @@
 <link rel="stylesheet" href="/painel/operations.css">
 <link rel="stylesheet" href="/painel/theme.css">
 <link rel="stylesheet" href="/stripe-ui.css?v=1">
-<link rel="stylesheet" href="/painel/mono.css?v=1">
+<link rel="stylesheet" href="/painel/mono.css?v=2">
+<link rel="stylesheet" href="/painel/dark.css?v=2">
 <style>
 body{font-family:Inter,"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif}
 .pv-bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;position:sticky;top:0;z-index:30;padding:12px max(16px,env(safe-area-inset-left)) 12px max(16px,env(safe-area-inset-left));color:#fff;font-size:14px;line-height:1.4}
@@ -26,9 +27,10 @@ body{font-family:Inter,"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-ser
 </div>
 <nav class="mtabs" id="tabs" aria-label="Áreas"></nav>
 <div class="nt" id="nt"><button type="button" class="nt-b" id="ntb" aria-label="Notificações" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 1112 0c0 5 2 6 2 7H4c0-1 2-2 2-7zM10 20a2 2 0 004 0"/></svg><span class="nt-n" id="ntn" hidden>0</span></button><div class="nt-p" id="ntp" role="dialog" aria-label="Notificações" hidden><div class="nt-h"><b>Notificações</b><button type="button" id="ntr">Marcar como lidas</button></div><div class="nt-l" id="ntl"><div class="nt-e">Carregando...</div></div></div></div>
-<div class="wa-fab" id="wa"><div class="wa-pop" role="dialog" aria-label="Falar no WhatsApp"><button class="wa-x" type="button" aria-label="Fechar">×</button><b>Dúvidas? Fale com a Stark</b><p>Chame no WhatsApp e a gente te ajuda a configurar sua operação.</p><a href="https://wa.me/5511918270427?text=Ol%C3%A1!%20Tenho%20uma%20d%C3%BAvida%20sobre%20a%20Stark." target="_blank" rel="noopener">Chamar no WhatsApp</a></div><button class="wa-btn" type="button" aria-label="Abrir conversa no WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.8 2 6.8L3 29l6.6-2c1.9 1 4 1.6 6.4 1.6 7.200 0 13-5.700 13-12.800S23.200 3 16 3zm0 23.300c-2.100 0-4.100-.6-5.800-1.700l-.4-.2-3.900 1.200 1.200-3.800-.3-.4a10.200 10.200 0 0 1-1.600-5.500C5.200 10 10 5.400 16 5.400s10.800 4.600 10.800 10.400S22 26.300 16 26.300zm5.900-7.700c-.3-.2-1.900-.9-2.200-1s-.5-.2-.7.200-.8 1-1 1.200-.4.200-.7.100a8.700 8.700 0 0 1-4.300-3.700c-.3-.6.300-.5.900-1.700.1-.2 0-.4 0-.5l-1-2.300c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.100-.9.400s-1.200 1.100-1.200 2.800 1.200 3.200 1.400 3.500 2.400 3.700 5.800 5.100c2.100.9 2.900.9 4 .8.600-.1 1.900-.8 2.200-1.500s.3-1.400.2-1.500-.3-.2-.6-.4z"/></svg></button></div>
+<div class="wa-fab" id="wa"></div>
 <div class="toast" id="toast" role="status"></div>
 <script src="/painel/features.js"></script>
+<script src="/painel/bot.js?v=2" defer></script>
 <script>
 (function(){
  var $=function(s){return document.querySelector(s)};
@@ -62,8 +64,55 @@ function _api(p,b,m){var o={};if(b!==undefined||m){o.method=m||'POST';o.headers=
   var by={};AREAS.forEach(function(a){by[a[0]]=a});
   var acc=me&&me.account;
   $('#side').innerHTML='<img src="/stark-logo.png" alt="Stark"><nav class="sn" aria-label="Áreas">'+GROUPS.map(function(g){return '<div class="grp"><span>'+g[0]+'</span>'+g[1].map(function(k){var a=by[k];return '<a href="#'+a[0]+'" class="'+(a[0]===cur?'on':'')+'">'+svg(a[2])+a[1]+'</a>'}).join('')+'</div>'}).join('')+'</nav>'+(acc?'<div class="acw"><div class="acr" id="acr" role="button" tabindex="0"><span class="acr-i">'+svg('gift')+'</span><span class="acr-t"><b>Indique e ganhe</b><small>50% de comissão por assinante. Toque para ver seu link.</small></span></div><a class="acct" href="#conta"><i>'+esc(ini(acc.name||acc.email))+'</i><span><b>'+esc(acc.name||'Minha conta')+'</b><small>'+esc(acc.email||'')+'</small></span></a></div>':'');
+  var acw=document.querySelector('.acw');
+  if(acw&&window.starkTheme){
+   var ic=function(d){return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>'};
+   var P={user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',gift:'<path d="M20 12v9H4v-9M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 110-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 100-5C13 2 12 7 12 7z"/>',half:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 010 18z" fill="currentColor"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .7-1.5 1.2-1.5 2.5M12 17h.01"/>',card:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>',out:'<path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/>',sys:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',moon:'<path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/>',chev:'<path d="M9 6l6 6-6 6"/>'};
+   var oldm=document.querySelector('.am');if(oldm)oldm.remove();var mn=document.createElement('div');mn.className='am';mn.hidden=true;
+   function accs(){var l=[];try{l=JSON.parse(localStorage.getItem('stark-accs')||'[]')}catch(e){}
+    if(acc.email&&!l.some(function(a){return a.email===acc.email})){l.push({name:acc.name||'',email:acc.email});try{localStorage.setItem('stark-accs',JSON.stringify(l.slice(-5)))}catch(e){}}
+    return l}
+   function bye(){return api('/api/logout',{}).catch(function(){})}
+   function draw(){
+    var t=window.starkTheme.read(),mode=t.mode||'light',bg=t.bg||'none',ck='<svg class="am-ck" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+    mn.innerHTML='<div class="am-p" role="menu"><button type="button" class="am-h am-hb" aria-haspopup="true"><i>'+esc(ini(acc.name||acc.email))+'</i><span><b>'+esc(acc.name||'Minha conta')+'</b><small>'+esc(acc.email||'')+'</small></span>'+ic(P.chev)+'</button>'
+     +'<div class="am-s"></div><a class="am-i" href="#conta" role="menuitem">'+ic(P.user)+'Minha conta</a><a class="am-i" href="#configuracoes" role="menuitem">'+ic(P.gear)+'Configurações</a><a class="am-i" href="#indique" role="menuitem">'+ic(P.gift)+'Indique e ganhe</a>'
+     +'<button type="button" class="am-i am-ap'+(mn.classList.contains('sub')?' on':'')+'" aria-haspopup="true">'+ic(P.half)+'Aparência'+ic(P.chev)+'</button>'
+     +'<a class="am-i" href="#planos" role="menuitem">'+ic(P.card)+'Planos</a><a class="am-i" target="_blank" rel="noopener" href="https://wa.me/5511918270427?text=Ol%C3%A1!%20Preciso%20de%20ajuda%20com%20a%20Stark." role="menuitem">'+ic(P.help)+'Suporte</a>'
+     +'<div class="am-s"></div><button type="button" class="am-i" id="am-out" role="menuitem">'+ic(P.out)+'Sair</button>'
+     +'<div class="am-sub am-acs" role="menu"><div class="am-l">Contas neste aparelho</div>'+accs().map(function(a){var cur=a.email===acc.email;return '<button type="button" class="am-i am-ac" data-ac="'+esc(a.email)+'"><i>'+esc(ini(a.name||a.email))+'</i><span><b>'+esc(a.name||'Conta')+'</b><small>'+esc(a.email)+'</small></span>'+(cur?ck:'')+'</button>'}).join('')+'<div class="am-s"></div><button type="button" class="am-i" id="am-add">'+ic('<path d="M12 5v14M5 12h14"/>')+'Adicionar outra conta</button></div>'
+     +'<div class="am-sub am-ths" role="menu"><div class="am-l">Tema</div>'+[['auto','Sistema',P.sys],['light','Claro',P.sun],['dark','Escuro',P.moon]].map(function(m){return '<button type="button" class="am-i" data-m="'+m[0]+'">'+ic(m[2])+m[1]+(m[0]===mode?ck:'')+'</button>'}).join('')+'<div class="am-s"></div><div class="am-l">Fundo do painel</div><div class="am-bg">'+['none','azul','aurora','poente'].map(function(b){return '<button type="button" data-b="'+b+'" class="'+(b===bg?'on':'')+'" aria-label="Fundo '+b+'"><i class="ap-sw" data-pbg="'+(b==='none'?'x':b)+'"></i></button>'}).join('')+'</div></div></div>';
+   }
+   document.body.appendChild(mn);
+   function open(v){if(v){draw();var r=acw.querySelector('.acct').getBoundingClientRect();mn.style.left=Math.max(8,r.left-4)+'px';mn.style.bottom=(innerHeight-r.top+8)+'px';mn.hidden=false;requestAnimationFrame(function(){mn.classList.add('in')});acw.classList.add('mo')}else{mn.classList.remove('in','sub','acs');acw.classList.remove('mo');setTimeout(function(){if(!mn.classList.contains('in'))mn.hidden=true},180)}}
+   acw.querySelector('.acct').onclick=function(e){e.preventDefault();open(mn.hidden||!mn.classList.contains('in'))};
+   mn.onclick=function(e){
+    var t=e.target;
+    e.stopPropagation();
+    if(t.closest('.am-hb')){mn.classList.remove('sub');mn.classList.toggle('acs');return}
+    if(t.closest('#am-add')){bye().then(function(){location.href='/entrar/'});return}
+    if(t.closest('[data-ac]')){var em=t.closest('[data-ac]').dataset.ac;if(em===acc.email){open(false)}else bye().then(function(){location.href='/entrar/?email='+encodeURIComponent(em)});return}
+    if(t.closest('.am-ap')){mn.classList.remove('acs');mn.classList.toggle('sub');return}
+    var m=t.closest('[data-m]'),b=t.closest('[data-b]');
+    if(m){window.starkTheme.set({mode:m.dataset.m});var s=mn.classList.contains('sub');draw();if(s)mn.classList.add('sub');return}
+    if(b){window.starkTheme.set({bg:b.dataset.b});draw();mn.classList.add('sub');return}
+    if(t.closest('#am-out')){api('/api/logout',{}).then(function(){location.href='/'}).catch(function(){location.href='/'});return}
+    if(t.closest('a'))open(false)};
+   document.addEventListener('click',function(e){if(!mn.hidden&&!acw.contains(e.target)&&!mn.contains(e.target))open(false)});
+   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!mn.hidden)open(false)});
+  }
   var ar=document.getElementById('acr');if(ar){ar.onclick=function(){window.starkRef()};ar.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();window.starkRef()}}}
-  $('#tabs').innerHTML=AREAS.map(function(a){return '<a href="#'+a[0]+'" class="'+(a[0]===cur?'on':'')+'">'+svg(a[2])+a[1]+'</a>'}).join('')
+  var PR=['inicio','fornecedores','produtos','pedidos'],SH={fornecedores:'Buscar',produtos:'Produtos',pedidos:'Pedidos'};
+  var more=PR.indexOf(cur)<0;
+  $('#tabs').innerHTML=PR.map(function(k){var a=by[k];return '<a href="#'+a[0]+'" class="'+(a[0]===cur?'on':'')+'">'+svg(a[2])+(SH[k]||a[1])+'</a>'}).join('')+'<button type="button" id="tmore" class="'+(more?'on':'')+'" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>Mais</button>';
+  var old=document.getElementById('msh');if(old)old.remove();
+  var sh=document.createElement('div');sh.id='msh';sh.className='msh';sh.hidden=true;
+  sh.innerHTML='<div class="msh-b"></div><div class="msh-p" role="dialog" aria-label="Mais áreas"><i class="msh-g"></i>'+GROUPS.map(function(g){var l=g[1].filter(function(k){return PR.indexOf(k)<0});return l.length?'<div class="msh-s"><span>'+g[0]+'</span>'+l.map(function(k){var a=by[k];return '<a href="#'+a[0]+'" class="'+(a[0]===cur?'on':'')+'">'+svg(a[2])+a[1]+'</a>'}).join('')+'</div>':''}).join('')+'</div>';
+  document.body.appendChild(sh);
+  var tm=document.getElementById('tmore');
+  function cl(){sh.classList.remove('in');tm.setAttribute('aria-expanded','false');setTimeout(function(){if(!sh.classList.contains('in'))sh.hidden=true},220)}
+  tm.onclick=function(){if(sh.hidden){sh.hidden=false;tm.setAttribute('aria-expanded','true');requestAnimationFrame(function(){sh.classList.add('in')})}else cl()};
+  sh.querySelector('.msh-b').onclick=cl;sh.onclick=function(e){if(e.target.closest('a'))cl()};
  }
  function head(t,extra){return '<div class="ph"><h1>'+t+'</h1>'+(extra||'')+'</div>'}
  function needMl(){return '<div class="lc"><div class="t">Conecte sua conta do Mercado Livre</div><div class="m">É por ela que a Stark publica seus anúncios, lê seus pedidos e responde seus clientes.</div><a class="btn btn-ml" href="/api/ml/auth">Conectar Mercado Livre</a></div>'}
@@ -273,7 +322,8 @@ function _api(p,b,m){var o={};if(b!==undefined||m){o.method=m||'POST';o.headers=
   ];
   var ac=(me&&me.account)||{};
   m.innerHTML='<div class="cf-top"><div><h1 class="mp-h">Configurações</h1><p class="mp-sub">Sua conta, sua operação e suas integrações, tudo em um lugar.</p></div>'+(ac.email?'<a class="cf-me" href="#conta"><i>'+esc(ini(ac.name||ac.email))+'</i><span><b>'+esc(ac.name||'Minha conta')+'</b><small>'+esc(ac.email)+'</small></span></a>':'')+'</div>'
-   +'<label class="cf-s"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM20 21l-4.5-4.5"/></svg><input id="cfq" type="search" placeholder="Buscar nas configurações" aria-label="Buscar nas configurações"></label><div id="cfg"></div>';
+   +'<div id="cfap"></div><label class="cf-s"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM20 21l-4.5-4.5"/></svg><input id="cfq" type="search" placeholder="Buscar nas configurações" aria-label="Buscar nas configurações"></label><div id="cfg"></div>';
+  if(window.starkTheme)window.starkTheme.render($('#cfap'));
   function draw(q){q=(q||'').toLowerCase().trim();var out='',n=0;
    CARDS.forEach(function(g){var cs=g[1].filter(function(c){return !q||(c[0]+' '+c[1]).toLowerCase().indexOf(q)>-1});if(!cs.length)return;
     out+='<section class="cf-g"><h2>'+g[0]+'</h2><div class="cf-grid">'+cs.map(function(c){var ext=/^https?:/.test(c[2]);return '<a class="cf-c" style="animation-delay:'+(n++*35)+'ms" href="'+esc(c[2])+'"'+(ext?' target="_blank" rel="noopener"':'')+(c[4]!==undefined?' data-open="'+c[4]+'"':'')+'><span class="cf-i"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+IC[c[3]]+'"/></svg></span><span class="cf-t"><b>'+c[0]+'</b><small>'+c[1]+'</small></span><svg class="cf-a" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+IC.arrow+'"/></svg></a>'}).join('')+'</div></section>'});
@@ -357,7 +407,7 @@ function _api(p,b,m){var o={};if(b!==undefined||m){o.method=m||'POST';o.headers=
  };
 
  document.addEventListener('click',function(e){if(!(me&&me.preview))return;var a=e.target.closest('a[href^="/api/"]');if(a){e.preventDefault();toast(LOCK)}},true);
-var wa=$('#wa');wa.querySelector('.wa-btn').onclick=function(){wa.classList.toggle('open')};wa.querySelector('.wa-x').onclick=function(){wa.classList.remove('open')};
+
  window.starkFeatures({VIEWS:VIEWS,api:api,esc:esc,brl:brl,head:head,toast:toast});
  function route(){clearInterval(timer);var w=document.getElementById('mdw');if(w)w.innerHTML='';var h=(location.hash||'#inicio').slice(1);if(!VIEWS[h])h='inicio';navs(h.indexOf('integracoes-')===0?'integracoes':h);var m=$('#m');m.innerHTML='';VIEWS[h](m);if(me&&me.preview&&h!=='conta'&&h!=='planos')m.insertAdjacentHTML('afterbegin','<span class="pv-lock">Modo prévia</span>');window.scrollTo(0,0)}
  window.addEventListener('hashchange',route);
