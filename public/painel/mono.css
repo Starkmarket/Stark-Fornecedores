@@ -908,3 +908,17 @@ html.sbc .side a{height:40px;padding:0!important}
 .pv-bar,.rf-top{background-image:none!important}
 html body::after{display:none!important}
 .rf-glow{display:none}
+
+/* sem efeito de flutuar; lateral recolhida mostra o símbolo da Stark; card do meio sem borda verde */
+.sb-mk{display:none}
+@media(min-width:900px){
+html.sbc .side .sb-lg>img:not(.sb-mk){display:none}
+html.sbc .side .sb-lg>img.sb-mk{display:block;width:28px;height:28px;border-radius:8px;margin:0;transition:opacity .2s,transform .28s cubic-bezier(.2,.8,.2,1)}
+html.sbc .sb-lg:hover>img.sb-mk{opacity:0;transform:scale(.85)}
+}
+.acs .acr2:hover,.acs .acr:hover{transform:none!important}
+.acs .acr2:hover .acr2-i,.acs .acr:hover .acr-i svg{transform:none!important}
+.side .acw:hover .acct i{transform:none!important;box-shadow:none!important}
+.rf-c:hover,.rf-st div:hover{transform:none!important}
+.pl2-c:hover{transform:none!important}
+.side img.sb-mk,html[data-th=dark] .side img.sb-mk{filter:none!important}
