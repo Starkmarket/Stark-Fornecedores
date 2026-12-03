@@ -244,7 +244,17 @@ window.starkFeatures = function (app) {
     dg.onclick = async function (e) { var b = e.target.closest('[data-c]'); if (!b) return; var s = pool[b.dataset.c]; if (!s) return; b.disabled = true; b.textContent = 'Adicionando...';
       try { await api('/api/my-suppliers', { name: s.nickname, contact: '', link: 'https://www.mercadolivre.com.br/perfil/' + encodeURIComponent(s.nickname), category: 'Mercado Livre', lead_days: '', note: (LVL[s.level] || 'Vendedor') + ' · ' + (s.positive * 100).toFixed(1) + '% positivas · ' + s.completed + ' vendas' }); mine[s.nickname] = 1; toast('Adicionado à sua lista'); await load(); }
       catch (er) { toast(er.message); b.disabled = false; b.textContent = 'Adicionar à lista'; } };
-    drawNat(); load();
+    var AK = 'stark-sp-auto';
+    async function seed() {
+      var done = false; try { done = localStorage.getItem(AK); } catch (e) {}
+      if (done || !list.isConnected || items.length) return;
+      try { localStorage.setItem(AK, '1'); } catch (e) {}
+      list.innerHTML = '<div class="empty">Adicionando fornecedores à sua lista...</div>';
+      for (var i = 0; i < NAT.length && list.isConnected; i++) { var s = NAT[i]; if (mine[s[0]]) continue;
+        try { await api('/api/my-suppliers', { name: s[0], contact: '', link: 'https://lista.mercadolivre.com.br/' + encodeURIComponent(s[0].replace(/\s*\(.*\)/, '').replace(/\s+/g, '-').toLowerCase()), category: s[1], lead_days: '', note: s[2] }); } catch (er) { break; } }
+      await load(); if (items.length) toast('Fornecedores nacionais adicionados à sua lista');
+    }
+    drawNat(); load().then(seed);
   };
   V.notas = function (m) {
     m.innerHTML = head('Minhas notas') + intro('Guarde observações de pedidos, fornecedores e tarefas. Estas são anotações privadas da operação; não são notas fiscais.') + '<form class="lc opform"><label>Título<input class="f" name="title" maxlength="100" required placeholder="Ex.: conferir embalagem com fornecedor"></label><label>Nota<textarea name="body" maxlength="4000" required rows="4" placeholder="Escreva os detalhes e referências do pedido…"></textarea></label><button class="btn">Salvar nota</button></form><div class="list" id="notes"></div>';
