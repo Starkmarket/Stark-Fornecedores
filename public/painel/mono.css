@@ -913,7 +913,7 @@ html body::after{display:none!important}
 .sb-mk{display:none}
 @media(min-width:900px){
 html.sbc .side .sb-lg>img:not(.sb-mk){display:none}
-html.sbc .side .sb-lg>img.sb-mk{display:block;width:28px;height:28px;border-radius:8px;margin:0;transition:opacity .2s,transform .28s cubic-bezier(.2,.8,.2,1)}
+html.sbc .side .sb-lg>img.sb-mk{display:block;width:32px;height:32px;border-radius:8px;margin:0;transition:opacity .2s,transform .28s cubic-bezier(.2,.8,.2,1)}
 html.sbc .sb-lg:hover>img.sb-mk{opacity:0;transform:scale(.85)}
 }
 .acs .acr2:hover,.acs .acr:hover{transform:none!important}
@@ -941,3 +941,5 @@ html.sbc .sb-lg:hover>img.sb-mk{opacity:0;transform:scale(.85)}
 .bt-fab .bt-f input:focus{border-color:#2563EB!important;box-shadow:0 0 0 3px rgba(37,99,235,.14)!important}
 .bt-fab .bt-f button{width:44px;height:44px;border-radius:12px!important;background:#2563EB!important;transition:background .15s,transform .15s}.bt-fab .bt-f button:hover{background:#1D4ED8!important}.bt-fab .bt-f button:active{transform:scale(.94)}
 .bt-fab .bt-go{border-radius:10px}
+.side img.sb-mk{filter:none!important;border-radius:0!important;background:none!important}
+html[data-th=dark] .side img.sb-mk{filter:brightness(0) invert(1)!important}
