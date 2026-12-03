@@ -5,20 +5,6 @@ window.starkFeatures = function (app) {
   var intro = function (s) { return '<p class="intro">' + s + '</p>'; };
   var failure = function (el, e) { if (el.isConnected) el.innerHTML = '<div class="empty error">' + esc(e.message) + '</div>'; };
   var date = function (v) { return v ? new Date(v).toLocaleString('pt-BR') : 'Ainda não consultado'; };
-  var oldHome = V.inicio;
-  V.inicio = function (m) {
-    oldHome(m);
-    m.insertAdjacentHTML('afterbegin', '<div class="workspace-banner"><div><h2>O próximo passo da sua loja.</h2><p>Encontre produtos, cuide da margem e acompanhe cada entrega.</p></div>' + logo + '</div>');
-    m.insertAdjacentHTML('beforeend', '<h2 class="section-title">Tudo para sua rotina</h2><div class="tool-grid">' + [
-      ['fornecedores', 'Importação em 1 clique', 'Fotos reais dos anúncios e reputação do fornecedor.'],
-      ['calculadora', 'Calculadora mágica', 'Preço sugerido com custos, taxas e margem líquida.'],
-      ['monitor', 'Preços e estoque', 'Acompanhe custos e ative a sincronização por produto.'],
-      ['pedidos', 'Rastreamento automático', 'Status do Mercado Livre atualizado enquanto você acompanha.'],
-      ['avaliacoes', 'Avaliações reais', 'Comentários dos compradores dos seus produtos.'],
-      ['meus', 'Meus fornecedores', 'Cadastre contatos, prazos e observações de quem já fornece para você.'],
-      ['notas', 'Notas da operação', 'Organize pendências, pedidos e fornecedores.']
-    ].map(function (x) { return '<a href="#' + x[0] + '"><strong>' + x[1] + ' ↗</strong><span>' + x[2] + '</span></a>'; }).join('') + '</div>');
-  };
   V.fornecedores = function (m) {
     var margin = 30, sort = 'sold', supF = '', data = null, done = {}, tm = null;
     var NICHES = ['Casa e cozinha', 'Fones e áudio', 'Pet shop', 'Beleza', 'Fitness', 'Ferramentas', 'Organização'];
@@ -152,6 +138,6 @@ window.starkFeatures = function (app) {
     m.innerHTML = head('Integrações') + intro('Conecte os canais onde você vende. A Stark centraliza produtos, pedidos e entregas em um lugar só.') + '<div class="integ-grid" id="ig"></div>';
     function draw(on) { document.getElementById('ig').innerHTML = chans.map(function (c) { return card(c, on); }).join(''); }
     draw(false);
-    api('/api/dashboard').then(function (d) { if (m.isConnected) draw(!!d.connected && !d.demo); }).catch(function () {});
+    api('/api/dashboard').then(function (d) { if (m.isConnected) draw(!!d.connected); }).catch(function () {});
   };
 };

@@ -40,17 +40,8 @@ body{font-family:Inter,"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-ser
  function toast(t){var e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){e.classList.remove('on')},3200)}
 
 function _api(p,b,m){var o={};if(b!==undefined||m){o.method=m||'POST';o.headers={'content-type':'application/json'};if(b!==undefined)o.body=JSON.stringify(b)}return fetch(p,o).then(function(r){return r.json().catch(function(){return {}}).then(function(d){if(r.status===401){location.href='/entrar/';throw new Error('login')}if(r.status===402){if(me&&me.preview)throw new Error('assinatura');location.href='/comecar/';throw new Error('assinatura')}if(!r.ok)throw new Error(d.error||'Erro '+r.status);return d})})}
- var NOW=Date.now(),H=function(n){return NOW-n*36e5};
  var DEMO={
-  '/api/dashboard':function(){return {demo:true,connected:true,today:1847.6,orders:14,hours:[0,0,0,0,0,0,0,40,120,0,210,89,149,0,310,0,240,189,0,0,0,0,0,0],last:[{id:'1',title:'Organizador de cozinha giratório',at:H(0.4),amount:129.9},{id:'2',title:'Fone Bluetooth sem fio',at:H(1.1),amount:89.9},{id:'3',title:'Luminária LED recarregável',at:H(2.3),amount:149.9}]}},
-  '/api/catalog':function(){return {items:[{id:'d1',title:'Organizador de cozinha giratório',description:'Giratório 360°, três andares, fácil de limpar.',source_price:68.4,sale_price:129.9,status:'published'},{id:'d2',title:'Fone Bluetooth sem fio com estojo',description:'Bateria de até 20 horas, microfone embutido.',source_price:41.2,sale_price:89.9,status:'imported'},{id:'d3',title:'Luminária LED recarregável',description:'Três níveis de brilho, carga por USB-C.',source_price:72,sale_price:149.9,status:'imported'}]}},
-  '/api/orders':function(){return {items:[{id:'d1',title:'Organizador de cozinha giratório',qty:1,at:H(3),amount:129.9,cost:68.4,status:'forwarded',supplier_tracking:'BR123456789XX',track:{ml_status:'shipped',code:'BR123456789XX',history:[]},ship:{nome:'Cliente de exemplo',rua:'Rua das Flores, 120',cidade:'São Paulo/SP',cep:'01000-000',telefone:'(11) 90000-0000'}},{id:'d2',title:'Fone Bluetooth sem fio',qty:2,at:H(20),amount:179.8,cost:82.4,status:'new',track:null,ship:{nome:'Cliente de exemplo',rua:'Av. Central, 800',cidade:'Curitiba/PR',cep:'80000-000'}}]}},
-  '/api/questions':function(){return {items:[{id:1,item_id:'d1',text:'Tem em outra cor? Qual o prazo de entrega para Belo Horizonte?'}]}},
-  '/api/reviews':function(){return {items:[{product:'Organizador de cozinha giratório',stars:5,text:'Chegou rápido e é muito bem feito. Recomendo.'},{product:'Fone Bluetooth sem fio',stars:4,text:'Som bom pelo preço, a bateria dura bastante.'}]}},
-  '/api/monitor':function(){return {items:[{id:'d1',title:'Organizador de cozinha giratório',source_price:68.4,previous_price:66.9,sale_price:129.9,source_stock:42,checked_at:H(0.2),sync_stock:0},{id:'d2',title:'Fone Bluetooth sem fio com estojo',source_price:41.2,previous_price:41.2,sale_price:89.9,source_stock:130,checked_at:H(0.2),sync_stock:0}]}},
-  '/api/my-suppliers':function(){return {items:[{id:'d1',name:'Casa Útil Atacado',contact:'(11) 90000-0000',category:'Utilidades',lead_days:3,note:'Exemplo de fornecedor salvo.'}]}},
-  '/api/notes':function(){return {items:[{id:'d1',title:'Conferir embalagem',body:'Exemplo de nota privada da operação.',created_at:H(5)}]}},
-  '/api/supplier-feedback':function(){return {items:[]}}
+  '/api/dashboard':function(){return {connected:false}},'/api/catalog':function(){return {items:[]}},'/api/orders':function(){return {items:[]}},'/api/questions':function(){return {items:[]}},'/api/reviews':function(){return {items:[]}},'/api/monitor':function(){return {items:[]}},'/api/my-suppliers':function(){return {items:[]}},'/api/notes':function(){return {items:[]}},'/api/supplier-feedback':function(){return {items:[]}}
  };
  var LOCK='Disponível depois que você escolher um plano.';
  function api(p,b,m){
@@ -76,15 +67,64 @@ function _api(p,b,m){var o={};if(b!==undefined||m){o.method=m||'POST';o.headers=
  function needMl(){return '<div class="lc"><div class="t">Conecte sua conta do Mercado Livre</div><div class="m">É por ela que a Stark publica seus anúncios, lê seus pedidos e responde seus clientes.</div><a class="btn" href="/api/ml/auth">Conectar Mercado Livre</a></div>'}
  var VIEWS={};
 
- /* ---------- Início ---------- */
+ /* ---------- Início (resumo do faturamento, mesmo desenho do painel Stark Checkout) ---------- */
  VIEWS.inicio=function(m){
-  m.innerHTML=head('Início')+'<div id="dv"><div class="empty">Carregando...</div></div>';
-  function load(){api('/api/dashboard').then(function(d){
-   if(!d.connected){$('#dv').innerHTML=needMl();return}
-   var max=Math.max.apply(null,d.hours.concat([1])),h=(new Date().getUTCHours()+21)%24;
-   $('#dv').innerHTML='<div class="kp"><div class="kc wide"><small class="live"><i></i>Faturamento de hoje, ao vivo</small><b>'+brl(d.today)+'</b><div class="bars">'+d.hours.map(function(v,i){return '<i class="'+(i===h?'now':'')+'" style="height:'+Math.max(2,v/max*100)+'%"></i>'}).join('')+'</div></div><div class="kc"><small>Pedidos pagos hoje</small><b>'+d.orders+'</b></div><div class="kc"><small>Ticket médio</small><b>'+brl(d.orders?d.today/d.orders:0)+'</b></div></div><h3 style="margin:22px 0 10px;font-size:17px">Últimas vendas</h3><div class="list">'+(d.last.length?d.last.map(function(o){return '<div class="lc"><div class="r"><div><div class="t">'+esc(o.title||'Pedido '+o.id)+'</div><div class="m">'+new Date(o.at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</div></div><b>'+brl(o.amount)+'</b></div></div>'}).join(''):'<div class="empty">Nenhuma venda hoje ainda.</div>')+'</div>'
-  }).catch(function(e){if(e.message!=='login'&&e.message!=='assinatura')$('#dv').innerHTML='<div class="empty">'+esc(e.message)+'</div>'})}
-  load();timer=setInterval(load,15000)
+  var DAY=864e5,key='today',orders=[],cat=[],qs=[],conn=true,upd=null;
+  var PER=[['today','Hoje'],['yesterday','Ontem'],['7d','7 dias'],['30d','30 dias']];
+  var sod=function(d){var x=new Date(d);x.setHours(0,0,0,0);return x},add=function(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x};
+  var first=function(n){return String(n||'').trim().split(/\s+/)[0]};
+  function range(){var t=sod(new Date()),tm=add(t,1);return key==='today'?{f:t,t:tm,l:'Hoje'}:key==='yesterday'?{f:add(t,-1),t:t,l:'Ontem'}:key==='7d'?{f:add(t,-6),t:tm,l:'Últimos 7 dias'}:{f:add(t,-29),t:tm,l:'Últimos 30 dias'}}
+  function inR(list,f,t){return list.filter(function(o){var x=new Date(o.at);return x>=f&&x<t})}
+  var sum=function(l){return l.reduce(function(s,o){return s+Number(o.amount||0)},0)};
+  var profit=function(l){return l.reduce(function(s,o){return s+(o.cost?Number(o.amount)-Number(o.cost)*Number(o.qty||1):0)},0)};
+  var dl=function(a,b){return b===0?(a===0?undefined:null):Math.round((a-b)/b*100)};
+  function series(f,t,list){var span=(t-f)/DAY,out=[];
+   if(span<=1.01){for(var h=0;h<24;h++)out.push({l:h+'h',g:('0'+h).slice(-2)+':00',v:0});list.forEach(function(o){out[new Date(o.at).getHours()].v+=Number(o.amount)})}
+   else{for(var i=0;i<Math.ceil(span);i++){var d=add(f,i);out.push({l:d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}),g:d.toLocaleDateString('pt-BR'),v:0})}list.forEach(function(o){var i=Math.floor((sod(o.at)-f)/DAY);if(out[i])out[i].v+=Number(o.amount)})}
+   return out}
+  function niceMax(v){var s=[50,100,200,300,500,1000,2000,3000,5000,10000,20000,50000,100000],r=v;return s.find(function(x){return x>=r})||Math.ceil(r/100000)*100000}
+  var short=function(v){return v>=1000?'R$ '+(v/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil':'R$ '+Math.round(v)};
+  function chart(cur,prev){var W=1000,H=220,L=56,R=10,T=8,B=2,n=cur.length,max=niceMax(Math.max.apply(null,cur.map(function(b){return b.v}).concat(prev?prev.map(function(b){return b.v}):[0])));
+   var x=function(i){return L+(n===1?(W-L-R)/2:i*(W-L-R)/(n-1))},y=function(v){return T+(H-T-B)-v/max*(H-T-B)};
+   var pts=function(a){return a.map(function(b,i){return x(i)+','+y(b.v)}).join(' ')},ev=Math.max(1,Math.ceil(n/8));
+   var g=[0,.5,1].map(function(f){return '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(max*f)+'" y2="'+y(max*f)+'" stroke="#E4E4E1"/><text x="'+(L-8)+'" y="'+(y(max*f)+3.5)+'" text-anchor="end" font-size="11" fill="#6B6B68">'+short(max*f)+'</text>'}).join('');
+   var xl=cur.map(function(b,i){return i%ev===0?'<text x="'+x(i)+'" y="'+(H+16)+'" text-anchor="'+(i===0?'start':i===n-1?'end':'middle')+'" font-size="11" fill="#6B6B68">'+b.l+'</text>':''}).join('');
+   return '<div class="sd-ch"><svg viewBox="0 0 '+W+' '+(H+22)+'" role="img" aria-label="Vendas no período" id="sdsvg">'+g+(prev?'<polyline points="'+pts(prev)+'" fill="none" stroke="#B6B6B2" stroke-width="1.4" stroke-dasharray="4 4"/>':'')+'<polyline class="sd-line" pathLength="1" points="'+pts(cur)+'" fill="none" stroke="#2F6FED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><g id="sdh"></g>'+xl+'</svg><div class="sd-tip" id="sdtip" hidden></div></div>'}
+  function agg(rows){var mp={};rows.forEach(function(r){var c=mp[r[0]]||(mp[r[0]]={n:0,v:0});c.n+=r[1];c.v+=r[2]});return Object.keys(mp).map(function(k){return [k,mp[k]]}).sort(function(a,b){return b[1].v-a[1].v})}
+  function bars(t,rows){var top=rows.length?rows[0][1].v||1:1;return '<section class="sd-box"><h2>'+t+'</h2>'+(rows.length?'<ul class="sd-bars">'+rows.slice(0,5).map(function(r){return '<li><div><span>'+esc(r[0])+'</span><b>'+brl(r[1].v)+' · '+r[1].n+'</b></div><i><u style="width:'+Math.max(4,r[1].v/top*100)+'%"></u></i></li>'}).join('')+'</ul>':'<p class="sd-none">Sem vendas ainda.</p>')+'</section>'}
+  function stage(o){var t=o.track,ms=t&&t.ml_status;if(o.status==='delivered'||ms==='delivered')return 3;if(ms==='shipped'||ms==='not_delivered')return 2;if(o.status==='forwarded'||o.supplier_tracking||ms==='ready_to_ship'||ms==='handling')return 1;return 0}
+  function kpi(l,v,d){return '<div class="sd-box sd-k"><p>'+l+'</p><b>'+v+'</b><small class="'+(d==null?'':d>=0?'up':'dn')+'">'+(d===undefined?'':d===null?'Sem vendas antes':(d>=0?'+':'')+d+'% vs. período anterior')+'</small></div>'}
+  function draw(){
+   var r=range(),len=r.t-r.f,pf=new Date(r.f-len),cur=inR(orders,r.f,r.t),pv=inR(orders,pf,r.f);
+   var tot=sum(cur),ptot=sum(pv),avg=cur.length?tot/cur.length:0,pavg=pv.length?ptot/pv.length:0,pr=profit(cur),ppr=profit(pv);
+   var s=series(r.f,r.t,cur),ps=series(pf,r.f,pv).slice(0,s.length),paid30=sum(orders);
+   var st=[0,0,0,0];orders.forEach(function(o){st[stage(o)]++});
+   var L=['Pago','Encaminhado ao fornecedor','A caminho','Entregue'],n0=Math.max(1,orders.length);
+   var toFwd=orders.filter(function(o){return stage(o)===0}).length,pub=cat.filter(function(c){return c.status==='published'}).length;
+   var by=agg(cur.flatMap(function(o){return [[o.title||'Pedido',Number(o.qty||1),Number(o.amount)]]})),bs=agg(cur.map(function(o){return [L[stage(o)],1,Number(o.amount)]})),bc=agg(cur.filter(function(o){return o.ship&&o.ship.cidade}).map(function(o){return [o.ship.cidade,1,Number(o.amount)]}));
+   var ac=me&&me.account,hr=new Date().getHours(),gr=hr<12?'Bom dia':hr<18?'Boa tarde':'Boa noite';
+   m.innerHTML='<div class="sd">'+
+    '<div class="sd-top"><div><h1>Resumo do faturamento</h1><p>'+gr+(ac&&ac.name?', '+esc(first(ac.name)):'')+'. <span class="sd-live"><i></i>Ao vivo</span></p></div><div class="sd-ctl"><div class="sd-per" id="per">'+PER.map(function(p){return '<button type="button" data-k="'+p[0]+'" class="'+(p[0]===key?'on':'')+'">'+p[1]+'</button>'}).join('')+'</div><button type="button" class="sd-rf" id="rf" aria-label="Atualizar"><svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 10a6.5 6.5 0 1 1-2-4.7M16.5 3.5v3.3h-3.3"/></svg></button></div></div>'+
+    (conn?'':'<div class="sd-box sd-conn"><div><b>Conecte seu Mercado Livre</b><p>É por ele que a Stark lê suas vendas e publica seus anúncios. Enquanto isso, os números abaixo ficam zerados.</p></div><a class="btn" href="/api/ml/auth">Conectar Mercado Livre</a></div>')+
+    '<div class="sd-kp">'+kpi('Volume bruto',brl(tot),pv.length||ptot?dl(tot,ptot):undefined)+kpi('Pedidos pagos',String(cur.length),dl(cur.length,pv.length))+kpi('Ticket médio',brl(avg),pv.length?dl(Math.round(avg),Math.round(pavg)):undefined)+kpi('Lucro bruto estimado',brl(pr),ppr?dl(pr,ppr):undefined)+'</div>'+
+    '<div class="sd-row"><section class="sd-box"><div class="sd-sh"><div><h2>Volume de vendas</h2><p>'+r.l+'</p></div><div class="sd-lg"><span><i></i>Período</span><span><i class="d"></i>Anterior</span></div></div>'+chart(s,ps)+'</section>'+
+    '<aside class="sd-box sd-op"><h2>Sua operação</h2><p>Vendas pagas (30 dias)</p><strong>'+brl(paid30)+'</strong><hr><h3>Comece a vender</h3><a href="#fornecedores">Buscar produtos em alta →</a><a href="#produtos">Gerenciar catálogo →</a><a href="#integracoes">Conectar plataformas →</a><a href="#calculadora">Calculadora mágica →</a></aside></div>'+
+    '<div class="sd-row2"><section class="sd-box"><h2>Andamento dos pedidos</h2><p class="sd-sub">Últimos 30 dias</p><ul class="sd-bars">'+L.map(function(l,i){return '<li><div><span>'+l+'</span><b>'+st[i]+(orders.length?' · '+Math.round(st[i]/n0*1000)/10+'%':'')+'</b></div><i><u style="width:'+Math.round(st[i]/n0*100)+'%"></u></i></li>'}).join('')+'</ul></section>'+
+    '<section class="sd-box"><h2>Para acompanhar</h2><ul class="sd-list">'+[['Pedidos para encaminhar',toFwd,'#pedidos'],['Perguntas sem resposta',qs.length,'#atendimento'],['Produtos importados',cat.length,'#produtos'],['Produtos publicados',pub,'#produtos']].map(function(c){return '<li><a href="'+c[2]+'"><span>'+c[0]+'</span><b>'+c[1]+'</b></a></li>'}).join('')+'</ul></section></div>'+
+    '<div class="sd-row3">'+bars('Por produto',by)+bars('Por etapa',bs)+bars('Por cidade',bc)+'</div>'+
+    '<section class="sd-box"><div class="sd-sh"><h2>Últimas vendas</h2><a href="#pedidos" class="sd-more">Ver todas</a></div>'+(orders.length?'<ul class="sd-list">'+orders.slice(0,6).map(function(o){return '<li class="sd-sale"><span><b>'+esc(o.title||'Pedido')+'</b><small>'+new Date(o.at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+L[stage(o)]+'</small></span><b>'+brl(o.amount)+'</b></li>'}).join('')+'</ul>':'<div class="sd-empty"><b>Nenhuma venda paga ainda</b><p>Quando a primeira cair, ela aparece aqui.</p><a class="btn btn--ghost btn--sm" href="#fornecedores">Buscar produtos em alta</a></div>')+'</section>'+
+    '<p class="sd-foot">Dados reais do seu Mercado Livre, dos pedidos pagos mais recentes dos últimos 30 dias. Atualiza sozinho a cada 15 segundos.</p></div>';
+   var per=m.querySelector('#per');per.onclick=function(e){var b=e.target.closest('[data-k]');if(!b)return;key=b.dataset.k;draw()};
+   m.querySelector('#rf').onclick=function(){load(true)};
+   var sv=m.querySelector('#sdsvg'),tip=m.querySelector('#sdtip'),hg=m.querySelector('#sdh');
+   if(sv)sv.onpointermove=function(e){var rc=sv.getBoundingClientRect(),px=(e.clientX-rc.left)/rc.width*1000,i=Math.min(s.length-1,Math.max(0,Math.round((px-56)/934*(s.length-1)||0))),mx=niceMax(Math.max.apply(null,s.map(function(b){return b.v}).concat(ps.map(function(b){return b.v}).concat([0])))),xx=56+(s.length===1?467:i*934/(s.length-1)),yy=8+210-s[i].v/mx*210;hg.innerHTML='<line x1="'+xx+'" x2="'+xx+'" y1="8" y2="218" stroke="#B6B6B2"/><circle cx="'+xx+'" cy="'+yy+'" r="4" fill="#fff" stroke="#2F6FED" stroke-width="2"/>';tip.hidden=false;tip.style.left=Math.min(88,Math.max(12,xx/10))+'%';tip.innerHTML='<small>'+s[i].g+'</small><b>'+brl(s[i].v)+'</b>'};
+   if(sv)sv.onpointerleave=function(){hg.innerHTML='';tip.hidden=true};
+  }
+  function load(manual){
+   if(document.hidden&&!manual)return;
+   Promise.all([api('/api/dashboard').catch(function(){return {connected:false}}),api('/api/orders').catch(function(){return {items:[]}}),api('/api/catalog').catch(function(){return {items:[]}}),api('/api/questions').catch(function(){return {items:[]}})]).then(function(r){
+    if(!m.isConnected)return;conn=!!r[0].connected;orders=(r[1].items||[]).filter(function(o){return o.at});cat=r[2].items||[];qs=r[3].items||[];draw()})}
+  draw();load();timer=setInterval(load,15000)
  };
 
  /* ---------- Produtos ---------- */
@@ -177,7 +217,7 @@ function _api(p,b,m){var o={};if(b!==undefined||m){o.method=m||'POST';o.headers=
  document.addEventListener('click',function(e){if(!(me&&me.preview))return;var a=e.target.closest('a[href^="/api/"]');if(a){e.preventDefault();toast(LOCK)}},true);
 var wa=$('#wa');wa.querySelector('.wa-btn').onclick=function(){wa.classList.toggle('open')};wa.querySelector('.wa-x').onclick=function(){wa.classList.remove('open')};
  window.starkFeatures({VIEWS:VIEWS,api:api,esc:esc,brl:brl,head:head,toast:toast});
- function route(){clearInterval(timer);var h=(location.hash||'#inicio').slice(1);if(!VIEWS[h])h='inicio';navs(h);var m=$('#m');m.innerHTML='';VIEWS[h](m);if(me&&me.preview&&h!=='conta'&&h!=='planos')m.insertAdjacentHTML('afterbegin','<span class="pv-lock">Prévia com dados de exemplo</span>');window.scrollTo(0,0)}
+ function route(){clearInterval(timer);var h=(location.hash||'#inicio').slice(1);if(!VIEWS[h])h='inicio';navs(h);var m=$('#m');m.innerHTML='';VIEWS[h](m);if(me&&me.preview&&h!=='conta'&&h!=='planos')m.insertAdjacentHTML('afterbegin','<span class="pv-lock">Modo prévia</span>');window.scrollTo(0,0)}
  window.addEventListener('hashchange',route);
  api('/api/session').then(function(d){me=d;if(!d.account||!d.account.niche||!d.account.quiz_done){location.href='/comecar/';return}if(!d.subscription||!d.subscription.active){me.preview=true;document.body.classList.add('pv');var b=document.createElement('div');b.className='pv-bar';b.innerHTML='<span><b>Prévia da plataforma.</b> Para conectar suas contas e usar, escolha um plano.</span><a href="#planos">Escolher plano</a>';document.body.insertBefore(b,document.body.firstChild)}route()}).catch(function(){})
 })();
