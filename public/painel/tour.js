@@ -3,24 +3,31 @@
 (function () {
   'use strict';
   var STEPS = [
-    { t: 'Bem-vindo à Stark', d: 'Em cerca de 2 minutos mostramos cada área do painel e para que ela serve. Você pode pular quando quiser.' },
-    { k: 'inicio', t: 'Início', d: 'O resumo da sua operação: vendas por período (hoje, ontem, 7 ou 30 dias), pedidos recentes e perguntas que esperam resposta.' },
-    { k: 'fornecedores', t: 'Buscar produtos', d: 'Pesquise um nicho, filtre os resultados e monte o anúncio de um produto com um clique.' },
-    { k: 'produtos', t: 'Meus produtos', d: 'Seus anúncios prontos para publicar no Mercado Livre. Aqui você acompanha o status, ajusta o preço e importa os produtos que já tem na sua loja.' },
-    { k: 'monitor', t: 'Preços e estoque', d: 'A Stark consulta o fornecedor a cada 5 minutos. Ative o estoque automático para enviar a quantidade disponível ao seu anúncio. O seu preço de venda continua sob o seu controle.' },
-    { k: 'pedidos', t: 'Rastreamento', d: 'Suas vendas do Mercado Livre com envio e código de rastreio. Em cada venda você vê sugestões de fornecedores próximos do comprador, para a entrega chegar mais rápido.' },
-    { k: 'atendimento', t: 'Atendimento', d: 'As perguntas dos compradores nos seus anúncios chegam aqui com uma resposta pronta da Stark. Você revisa e envia. A resposta automática está disponível nos planos que a incluem.' },
-    { k: 'avaliacoes', t: 'Avaliações', d: 'Os comentários dos compradores nos seus produtos publicados no Mercado Livre, em um só lugar.' },
-    { k: 'calculadora', t: 'Calculadora mágica', d: 'Mostra o lucro final de cada produto, já descontando tarifa, impostos, frete e custos. Ajuste as taxas da sua categoria e tudo é recalculado.' },
-    { k: 'meus', t: 'Meus fornecedores', d: 'Guarde quem vende para você e encontre novos fornecedores ligados ao Mercado Livre, com filtro por categoria.' },
-    { k: 'notas', t: 'Minhas notas', d: 'Anotações privadas sobre pedidos, fornecedores e tarefas. São lembretes da sua operação, não notas fiscais.' },
-    { k: 'integracoes', t: 'Integrações', d: 'Conecte a Stark ao Mercado Livre. É por essa conexão que ela publica anúncios, lê pedidos e responde perguntas. Você pode desconectar quando quiser.' },
-    { k: 'indique', t: 'Indique e ganhe', d: 'Compartilhe o seu link e receba 50% de cada mensalidade paga por quem entrar por ele, enquanto a pessoa continuar assinando.' },
-    { k: 'planos', t: 'Planos', d: 'Os recursos de operação são os mesmos em todos os planos. O que muda é o tamanho do catálogo e o nível de automação. Você pode cancelar quando quiser.' },
-    { k: 'configuracoes', t: 'Configurações', d: 'Sua conta, sua operação e suas integrações em um lugar.' },
-    { k: 'conta', t: 'Minha conta', d: 'Seus dados, sua assinatura e a segurança do acesso.' },
-    { t: 'Pronto para começar', d: 'O primeiro passo é conectar o Mercado Livre em Integrações. Depois importe ou monte seu primeiro produto. Para ver este tutorial de novo, abra o painel com #tutorial no endereço.' }
+    { t: 'Bem-vindo à Stark', b: 'Sem estoque, sem complicação', d: 'Em cerca de 1 minuto você vê, área por área, como vender no Mercado Livre sem ter estoque.' },
+    { k: 'inicio', t: 'Início', b: 'Tudo num lugar só', d: 'O resumo da sua operação: vendas por período (hoje, ontem, 7 ou 30 dias), pedidos recentes e perguntas que esperam resposta.' },
+    { k: 'fornecedores', t: 'Buscar produtos', b: 'Ache o produto certo', d: 'Pesquise um nicho, filtre os resultados e monte o anúncio de um produto com um clique.' },
+    { k: 'produtos', t: 'Meus produtos', b: 'Do anúncio à sua loja', d: 'Seus anúncios prontos para publicar no Mercado Livre. Acompanhe o status, ajuste o preço e importe os produtos que você já tem na loja.' },
+    { k: 'monitor', t: 'Preços e estoque', b: 'Menos risco de vender o que acabou', d: 'A Stark consulta o fornecedor a cada 5 minutos. Ative o estoque automático para enviar a quantidade disponível ao seu anúncio. O seu preço de venda continua sob o seu controle.' },
+    { k: 'pedidos', t: 'Rastreamento', b: 'Entrega mais rápida', d: 'Suas vendas do Mercado Livre com envio e código de rastreio. Em cada venda você vê sugestões de fornecedores próximos do comprador, para a entrega chegar mais rápido.' },
+    { k: 'atendimento', t: 'Atendimento', b: 'Responda mais rápido', d: 'As perguntas dos compradores nos seus anúncios chegam com uma resposta pronta da Stark. Você revisa e envia. A resposta automática está disponível nos planos que a incluem.' },
+    { k: 'avaliacoes', t: 'Avaliações', b: 'Saiba o que os compradores dizem', d: 'Os comentários dos compradores nos seus produtos publicados no Mercado Livre, em um só lugar.' },
+    { k: 'calculadora', t: 'Calculadora mágica', b: 'Preço com o lucro certo', d: 'Mostra o lucro final de cada produto, já descontando tarifa, impostos, frete e custos. Ajuste as taxas da sua categoria e tudo é recalculado.' },
+    { k: 'meus', t: 'Meus fornecedores', b: 'Fornecedores organizados', d: 'Guarde quem vende para você e encontre novos fornecedores ligados ao Mercado Livre, com filtro por categoria.' },
+    { k: 'notas', t: 'Minhas notas', b: 'Nada se perde', d: 'Anotações privadas sobre pedidos, fornecedores e tarefas. São lembretes da sua operação, não notas fiscais.' },
+    { k: 'integracoes', t: 'Integrações', b: 'O passo que libera tudo', d: 'Conecte a Stark ao Mercado Livre. É por essa conexão que ela publica anúncios, lê pedidos e responde perguntas. Você pode desconectar quando quiser.' },
+    { k: 'indique', t: 'Indique e ganhe', b: 'Renda extra todo mês', d: 'Compartilhe o seu link e receba 50% de cada mensalidade paga por quem entrar por ele, enquanto a pessoa continuar assinando.' },
+    { k: 'planos', t: 'Planos', b: 'Comece pelo que cabe em você', d: 'Os recursos de operação são os mesmos em todos os planos. O que muda é o tamanho do catálogo e o nível de automação. Você pode cancelar quando quiser.' },
+    { k: 'configuracoes', t: 'Configurações', b: 'Do seu jeito', d: 'Sua conta, sua operação e suas integrações em um lugar.' },
+    { k: 'conta', t: 'Minha conta', b: 'Seu acesso seguro', d: 'Seus dados, sua assinatura e a segurança do acesso.' },
+    { final: true, t: 'Tudo pronto para vender', b: 'Falta só um passo' }
   ];
+  var ME = null;
+  function finalCopy() {
+    var act = ME && ME.subscription && ME.subscription.active, ml = ME && ME.ml;
+    if (!act) return { d: 'Você viu como a Stark funciona. Para conectar o Mercado Livre e usar tudo isso, escolha um plano. Você pode cancelar quando quiser.', cta: 'Escolher meu plano', go: '#planos', alt: null };
+    if (!ml) return { d: 'Agora conecte o Mercado Livre em Integrações. Depois disso, é só montar ou importar seu primeiro produto.', cta: 'Conectar Mercado Livre', go: '#integracoes', alt: null };
+    return { d: 'Sua conta já está conectada. Monte ou importe seu primeiro produto e publique.', cta: 'Buscar meu primeiro produto', go: '#fornecedores', alt: null };
+  }
 
   var css = '' +
     '.tr-ov{position:fixed;inset:0;z-index:9990;background:transparent;transition:background .3s}' +
@@ -47,32 +54,66 @@
     'html[data-th=dark] .tr-b.p{background:#fdfdfc;border-color:#fdfdfc;color:#0a0a0a}' +
     'html[data-th=dark] .tr-b{color:#ececea;border-color:#3a3a38}' +
     '@media(max-width:899px){.tr-card{left:12px!important;right:12px;top:auto!important;bottom:calc(12px + env(safe-area-inset-bottom));width:auto}}' +
-    '@media(prefers-reduced-motion:reduce){.tr-spot,.tr-card,.tr-bar i,.tr-ov{transition:none}.tr-card.in{animation:none}}';
+    '@media(max-width:899px){.tr-card.tm{top:calc(12px + env(safe-area-inset-top))!important;bottom:auto}}' +
+    '.tr-main{display:block}.tr-conf{display:none}' +
+    '.tr-card.conf .tr-main{display:none}.tr-card.conf .tr-conf{display:block;animation:trin .25s ease}' +
+    '.tr-conf h3{margin:0 0 6px}.tr-conf .tr-act{margin-top:14px}' +
+    '.tr-chip{display:inline-flex;align-items:center;gap:6px;margin:0 0 8px;padding:4px 10px 4px 8px;border-radius:999px;background:rgba(22,163,74,.14);color:#15803d;font:600 12px Inter,system-ui,sans-serif;animation:trchip .5s cubic-bezier(.2,.8,.2,1) both .08s}' +
+    '.tr-chip:before{content:"";width:6px;height:6px;border-radius:50%;background:#16a34a;animation:trpulse 1.4s ease-in-out infinite}' +
+    '@keyframes trchip{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}' +
+    '@keyframes trpulse{0%,100%{box-shadow:0 0 0 0 rgba(22,163,74,.5)}50%{box-shadow:0 0 0 5px rgba(22,163,74,0)}}' +
+    '.tr-card.in h3{animation:trtx .4s cubic-bezier(.2,.8,.2,1) both .12s}.tr-card.in p{animation:trtx .4s cubic-bezier(.2,.8,.2,1) both .2s}' +
+    '@keyframes trtx{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}' +
+    '.tr-auto{height:2px;border-radius:2px;background:transparent;margin:12px 0 0;overflow:hidden}' +
+    '.tr-auto i{display:block;height:100%;width:0;background:#16a34a}' +
+    '.tr-auto.run i{animation:trauto 9s linear forwards}' +
+    '@keyframes trauto{from{width:0}to{width:100%}}' +
+    '.tr-card.paused .tr-auto i,.tr-card:hover .tr-auto i{animation-play-state:paused}' +
+    '.tr-pause{border:0;background:none;color:var(--t2,#525252);font:600 12px Inter,system-ui,sans-serif;padding:6px 4px;cursor:pointer}' +
+    '.tr-cta{display:block;width:100%;height:48px;margin:14px 0 0;border-radius:12px;border:0;background:#16a34a;color:#fff;font:600 15.5px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 22px rgba(22,163,74,.35);animation:trcta 2.2s ease-in-out infinite}' +
+    '.tr-cta:active{transform:scale(.98)}.tr-cta[hidden]{display:none}' +
+    '@keyframes trcta{0%,100%{box-shadow:0 8px 22px rgba(22,163,74,.35)}50%{box-shadow:0 8px 30px rgba(22,163,74,.6)}}' +
+    'html[data-th=dark] .tr-chip{color:#4ade80;background:rgba(74,222,128,.14)}' +
+    '@media(prefers-reduced-motion:reduce){.tr-spot,.tr-card,.tr-bar i,.tr-ov{transition:none}.tr-card.in{animation:none}.tr-card.in h3,.tr-card.in p,.tr-chip,.tr-cta,.tr-chip:before{animation:none}}';
 
   var root, spot, card, ov, i = 0, running = false, back = '', tm = [];
 
   function visible(el) { return el && el.offsetParent !== null && el.getBoundingClientRect().width > 0; }
 
-  function targetFor(s) {
-    if (!s.k) return null;
-    var sel = ['.side a[href="#' + s.k + '"]', '#tabs a[href="#' + s.k + '"]'];
-    for (var n = 0; n < sel.length; n++) { var e = document.querySelector(sel[n]); if (visible(e)) return e; }
+  var ph = 0; /* 1 = mostrando o item do menu, 2 = mostrando a página aberta */
+
+  function vis(sel) { var e = document.querySelector(sel); return visible(e) ? e : null; }
+  function sheetNeeded(k) { return window.innerWidth < 900 && !document.querySelector('#tabs a[href="#' + k + '"]'); }
+  function menuLink(k) {
+    if (window.innerWidth >= 900) return vis('.side a[href="#' + k + '"]');
+    return vis('#tabs a[href="#' + k + '"]') || vis('.msh:not([hidden]) .msh-s a[href="#' + k + '"]');
+  }
+  function heading() {
     var m = document.getElementById('m');
     var h = m && (m.querySelector('.mp-top') || m.querySelector('.ph') || m.querySelector('h1'));
     return visible(h) ? h : null;
+  }
+  function closeSheet() {
+    var sh = document.getElementById('msh');
+    if (sh && !sh.hidden) { var x = sh.querySelector('.msh-x') || sh.querySelector('.msh-b'); if (x) x.click(); }
+  }
+  function targetFor(s) {
+    if (!s.k) return null;
+    return ph === 1 ? (menuLink(s.k) || heading()) : (heading() || menuLink(s.k));
   }
 
   function place() {
     if (!running) return;
     var s = STEPS[i], t = targetFor(s), W = window.innerWidth, H = window.innerHeight;
     if (t) {
-      t.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+      if (ph !== 1) t.scrollIntoView({ block: 'nearest', behavior: 'auto' });
       var r = t.getBoundingClientRect(), p = 6;
       spot.classList.remove('off'); ov.classList.remove('dim');
       spot.style.top = (r.top - p) + 'px'; spot.style.left = (r.left - p) + 'px';
       spot.style.width = (r.width + p * 2) + 'px'; spot.style.height = (r.height + p * 2) + 'px';
+      card.classList.toggle('tm', W < 900 && ph === 1 && r.top + r.height / 2 > H / 2);
     } else {
-      spot.classList.add('off'); ov.classList.add('dim');
+      spot.classList.add('off'); ov.classList.add('dim'); card.classList.remove('tm');
     }
     if (W >= 900) {
       var cw = Math.min(360, W - 24), ch = card.offsetHeight, left, top;
@@ -90,22 +131,39 @@
   function later(fn, ms) { tm.push(setTimeout(fn, ms)); }
   function clearT() { tm.forEach(clearTimeout); tm = []; }
 
+  /* Abre a aba de verdade: primeiro destaca o item do menu, depois clica nele. */
   function show(n) {
     i = Math.max(0, Math.min(STEPS.length - 1, n));
     var s = STEPS[i], last = i === STEPS.length - 1;
     clearT();
-    if (s.k && location.hash.replace('#', '') !== s.k) location.hash = '#' + s.k;
     card.classList.remove('in'); void card.offsetWidth; card.classList.add('in');
+    card.classList.remove('conf');
+    var fin = s.final ? finalCopy() : null, desc = s.d;
+    if (i === 0 && ME && !(ME.subscription && ME.subscription.active)) desc += ' Você está na prévia da plataforma. Para conectar suas contas e usar, escolha um plano.';
     card.querySelector('.tr-n').textContent = (i + 1) + ' de ' + STEPS.length;
+    card.querySelector('.tr-chip').textContent = s.b || '';
     card.querySelector('h3').textContent = s.t;
-    card.querySelector('p').textContent = s.d;
+    card.querySelector('p').textContent = fin ? fin.d : desc;
     card.querySelector('.tr-bar i').style.width = ((i + 1) / STEPS.length * 100) + '%';
     card.querySelector('.tr-prev').hidden = i === 0;
+    var cta = card.querySelector('.tr-cta'); cta.hidden = !fin;
+    if (fin) { cta.textContent = fin.cta; cta.onclick = function () { var g = fin.go; end(); setTimeout(function () { location.hash = g; }, 60); }; }
+    var au = card.querySelector('.tr-auto'); au.classList.remove('run'); void au.offsetWidth; if (!fin) au.classList.add('run');
+    card.querySelector('.tr-pause').hidden = !!fin;
     var nx = card.querySelector('.tr-next');
-    nx.textContent = i === 0 ? 'Começar tour' : last ? 'Concluir' : 'Próximo';
+    nx.textContent = i === 0 ? 'Começar tour' : last ? 'Agora não' : 'Próximo';
     card.querySelector('.tr-skip').hidden = last;
-    place(); later(place, 450); later(place, 1200);
     nx.focus({ preventScroll: true });
+    if (!s.k) { ph = 0; closeSheet(); place(); later(place, 450); return; }
+    ph = 1;
+    if (sheetNeeded(s.k)) { var sh = document.getElementById('msh'), tb = document.getElementById('tmore'); if (sh && sh.hidden && tb) tb.click(); }
+    else closeSheet();
+    place(); later(place, 380);
+    later(function () {
+      var a = menuLink(s.k);
+      if (location.hash.replace('#', '') !== s.k) { if (a) a.click(); else location.hash = '#' + s.k; }
+      ph = 2; place(); later(place, 450); later(place, 1200);
+    }, 1000);
   }
 
   function mark() {
@@ -115,7 +173,7 @@
 
   function end(done) {
     if (!running) return;
-    running = false; clearT();
+    running = false; clearT(); closeSheet();
     document.removeEventListener('keydown', onKey); window.removeEventListener('resize', place);
     root.classList.add('out'); root.style.opacity = '0'; root.style.transition = 'opacity .2s';
     setTimeout(function () { root.remove(); }, 220);
@@ -135,14 +193,28 @@
     back = location.hash && location.hash !== '#tutorial' ? location.hash : '#inicio';
     root = document.createElement('div'); root.id = 'tr-root';
     root.innerHTML = '<div class="tr-ov dim"></div><div class="tr-spot off"></div>' +
-      '<div class="tr-card" role="dialog" aria-modal="true" aria-label="Tutorial do painel"><div class="tr-top"><span class="tr-n"></span><button type="button" class="tr-skip">Pular tutorial</button></div>' +
-      '<h3></h3><p></p><div class="tr-bar"><i></i></div><div class="tr-act"><button type="button" class="tr-b tr-prev">Voltar</button><button type="button" class="tr-b p tr-next"></button></div></div>';
+      '<div class="tr-card" role="dialog" aria-modal="true" aria-label="Tutorial do painel">' +
+      '<div class="tr-main"><div class="tr-top"><span class="tr-n"></span><span><button type="button" class="tr-pause">Pausar</button><button type="button" class="tr-skip">Pular tutorial</button></span></div>' +
+      '<span class="tr-chip"></span><h3></h3><p></p><div class="tr-auto"><i></i></div><div class="tr-bar"><i></i></div>' +
+      '<button type="button" class="tr-cta" hidden></button>' +
+      '<div class="tr-act"><button type="button" class="tr-b tr-prev">Voltar</button><button type="button" class="tr-b p tr-next"></button></div></div>' +
+      '<div class="tr-conf"><h3>Falta pouco para você começar</h3><p class="tr-cp"></p><div class="tr-act"><button type="button" class="tr-b tr-out">Pular mesmo assim</button><button type="button" class="tr-b p tr-stay">Continuar tutorial</button></div></div></div>';
     document.body.appendChild(root);
     ov = root.querySelector('.tr-ov'); spot = root.querySelector('.tr-spot'); card = root.querySelector('.tr-card');
-    card.querySelector('.tr-skip').onclick = function () { end(); };
+    card.querySelector('.tr-skip').onclick = function () {
+      var left = STEPS.length - 1 - i;
+      if (i >= STEPS.length - 1 || left < 1) { end(); return; }
+      card.querySelector('.tr-cp').textContent = 'Faltam só ' + left + (left === 1 ? ' área' : ' áreas') + ' e leva menos de 1 minuto. Depois você já sabe usar tudo.';
+      card.classList.add('conf'); card.querySelector('.tr-stay').focus({ preventScroll: true });
+    };
+    card.querySelector('.tr-stay').onclick = function () { card.classList.remove('conf'); };
+    card.querySelector('.tr-out').onclick = function () { end(); };
+    card.querySelector('.tr-pause').onclick = function () { var p = card.classList.toggle('paused'); this.textContent = p ? 'Continuar' : 'Pausar'; };
+    card.querySelector('.tr-auto i').addEventListener('animationend', function () { if (running && !card.classList.contains('conf') && i < STEPS.length - 1) next(); });
     card.querySelector('.tr-prev').onclick = function () { if (i > 0) show(i - 1); };
     card.querySelector('.tr-next').onclick = next;
     running = true;
+    try { fetch('/api/me', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { ME = d; if (running && (i === 0 || i === STEPS.length - 1)) show(i); }).catch(function () {}); } catch (e) {}
     document.addEventListener('keydown', onKey); window.addEventListener('resize', place);
     show(0);
   }
