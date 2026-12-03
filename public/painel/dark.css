@@ -500,3 +500,15 @@ html[data-th=dark] .am-p,html[data-th=dark] .am-sub{border-color:#353533!importa
 html[data-th=dark] .btn-ml,html[data-th=dark] .btn-ml *{color:#1a1a1a!important}html[data-th=dark] .btn-ml{background:#FFE600!important}
 html[data-th=dark] .ap2-empty{background:#222221!important;border-color:#2F2F2D!important}html[data-th=dark] .ap2-iso{--soft:#2D2D2B;--s1:#222221}
 html[data-th=dark] .main a.btn.btn-ml,html[data-th=dark] .main a.btn.btn-ml *,html[data-th=dark] .main .btn-ml:not(.x){color:#1a1a1a!important;-webkit-text-fill-color:#1a1a1a}
+/* Barra lateral escura: texto e ícones claros como na referência */
+html[data-th=dark] .side,html[data-th=dark] .side .acw{background:#171716!important}
+html[data-th=dark] .side a,html[data-th=dark] .side nav a{color:#ECECEA!important;font-weight:600}
+html[data-th=dark] .side a svg{stroke:#C9C9C5!important;opacity:1}
+html[data-th=dark] .side a:hover{background:#242423!important}
+html[data-th=dark] .side a.on,html[data-th=dark] .side .sn a.on,html[data-th=dark] #side a.on{background:#262625!important;color:#FFFFFF!important}
+html[data-th=dark] .side a.on svg{stroke:#FFFFFF!important}
+html[data-th=dark] .side a.on:before{display:none}
+html[data-th=dark] .side .grp>span{color:#8E8E89!important;font-weight:500}
+html[data-th=dark] .side{border-right-color:#232322}
+html[data-th=dark] .side a,html[data-th=dark] .side .grp>span,html[data-th=dark] .side .acct{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif!important;font-size:14px;letter-spacing:0}
+html[data-th=dark] .side .grp>span{font-size:13px}
