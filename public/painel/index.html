@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="/painel/operations.css">
 <link rel="stylesheet" href="/painel/theme.css">
 <link rel="stylesheet" href="/stripe-ui.css?v=1">
+<style>.pv-bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px max(16px,env(safe-area-inset-left));background:var(--blue);color:#fff;font-size:14px}.pv-bar a{background:#fff;color:var(--blue);border-radius:10px;padding:7px 14px;font-weight:600;text-decoration:none}.pv-card{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:760px;box-shadow:var(--shadow)}.pv-card h2{margin:8px 0 6px;font-size:20px}.pv-card p{color:var(--t2);margin:0 0 16px}.pv-card img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line);margin:0 0 18px}.pv-tag{display:inline-block;background:var(--soft);color:var(--blue2);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600}</style>
 </head><body>
 <div class="app">
  <aside class="side" id="side"></aside>
@@ -27,7 +28,7 @@
  Object.assign(IC,{users:'M16 20v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1M9.5 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM21 20v-1a4 4 0 00-3-3.9M16 4.2a3.5 3.5 0 010 6.6',plug:'M9 3v5M15 3v5M6 8h12v4a6 6 0 01-12 0zM12 18v3',calc:'M5 3h14v18H5zM8 7h8M8 12h2M14 12h2M8 16h2M14 16h2',chart:'M4 3v17h17M8 15v-4M13 15V7M18 15V5',star:'m12 3 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',note:'M5 3h14v18H5zM8 8h8M8 12h8M8 16h5'});
  var me=null,timer=null,toastT;
  function toast(t){var e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){e.classList.remove('on')},3200)}
- function api(p,b,m){var o={};if(b!==undefined||m){o.method=m||'POST';o.headers={'content-type':'application/json'};if(b!==undefined)o.body=JSON.stringify(b)}return fetch(p,o).then(function(r){return r.json().catch(function(){return {}}).then(function(d){if(r.status===401){location.href='/entrar/';throw new Error('login')}if(r.status===402){location.href='/comecar/';throw new Error('assinatura')}if(!r.ok)throw new Error(d.error||'Erro '+r.status);return d})})}
+ function api(p,b,m){var o={};if(b!==undefined||m){o.method=m||'POST';o.headers={'content-type':'application/json'};if(b!==undefined)o.body=JSON.stringify(b)}return fetch(p,o).then(function(r){return r.json().catch(function(){return {}}).then(function(d){if(r.status===401){location.href='/entrar/';throw new Error('login')}if(r.status===402){if(me&&me.preview)throw new Error('assinatura');location.href='/comecar/';throw new Error('assinatura')}if(!r.ok)throw new Error(d.error||'Erro '+r.status);return d})})}
  function svg(k){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+IC[k]+'"/></svg>'}
  function navs(cur){
   $('#side').innerHTML='<img src="/stark-logo.png" alt="Stark">'+AREAS.map(function(a){return '<a href="#'+a[0]+'" class="'+(a[0]===cur?'on':'')+'">'+svg(a[2])+a[1]+'</a>'}).join('');
@@ -121,9 +122,13 @@
  };
 
  window.starkFeatures({VIEWS:VIEWS,api:api,esc:esc,brl:brl,head:head,toast:toast});
- function route(){clearInterval(timer);var h=(location.hash||'#inicio').slice(1);if(!VIEWS[h])h='inicio';navs(h);var m=$('#m');m.innerHTML='';VIEWS[h](m);window.scrollTo(0,0)}
+ var SHOTS={inicio:'inicio',produtos:'produtos',pedidos:'pedidos',atendimento:'atendimento'};
+ var INFO={inicio:'Faturamento, pedidos e lucro do dia em tempo real.',fornecedores:'Pesquise um nicho e veja só fornecedores bem avaliados.',meus:'Fornecedores salvos com suas notas privadas.',integracoes:'Conecte Mercado Livre, Shopee, Amazon, Shopify e Nuvemshop.',produtos:'Importe, ajuste preço e margem e publique com um toque.',calculadora:'Calcule custo, taxas e margem líquida antes de publicar.',monitor:'Acompanhe preço e estoque do fornecedor automaticamente.',pedidos:'Endereço do comprador, link do fornecedor e status de cada pedido.',avaliacoes:'A Stark escreve a resposta; você revisa e copia.',notas:'Anotações internas sobre fornecedores e produtos.',atendimento:'Perguntas respondidas sozinhas ou com sua revisão.'};
+ function preview(h,m){var a=AREAS.filter(function(x){return x[0]===h})[0],t=a?a[1]:'Painel',sh=SHOTS[h];
+  m.innerHTML=head(t)+'<div class="pv-card"><span class="pv-tag">Prévia</span><h2>Assine para usar esta área</h2><p>'+esc(INFO[h]||'Recurso disponível com um plano ativo.')+'</p>'+(sh?'<picture><source media="(max-width:700px)" srcset="/shots/'+sh+'_m.jpg"><img src="/shots/'+sh+'_d.jpg" alt="Prévia da área '+esc(t)+'" loading="lazy"></picture><p style="font-size:12px;margin:-10px 0 16px">Imagem ilustrativa, com dados de exemplo.</p>':'')+'<a class="btn" href="/comecar/">Escolher plano</a></div>'}
+ function route(){clearInterval(timer);var h=(location.hash||'#inicio').slice(1);if(!VIEWS[h])h='inicio';navs(h);var m=$('#m');m.innerHTML='';if(me&&me.preview&&h!=='conta'&&h!=='planos'){preview(h,m)}else if(me&&me.preview&&h==='planos'){location.href='/comecar/';return}else VIEWS[h](m);window.scrollTo(0,0)}
  window.addEventListener('hashchange',route);
- api('/api/session').then(function(d){me=d;if(!d.account||!d.subscription||!d.subscription.active||!d.account.niche||!d.account.quiz_done){location.href='/comecar/';return}route()}).catch(function(){})
+ api('/api/session').then(function(d){me=d;if(!d.account||!d.account.niche||!d.account.quiz_done){location.href='/comecar/';return}if(!d.subscription||!d.subscription.active){me.preview=true;var b=document.createElement('div');b.className='pv-bar';b.innerHTML='<span>Você está vendo uma prévia. Assine um plano para usar a plataforma.</span><a href="/comecar/">Escolher plano</a>';document.body.insertBefore(b,document.body.firstChild)}route()}).catch(function(){})
 })();
 </script>
 </body></html>
