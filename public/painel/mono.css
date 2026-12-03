@@ -991,3 +991,7 @@ html.sbc .side .acs{display:none!important}
 .pf-pop{gap:14px;padding:14px}
 .pm-chips{flex-wrap:nowrap!important;overflow-x:auto!important}
 @media(max-width:700px){.pf-pop{bottom:calc(88px + env(safe-area-inset-bottom))}}
+
+/* nenhuma barra de rolagem visível no painel */
+*{scrollbar-width:none!important;-ms-overflow-style:none!important}
+*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
