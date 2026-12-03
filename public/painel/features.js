@@ -1,7 +1,7 @@
 window.starkFeatures = function (app) {
   'use strict';
   var V = app.VIEWS, api = app.api, esc = app.esc, money = app.brl, head = app.head, toast = app.toast;
-  var logo = '<img class="ml-logo" src="/mercado-livre.png" alt="Mercado Livre">';
+  var logo = '<img class="ml-logo" src="/mercado-livre-icon.png" alt="Mercado Livre">';
   var intro = function (s) { return '<p class="intro">' + s + '</p>'; };
   var failure = function (el, e) { if (el.isConnected) el.innerHTML = '<div class="empty error">' + esc(e.message) + '</div>'; };
   var date = function (v) { return v ? new Date(v).toLocaleString('pt-BR') : 'Ainda não consultado'; };
@@ -12,7 +12,7 @@ window.starkFeatures = function (app) {
     m.innerHTML = '<div class="mp-top"><div><h1 class="mp-h">Produtos em alta</h1><p class="mp-sub">A Stark pesquisa o Mercado Livre, ordena pelo que mais vende e mostra só fornecedores bem avaliados. Escolha um e a Stark monta o produto com fotos, título e descrição originais.</p></div><span class="pm-ml">' + logo + '</span></div>' +
       '<form class="pm-search" id="search"><label class="cf-s pm-q"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM20 21l-4.5-4.5"/></svg><input name="q" minlength="2" maxlength="60" required placeholder="Pesquise um nicho: casa e cozinha, fones, pet shop" aria-label="Nicho ou produto"></label><button class="btn">Pesquisar</button></form>' +
       '<div class="pm-chips" id="niches">' + NICHES.map(function (n) { return '<button type="button" data-n="' + esc(n) + '">' + esc(n) + '</button>'; }).join('') + '</div>' +
-      '<div id="sups"></div><div class="pm-bar" id="bar" hidden><div class="pm-sort" id="sort"><button type="button" data-s="sold" class="on">Mais vendidos</button><button type="button" data-s="price">Menor preço</button><button type="button" data-s="sup">Melhor fornecedor</button></div><label class="pm-mg">Margem de lucro <select id="mg"><option>20</option><option selected>30</option><option>40</option><option>50</option><option>70</option></select> %</label></div>' +
+      '<div id="sups"></div><div class="pm-bar" id="bar" hidden><div class="pm-sort" id="sort"><button type="button" data-s="sold" class="on">Mais vendidos</button><button type="button" data-s="price">Menor preço</button><button type="button" data-s="sup">Melhor fornecedor</button></div><div class="pm-mg" id="mgw"><span class="pm-mgl">Margem de lucro</span><div class="pm-mgp" id="mgp">' + [20, 30, 40, 50, 70].map(function (v) { return '<button type="button" data-m="' + v + '" class="' + (v === margin ? 'on' : '') + '">' + v + '%</button>'; }).join('') + '</div><label class="pm-mgc"><input id="mg" type="number" inputmode="numeric" min="1" max="300" step="1" value="' + margin + '" aria-label="Margem personalizada"><i>%</i></label></div></div>' +
       '<div id="results" class="pm-grid" aria-live="polite"></div>';
     var form = m.querySelector('form'), results = m.querySelector('#results'), sups = m.querySelector('#sups'), bar = m.querySelector('#bar');
     var img = function (u) { return String(u || '').replace(/^http:/, 'https:').replace(/-I\.jpg$/, '-O.jpg'); };
@@ -51,7 +51,9 @@ window.starkFeatures = function (app) {
     form.onsubmit = function (e) { e.preventDefault(); run(form.elements.q.value); };
     m.querySelector('#niches').onclick = function (e) { var b = e.target.closest('[data-n]'); if (b) run(b.dataset.n); };
     m.querySelector('#sort').onclick = function (e) { var b = e.target.closest('[data-s]'); if (!b) return; sort = b.dataset.s; m.querySelectorAll('#sort button').forEach(function (x) { x.classList.toggle('on', x === b); }); draw(); };
-    m.querySelector('#mg').onchange = function () { margin = Number(this.value) || 30; draw(); };
+    function setMg(v) { v = Math.max(1, Math.min(300, Math.round(Number(v)) || 30)); margin = v; m.querySelectorAll('#mgp button').forEach(function (x) { x.classList.toggle('on', Number(x.dataset.m) === v); }); draw(); }
+    m.querySelector('#mgp').onclick = function (e) { var b = e.target.closest('[data-m]'); if (!b) return; m.querySelector('#mg').value = b.dataset.m; setMg(b.dataset.m); };
+    m.querySelector('#mg').onchange = function () { this.value = Math.max(1, Math.min(300, Math.round(Number(this.value)) || 30)); setMg(this.value); };
     sups.onclick = function (e) { var b = e.target.closest('[data-sup]'); if (!b) return; supF = supF === b.dataset.sup ? '' : b.dataset.sup; draw(); };
     results.onclick = async function (e) {
       var b = e.target.closest('[data-import]'); if (!b) return; b.disabled = true; b.textContent = 'Montando produto…';
