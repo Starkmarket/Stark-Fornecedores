@@ -9,8 +9,8 @@
 <link rel="stylesheet" href="/painel/operations.css">
 <link rel="stylesheet" href="/painel/theme.css">
 <link rel="stylesheet" href="/stripe-ui.css?v=1">
-<link rel="stylesheet" href="/painel/mono.css?v=48">
-<link rel="stylesheet" href="/painel/dark.css?v=36">
+<link rel="stylesheet" href="/painel/mono.css?v=49">
+<link rel="stylesheet" href="/painel/dark.css?v=37">
 <style>
 body{font-family:Inter,"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif}
 .pv-bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;position:sticky;top:0;z-index:30;padding:12px max(16px,env(safe-area-inset-left)) 12px max(16px,env(safe-area-inset-left));color:#fff;font-size:14px;line-height:1.4}
@@ -110,12 +110,12 @@ function _api(p,b,m){var o={};if(b!==undefined||m){o.method=m||'POST';o.headers=
   $('#tabs').innerHTML=PR.map(function(k){var a=by[k];return '<a href="#'+a[0]+'" class="'+(a[0]===cur?'on':'')+'">'+svg(a[2])+(SH[k]||a[1])+'</a>'}).join('')+'<button type="button" id="tmore" class="'+(more?'on':'')+'" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>Mais</button>';
   var old=document.getElementById('msh');if(old)old.remove();
   var sh=document.createElement('div');sh.id='msh';sh.className='msh';sh.hidden=true;
-  sh.innerHTML='<div class="msh-b"></div><div class="msh-p" role="dialog" aria-label="Mais áreas"><i class="msh-g"></i>'+GROUPS.map(function(g){var l=g[1].filter(function(k){return PR.indexOf(k)<0});return l.length?'<div class="msh-s"><span>'+g[0]+'</span>'+l.map(function(k){var a=by[k];return '<a href="#'+a[0]+'" class="'+(a[0]===cur?'on':'')+'">'+svg(a[2])+a[1]+'</a>'}).join('')+'</div>':''}).join('')+'</div>';
+  sh.innerHTML='<div class="msh-b"></div><div class="msh-p" role="dialog" aria-label="Mais áreas"><div class="msh-h"><b>Menu</b><button type="button" class="msh-x" aria-label="Fechar menu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+GROUPS.map(function(g){var l=g[1].filter(function(k){return PR.indexOf(k)<0});return l.length?'<div class="msh-s"><span>'+g[0]+'</span>'+l.map(function(k){var a=by[k];return '<a href="#'+a[0]+'" class="'+(a[0]===cur?'on':'')+'">'+svg(a[2])+a[1]+'</a>'}).join('')+'</div>':''}).join('')+'</div>';
   document.body.appendChild(sh);
   var tm=document.getElementById('tmore');
   function cl(){sh.classList.remove('in');tm.setAttribute('aria-expanded','false');setTimeout(function(){if(!sh.classList.contains('in'))sh.hidden=true},220)}
   tm.onclick=function(){if(sh.hidden){sh.hidden=false;tm.setAttribute('aria-expanded','true');requestAnimationFrame(function(){sh.classList.add('in')})}else cl()};
-  sh.querySelector('.msh-b').onclick=cl;sh.onclick=function(e){if(e.target.closest('a'))cl()};
+  sh.querySelector('.msh-b').onclick=cl;sh.querySelector('.msh-x').onclick=cl;document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)cl()});sh.onclick=function(e){if(e.target.closest('a'))cl()};
  }
  function head(t,extra){return '<div class="ph"><h1>'+t+'</h1>'+(extra||'')+'</div>'}
  function needMl(){return '<div class="lc"><div class="t">Conecte sua conta do Mercado Livre</div><div class="m">É por ela que a Stark publica seus anúncios, lê seus pedidos e responde seus clientes.</div><a class="btn btn-ml" href="/api/ml/auth">Conectar Mercado Livre</a></div>'}
