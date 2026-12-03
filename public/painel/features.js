@@ -161,40 +161,55 @@ window.starkFeatures = function (app) {
     var DN = ['Casa e cozinha', 'Fones e áudio', 'Pet shop', 'Beleza', 'Fitness', 'Ferramentas', 'Organização', 'Brinquedos'];
     var LVL = { platinum: 'MercadoLíder Platinum', gold: 'MercadoLíder Gold' };
     var NAT = [
-      ['Sacoleiras Atacadão', 'Moda', 'Roupas, bonés, jeans e perfumes no atacado e dropshipping.', 'sacoleiras atacadao', 1],
-      ['Atacadão dos Cosméticos', 'Beleza', 'Mais de 3.000 produtos de beleza, com integração a Mercado Livre e Shopee.', 'atacadao dos cosmeticos', 1],
-      ['Cem Tecnologia (C7 Drop)', 'Eletrônicos', 'Eletrônicos, games, brinquedos e utilidades, em São Paulo.', 'c7 drop cem tecnologia'],
-      ['Inova Atacadista', 'Eletrônicos', 'Acessórios de celular e eletrônicos com envio em até 48 horas.', 'inova atacadista'],
-      ['Hayamax', 'Eletrônicos', 'Distribuidora desde 1965 de informática, eletrônicos e acessórios.', 'hayamax'],
-      ['Mirão Distribuidora', 'Casa', 'Informática, eletrônicos e itens para casa, desde 1977.', 'mirao distribuidora'],
-      ['Gazin', 'Casa', 'Móveis, eletrodomésticos e eletrônicos de marcas conhecidas.', 'gazin dropshipping'],
-      ['Drop de Casa', 'Casa', 'Móveis e decoração, com mais de 600 produtos pronta entrega.', 'drop de casa'],
-      ['Mais Que Distribuidora', 'Pet e infantil', 'Mais de 4.000 produtos para pets, crianças, casa e banho.', 'mais que distribuidora'],
-      ['Capas no Atacado', 'Acessórios', 'Capas e películas para celular no atacado.', 'capas no atacado'],
-      ['Drop Make', 'Beleza', 'Maquiagem e cosméticos em dropshipping.', 'drop make'],
-      ['Mix Barato', 'Calçados', 'Calçados e artigos esportivos de Nova Serrana, MG.', 'mix barato nova serrana'],
-      ['Kaisan', 'Moda', 'Moda fitness, praia e lingerie, com fábrica própria.', 'kaisan moda fitness'],
-      ['Imagem Folheados', 'Joias', 'Semijoias folheadas a ouro e prata para revenda.', 'imagem folheados'],
-      ['Xtreme Atacado', 'Moda', 'Roupas e acessórios de moda no atacado.', ''],
-      ['Racy Modas', 'Moda', 'Moda fitness e feminina, de fábrica própria.', ''],
-      ['Grandes Grifes', 'Moda', 'Programa de dropshipping de grifes, com mais de 7.000 produtos.', ''],
-      ['Importados de Grife', 'Moda', 'Moda e acessórios no estilo de grife, a preços acessíveis.', ''],
-      ['Loja Rosa Tropical', 'Moda', 'Moda praia em dropshipping.', ''],
-      ['Atacado Barato', 'Calçados', 'Tênis esportivos e moda casual, de Nova Serrana, MG.', ''],
-      ['Revenda de Calçados', 'Calçados', 'Mais de 20.000 pares de calçados em estoque.', ''],
-      ['Empório Bags', 'Acessórios', 'Bolsas femininas, com estoque próprio.', ''],
-      ['Relógio Store', 'Acessórios', 'Relógios no atacado e em dropshipping.', ''],
-      ['Sinta Paris', 'Beleza', 'Perfumes inspirados, com mais de 1.500 fragrâncias.', ''],
-      ['BioVittas', 'Saúde', 'Fabricante de suplementos encapsulados e produtos naturais.', ''],
-      ['Santíssima Mãe', 'Religiosos', 'Artigos religiosos católicos, de Aparecida, SP.', ''],
-      ['All Nations', 'Eletrônicos', 'Distribuidora de informática e eletrônicos, com centros no ES e SC.', ''],
-      ['Feira da Madrugada SP', 'Variedades', 'Variedade de produtos, com frete grátis acima de certo valor.', ''],
-      ['Loja Dinka', 'Variedades', 'Vários nichos, de São Paulo.', ''],
-      ['Alpha Star Imports', 'Variedades', 'Fornecedor nacional de vários nichos, de São Paulo.', ''],
-      ['Lojão do MDF', 'Casa', 'Itens decorativos e personalizados em MDF.', 'lojao do mdf']
+      ['Sacoleiras Atacadão', 'Moda', 'Roupas, bonés, jeans, moletons e perfumes. Tem opção gratuita e opção paga.', 'sacoleiras atacadao', 1, ''],
+      ['Atacadão dos Cosméticos', 'Beleza', 'Maquiagem, cabelo e cuidados pessoais, mais de 3.000 produtos. Aprovação pelo WhatsApp.', 'atacadao dos cosmeticos', 1, 'https://www.atacadaodoscosmeticos.net.br/'],
+      ['Drop Make', 'Beleza', 'Maquiagem e cosméticos em dropshipping.', 'drop make', 0, 'https://dropmakeoficial.com.br/'],
+      ['Sinta Paris', 'Beleza', 'Perfumes contratipos, mais de 1.500 fragrâncias, sem pedido mínimo.', '', 0, ''],
+      ['Cem Tecnologia (C7 Drop)', 'Eletrônicos', 'Eletrônicos, games, informática e brinquedos, sem taxa mensal.', 'c7 drop cem tecnologia', 0, 'https://www.instagram.com/c7drop/'],
+      ['Inova Atacadista', 'Eletrônicos', 'Fones, cabos, carregadores, caixas de som e smartwatches. Despacho em até 48 horas.', 'inova atacadista', 0, 'https://www.inovaatacado.com.br/'],
+      ['Hayamax', 'Eletrônicos', 'Informática, gamer, áudio, ferramentas e instrumentos. Modelo pré-pago, exige CNPJ. Confirme se opera por dropshipping ou crossdocking.', 'hayamax', 0, 'https://hayamax.com.br/dropshipping'],
+      ['Hayonik', 'Eletrônicos', 'Áudio profissional, energia e acessórios técnicos, de Londrina, PR.', '', 0, 'https://hayonik.com.br/'],
+      ['Mirão Distribuidora', 'Eletrônicos', 'Informática, eletrônicos e utensílios, desde 1977, em São Paulo.', 'mirao distribuidora', 0, 'https://www.mirao.com.br/'],
+      ['All Nations', 'Eletrônicos', 'Informática, eletrônicos e segurança eletrônica, com centros no ES e SC.', '', 0, ''],
+      ['Macro Distribuidora', 'Eletrônicos', 'Informática, periféricos e variedades, forte no Centro-Oeste.', '', 0, ''],
+      ['Capas no Atacado', 'Acessórios', 'Capinhas, películas, cabos, carregadores e fones.', 'capas no atacado', 0, 'https://www.atacadodecapinhas.com.br/'],
+      ['Vivo na 25', 'Acessórios', 'Acessórios de celular no atacado online.', '', 0, 'https://vivona25.com.br/'],
+      ['Relógio Store', 'Acessórios', 'Relógios masculinos, femininos e infantis. Pedido mínimo de R$ 300.', '', 0, 'https://www.relogiostore.com.br/'],
+      ['Relógios no Atacado', 'Acessórios', 'Relógios masculinos e femininos no atacado.', '', 0, 'https://www.relogiosnoatacado.com/'],
+      ['Empório Bags', 'Acessórios', 'Bolsas femininas, com estoque próprio.', '', 0, ''],
+      ['Imagem Folheados', 'Joias', 'Semijoias e folheados. Confirme se o programa de dropshipping está ativo.', 'imagem folheados', 0, 'https://www.imagemfolheados.com.br/'],
+      ['LuxJoias', 'Joias', 'Semijoias, prata e ouro 18k. Acesso ao preço de fábrica por assinatura.', '', 0, ''],
+      ['Kaisan', 'Moda', 'Moda fitness, praia, lingerie e pijamas. Fábrica em Nova Friburgo, RJ.', 'kaisan moda fitness', 0, 'https://www.kaisan.com.br/'],
+      ['Racy Modas', 'Moda', 'Moda fitness e feminina, de fábrica própria desde 2012.', '', 0, 'https://www.instagram.com/useracy/'],
+      ['Litoral Moda Íntima', 'Moda', 'Lingerie e moda íntima.', '', 0, 'https://www.litoralmodaintima.com.br/'],
+      ['Sua Fábrica', 'Moda', 'Camisetas, camisas, calças e alfaiataria.', '', 0, 'https://suafabrica.com.br/'],
+      ['Xtreme Atacado', 'Moda', 'Streetwear, surfwear e moda jovem masculina.', '', 0, ''],
+      ['Grandes Grifes', 'Moda', 'Moda de grife, mais de 7.000 produtos. Loja liberada em 10 a 15 dias.', '', 0, ''],
+      ['Importados de Grife', 'Moda', 'Moda, acessórios e perfumes importados, sem CNPJ nem pedido mínimo.', '', 0, ''],
+      ['Loja Rosa Tropical', 'Moda', 'Moda praia em dropshipping, com taxa de adesão.', '', 0, ''],
+      ['Mix Barato', 'Calçados', 'Tênis e calçados casuais de Nova Serrana, MG. Mínimo de 6 pares.', 'mix barato nova serrana', 0, ''],
+      ['Atacado Barato', 'Calçados', 'Calçados e vestuário esportivo de Nova Serrana, MG.', '', 0, ''],
+      ['Revenda de Calçados', 'Calçados', 'Calçados femininos e bolsas, enviados de Jaú, SP. Aceita etiqueta de marketplace.', '', 0, 'https://www.revendadecalcados.com.br/'],
+      ['Atacado Rick', 'Calçados', 'Tênis femininos, masculinos e infantis e chuteiras.', '', 0, 'https://atacadorick.com/dropshipping/'],
+      ['Mais Que Distribuidora', 'Pet e infantil', 'Casa, cama, mesa, banho, bebê e pet, mais de 4.000 produtos. Sem pedido mínimo.', 'mais que distribuidora', 0, 'https://maisquedistribuidora.com.br/'],
+      ['Dropa Kids', 'Pet e infantil', 'Roupas infantis em dropshipping.', '', 0, 'https://dropakids.com.br/'],
+      ['Luppet Shop', 'Pet e infantil', 'Camas, tocas e arranhadores para pets, com personalização.', '', 0, ''],
+      ['Gazin', 'Casa', 'Móveis, eletrodomésticos e eletrônicos. Programa por comissão, exige CNPJ.', 'gazin dropshipping', 0, 'https://www.gazinatacado.com.br/'],
+      ['Drop de Casa', 'Casa', 'Móveis e decoração, mais de 600 produtos, de Mirassol, SP.', 'drop de casa', 0, ''],
+      ['Lojão do MDF', 'Casa', 'Decoração, caixas, nichos e brindes em MDF.', 'lojao do mdf', 0, 'https://www.lojaodomdf.com.br/'],
+      ['Loja Dinka', 'Personalizados', 'Roupas, presentes, decoração e produtos personalizados. Prazo de produção maior.', '', 0, 'https://dinka.com.br/'],
+      ['Dimona Camisetas', 'Personalizados', 'Camisetas e produtos personalizados sob demanda.', '', 0, 'https://www.camisadimona.com.br/'],
+      ['BioVittas', 'Saúde', 'Suplementos encapsulados e produtos naturais. Venda regulada pela ANVISA.', '', 0, 'https://www.biovittas.com.br/'],
+      ['Santíssima Mãe', 'Religiosos', 'Artigos religiosos católicos, de Aparecida, SP.', '', 0, 'https://www.santissimamae.com/'],
+      ['Alpha Star Imports', 'Variedades', 'Eletrônicos, utilidades, beleza e variedades, de São Paulo.', '', 0, ''],
+      ['DSLite', 'Plataformas', 'Hub com fornecedores de vários nichos. Integra por API, XML e planilha, e com Bling, Tiny e Anymarket. Assinatura mensal.', '', 0, 'https://dslite.com.br/'],
+      ['Dropify', 'Plataformas', 'Distribuidora e plataforma de marcas nacionais, com frete e etiquetas de marketplace. Exige CNPJ.', '', 0, 'https://dropify.com.br/'],
+      ['Drop Nacional', 'Plataformas', 'Conecta lojistas a fornecedores brasileiros. Integra com a Nuvemshop.', '', 0, 'https://dropnacional.com.br/'],
+      ['Drophar', 'Plataformas', 'Moda, beleza, fitness, casa, pet e eletrônicos. Exige CNPJ ativo.', '', 0, 'https://drophar.com.br/'],
+      ['OneDrop', 'Plataformas', 'Fornecedores nacionais com nota fiscal, focado em marketplaces.', '', 0, 'https://onedrop.com.br/']
     ];
     var CATS = (function () { var c = {}; NAT.forEach(function (s) { c[s[1]] = 1; }); return Object.keys(c).sort(function (a, b) { return a.localeCompare(b, 'pt-BR'); }); })();
-    var MLQ = { 'Moda': 'roupas femininas', 'Beleza': 'cosméticos', 'Eletrônicos': 'fones bluetooth', 'Casa': 'casa e cozinha', 'Pet e infantil': 'pet shop', 'Calçados': 'tênis', 'Acessórios': 'acessórios celular', 'Joias': 'semijoias', 'Saúde': 'suplementos', 'Religiosos': 'artigos religiosos', 'Variedades': 'utilidades domésticas' };
+    var MLQ = { 'Moda': 'roupas femininas', 'Beleza': 'cosméticos', 'Eletrônicos': 'fones bluetooth', 'Casa': 'casa e cozinha', 'Pet e infantil': 'pet shop', 'Calçados': 'tênis', 'Acessórios': 'acessórios celular', 'Joias': 'semijoias', 'Saúde': 'suplementos', 'Religiosos': 'artigos religiosos', 'Variedades': 'utilidades domésticas', 'Personalizados': 'produtos personalizados', 'Plataformas': 'utilidades domésticas' };
     var items = [], mine = {}, pool = {}, tab = 'l', cat = '', q = '', so = 'new', dnich = '';
     m.innerHTML = '<div class="mp-top"><div><h1 class="mp-h">Meus fornecedores</h1><p class="mp-sub">Guarde quem vende para você e encontre novos fornecedores.</p></div><button class="btn" id="sp-new" type="button">Adicionar</button></div>' +
       '<div class="sp-add" id="sp-add"><div class="sp-in"><form id="sp-f" class="sp-form"><div class="sp-g"><label>Nome<input class="f" name="name" maxlength="80" required placeholder="Ex.: Casa Útil Atacado"></label><label>WhatsApp ou e-mail<input class="f" name="contact" maxlength="120" placeholder="(11) 90000-0000"></label><label>Site ou link<input class="f" name="link" maxlength="300" placeholder="https://"></label></div>' +
@@ -247,10 +262,10 @@ window.starkFeatures = function (app) {
       m.querySelector('#sp-sn').hidden = o === 'm'; m.querySelector('#sp-sm').hidden = o === 'n';
       var f = NAT.map(function (s, i) { return { s: s, i: i }; }).filter(function (x) { var h = (x.s[0] + ' ' + x.s[1] + ' ' + x.s[2]).toLowerCase(); return (!c || x.s[1] === c) && w.every(function (t) { return h.indexOf(t) > -1; }); });
       m.querySelector('#sp-nc').textContent = f.length;
-      sg.innerHTML = f.length ? f.map(function (x, j) { var s = x.s, on = mine[s[0]]; return '<article class="sp-d" style="animation-delay:' + Math.min(j, 8) * 40 + 'ms"><div class="sp-t"><b>' + esc(s[0]) + '</b><span class="chip">' + esc(s[1]) + '</span></div>' + (s[4] ? '<span class="sp-v">Integra com Mercado Livre</span>' : '') + '<p class="sp-nt" style="margin:0">' + esc(s[2]) + '</p><div class="sp-bt"><button type="button" class="btn ' + (on ? 'btn--ghost' : '') + '" data-n="' + x.i + '"' + (on ? ' disabled' : '') + '>' + (on ? 'Na sua lista ✓' : 'Adicionar à lista') + '</button></div></article>'; }).join('') : '<div class="mp-empty"><b>Nenhum fornecedor encontrado</b><p>Tente outra busca ou categoria.</p></div>';
+      sg.innerHTML = f.length ? f.map(function (x, j) { var s = x.s, on = mine[s[0]]; return '<article class="sp-d" style="animation-delay:' + Math.min(j, 8) * 40 + 'ms"><div class="sp-t"><b>' + esc(s[0]) + '</b><span class="chip">' + esc(s[1]) + '</span></div>' + (s[4] ? '<span class="sp-v">Integra com Mercado Livre</span>' : '') + '<p class="sp-nt" style="margin:0">' + esc(s[2]) + '</p>' + (s[5] ? '<div class="sp-m"><a href="' + esc(s[5]) + '" target="_blank" rel="noopener noreferrer">Ver site oficial</a></div>' : '') + '<div class="sp-bt"><button type="button" class="btn ' + (on ? 'btn--ghost' : '') + '" data-n="' + x.i + '"' + (on ? ' disabled' : '') + '>' + (on ? 'Na sua lista ✓' : 'Adicionar à lista') + '</button></div></article>'; }).join('') : '<div class="mp-empty"><b>Nenhum fornecedor encontrado</b><p>Tente outra busca ou categoria.</p></div>';
     }
     sg.onclick = async function (e) { var b = e.target.closest('[data-n]'); if (!b) return; var s = NAT[b.dataset.n]; b.disabled = true; b.textContent = '...';
-      try { await api('/api/my-suppliers', { name: s[0], contact: '', link: 'https://lista.mercadolivre.com.br/' + encodeURIComponent(s[0].replace(/\s*\(.*\)/, '').replace(/\s+/g, '-').toLowerCase()), category: s[1], lead_days: '', note: s[2] }); mine[s[0]] = 1; b.textContent = 'Na sua lista ✓'; b.classList.add('btn--ghost'); toast('Adicionado à sua lista'); await load(); } catch (er) { toast(er.message); b.disabled = false; b.textContent = 'Adicionar à lista'; } };
+      try { await api('/api/my-suppliers', { name: s[0], contact: '', link: s[5] || 'https://lista.mercadolivre.com.br/' + encodeURIComponent(s[0].replace(/\s*\(.*\)/, '').replace(/\s+/g, '-').toLowerCase()), category: s[1], lead_days: '', note: s[2] }); mine[s[0]] = 1; b.textContent = 'Na sua lista ✓'; b.classList.add('btn--ghost'); toast('Adicionado à sua lista'); await load(); } catch (er) { toast(er.message); b.disabled = false; b.textContent = 'Adicionar à lista'; } };
     function drawDir() {
       var all = Object.keys(pool).map(function (k) { return pool[k]; }).sort(function (a, b) { return b.score - a.score; });
       m.querySelector('#sp-mc').textContent = all.length || '';
@@ -276,7 +291,7 @@ window.starkFeatures = function (app) {
       try { localStorage.setItem(AK, '1'); } catch (e) {}
       list.innerHTML = '<div class="empty">Adicionando fornecedores à sua lista...</div>';
       for (var i = 0; i < NAT.length && list.isConnected; i++) { var s = NAT[i]; if (mine[s[0]]) continue;
-        try { await api('/api/my-suppliers', { name: s[0], contact: '', link: 'https://lista.mercadolivre.com.br/' + encodeURIComponent(s[0].replace(/\s*\(.*\)/, '').replace(/\s+/g, '-').toLowerCase()), category: s[1], lead_days: '', note: s[2] }); } catch (er) { break; } }
+        try { await api('/api/my-suppliers', { name: s[0], contact: '', link: s[5] || 'https://lista.mercadolivre.com.br/' + encodeURIComponent(s[0].replace(/\s*\(.*\)/, '').replace(/\s+/g, '-').toLowerCase()), category: s[1], lead_days: '', note: s[2] }); } catch (er) { break; } }
       await load(); if (items.length) toast('Fornecedores nacionais adicionados à sua lista');
     }
     drawNat(); load().then(seed);
