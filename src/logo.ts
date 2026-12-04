@@ -42,7 +42,11 @@ export function dims(b: Uint8Array, type: string): number {
   return 0;
 }
 
+/** Sites cujo ícone de página é uma foto: usa só o favicon da marca. */
+const FAVICON_ONLY = /(^|\.)(magazineluiza|magalu)\.com(\.br)?$/i;
+
 export async function findLogo(host: string): Promise<{ body: ArrayBuffer; type: string } | null> {
+  if (FAVICON_ONLY.test(host)) { const r = await get(`https://www.google.com/s2/favicons?domain=${host}&sz=256`, 4000, 'image/*'); if (!r) return null; const type = r.headers.get('content-type')?.split(';')[0].trim().toLowerCase() ?? ''; return /^image\//.test(type) ? { body: await r.arrayBuffer(), type } : null; }
   const cands: string[] = [];
   const page = await get(`https://${host}/`, 4000, 'text/html');
   if (page) {
@@ -69,7 +73,7 @@ export async function findLogo(host: string): Promise<{ body: ArrayBuffer; type:
 export async function logoResponse(host: string, cache?: Cache): Promise<Response> {
   host = host.toLowerCase();
   if (!validHost(host)) return new Response('host inválido', { status: 400 });
-  const key = new Request(`https://logo.stark.internal/v2/${host}`);
+  const key = new Request(`https://logo.stark.internal/v3/${host}`);
   const hit = await cache?.match(key);
   if (hit) return hit;
   const f = await findLogo(host);
