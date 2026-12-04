@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="/painel/operations.css">
 <link rel="stylesheet" href="/painel/theme.css">
 <link rel="stylesheet" href="/stripe-ui.css?v=1">
-<link rel="stylesheet" href="/painel/mono.css?v=65">
+<link rel="stylesheet" href="/painel/mono.css?v=66">
 <link rel="stylesheet" href="/painel/dark.css?v=54">
 <style>
 body{font-family:Inter,"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -43,7 +43,7 @@ html[data-th=dark] .rs-sum{background:#222221;border-color:#353533}html[data-th=
 <div class="nt" id="nt"><button type="button" class="nt-b" id="ntb" aria-label="Notificações" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 1112 0c0 5 2 6 2 7H4c0-1 2-2 2-7zM10 20a2 2 0 004 0"/></svg><span class="nt-n" id="ntn" hidden>0</span></button><div class="nt-p" id="ntp" role="dialog" aria-label="Notificações" hidden><div class="nt-h"><b>Notificações</b><button type="button" id="ntr">Marcar como lidas</button></div><div class="nt-l" id="ntl"><div class="nt-e">Carregando...</div></div></div></div>
 <div class="wa-fab" id="wa"></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="/painel/features.js?v=14"></script>
+<script src="/painel/features.js?v=15"></script>
 <script src="/painel/bot.js?v=5" defer></script>
 <script src="/painel/tour.js?v=5" defer></script>
 <script>
@@ -483,7 +483,7 @@ function _api(p,b,m){var o={};if(b!==undefined||m){o.method=m||'POST';o.headers=
  document.addEventListener('click',function(e){if(!(me&&me.preview))return;var a=e.target.closest('a[href^="/api/"]');if(a){e.preventDefault();toast(LOCK)}},true);
 
  window.starkFeatures({VIEWS:VIEWS,api:api,esc:esc,brl:brl,head:head,toast:toast});
- function route(){clearInterval(timer);var w=document.getElementById('mdw');if(w)w.innerHTML='';var h=(location.hash||'#inicio').slice(1);if(!VIEWS[h])h='inicio';navs(h.indexOf('integracoes-')===0?'integracoes':h);var m=$('#m');m.innerHTML='';VIEWS[h](m);if(me&&me.preview&&h!=='conta'&&h!=='planos')m.insertAdjacentHTML('afterbegin','<span class="pv-lock">Modo prévia</span>');if(me&&me.announcement&&me.announcement.text){var an=document.createElement('div');an.className='an-bar'+(me.announcement.kind==='warn'?' warn':'');an.setAttribute('role','status');an.textContent=me.announcement.text;m.insertBefore(an,m.firstChild)}window.scrollTo(0,0)}
+ function route(){clearInterval(timer);var w=document.getElementById('mdw');if(w)w.innerHTML='';var h=(location.hash||'#inicio').slice(1);if(h.indexOf('meus-')===0&&VIEWS['meus-d'])h='meus-d';if(!VIEWS[h])h='inicio';navs(h.indexOf('integracoes-')===0?'integracoes':h==='meus-d'?'meus':h);var m=$('#m');m.innerHTML='';VIEWS[h](m);if(me&&me.preview&&h!=='conta'&&h!=='planos')m.insertAdjacentHTML('afterbegin','<span class="pv-lock">Modo prévia</span>');if(me&&me.announcement&&me.announcement.text){var an=document.createElement('div');an.className='an-bar'+(me.announcement.kind==='warn'?' warn':'');an.setAttribute('role','status');an.textContent=me.announcement.text;m.insertBefore(an,m.firstChild)}window.scrollTo(0,0)}
  window.addEventListener('hashchange',route);
 
  /* ---------- Notificações (sino) ---------- */

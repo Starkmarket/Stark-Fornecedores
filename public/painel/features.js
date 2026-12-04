@@ -115,6 +115,8 @@ window.starkFeatures = function (app) {
       box.innerHTML = d.items.length ? d.items.map(function (r) { return '<article class="lc"><div class="r"><strong>' + esc(r.product) + '</strong>' + st(r.stars) + '</div><p class="note-body">' + esc(r.text) + '</p></article>'; }).join('') : '<div class="empty">Nenhuma avaliação com comentário nos seus produtos publicados.</div>';
     }).catch(function (e) { failure(box, e); });
   };
+  var SUP = null;
+  V['meus-d'] = function (m) { if (!SUP) V.meus(document.createElement('div')); SUP.det(m); };
   V.meus = function (m) {
     var CHV = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
     var SRC = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM20 21l-4.5-4.5"/></svg>';
@@ -257,28 +259,48 @@ window.starkFeatures = function (app) {
       m.querySelector('#sp-nc').textContent = f.length;
       sg.innerHTML = f.length ? f.slice(0, shN).map(natRow).join('') + (f.length > shN ? '<button type="button" class="sr-more" data-more="n">Mostrar mais <em>' + Math.min(PG, f.length - shN) + '</em> · ' + (f.length - shN) + ' restantes</button>' : '') : '<div class="mp-empty"><b>Nenhum fornecedor encontrado</b><p>Tente outra busca ou categoria.</p></div>';
     }
-    function dtForm(on, v) { v = v || {}; return '<div class="sr-f"><label><span>WhatsApp ou e-mail do fornecedor</span><input name="contact" maxlength="120" placeholder="(11) 99999-0000" autocomplete="off" value="' + esc(v.contact || '') + '"></label><label><span>Prazo de envio (dias)</span><input name="lead" type="number" min="0" max="365" inputmode="numeric" placeholder="Ex.: 3" value="' + esc(v.lead || '') + '"></label></div><div class="sr-fa">' + (v.url ? '<a class="btn btn--ghost" href="' + esc(v.url) + '" target="_blank" rel="noopener noreferrer">Visitar site</a>' : '') + '<button type="button" class="btn" data-save' + (on ? ' disabled' : '') + '>' + (on ? 'Já está na sua lista' : 'Salvar na minha lista') + '</button></div>'; }
-    function openDt(row, html, save) {
-      var was = row.classList.contains('open'), host = row.parentNode;
-      host.querySelectorAll('.sr.open').forEach(function (r) { r.classList.remove('open'); var d = r.querySelector('.sr-dt'); if (d) d.remove(); });
-      if (was) return;
-      var d = document.createElement('div'); d.className = 'sr-dt'; d.innerHTML = html; row.appendChild(d); row.classList.add('open');
-      d.addEventListener('load', lgFix, true); d.addEventListener('error', lgFix, true);
-      d.addEventListener('click', function (e) { e.stopPropagation(); });
-      var sb = d.querySelector('[data-save]'); if (sb && !sb.disabled) sb.onclick = async function () { var c = d.querySelector('[name=contact]').value.trim(), l = d.querySelector('[name=lead]').value.trim(); sb.disabled = true; sb.textContent = 'Salvando...'; try { await save(c, l); toast('Fornecedor configurado e salvo'); } catch (er) { toast(er.message); sb.disabled = false; sb.textContent = 'Salvar na minha lista'; } };
-      requestAnimationFrame(function () { d.classList.add('in'); try { row.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} });
+    function entity(key) {
+      var k = key.charAt(0), id = key.slice(1);
+      if (k === 'n') { var n = NAT[+id]; if (!n) return null; return { name: n[0], cat: n[1], desc: n[2], url: n[5] || '', o: dom(n[5] || ''), flag: true, ml: !!n[4], link: n[5] || 'https://lista.mercadolivre.com.br/' + encodeURIComponent(n[0].replace(/\s*\(.*\)/, '').replace(/\s+/g, '-').toLowerCase()), note: n[2], origin: 'Fornecedor nacional' }; }
+      if (k === 'm') { var s = null; try { s = JSON.parse(sessionStorage.getItem('sml:' + id)); } catch (e) {} if (!s) return null; var pr = 'https://www.mercadolivre.com.br/perfil/' + encodeURIComponent(s.nickname); return { name: s.nickname, cat: 'Mercado Livre', desc: (LVL[s.level] || 'Vendedor verificado') + ' do Mercado Livre.', url: pr, o: '', logo: s.logo, stats: [[(s.positive * 100).toFixed(1).replace('.', ',') + '%', 'Avaliações positivas'], [s.completed.toLocaleString('pt-BR'), 'Vendas concluídas'], [LVL[s.level] || 'Verificado', 'Reputação']], link: pr, note: (LVL[s.level] || 'Vendedor') + ' · ' + (s.positive * 100).toFixed(1) + '% positivas · ' + s.completed + ' vendas', origin: 'Mercado Livre' }; }
+      return null;
     }
-    function detNat(row, i) { var s = NAT[i]; if (!s) return; var on = mine[s[0]];
-      openDt(row, '<p class="sr-dp">' + esc(s[2]) + '</p>' + (s[4] ? '<span class="sr-ml">Integra com Mercado Livre</span>' : '') + dtForm(on, { url: s[5] }) + '<p class="sr-dn">Informe como falar com ele e em quantos dias envia. Isso fica salvo na sua lista para você consultar.</p>', function (c, l) { return api('/api/my-suppliers', { name: s[0], contact: c, link: s[5] || 'https://lista.mercadolivre.com.br/' + encodeURIComponent(s[0].replace(/\s*\(.*\)/, '').replace(/\s+/g, '-').toLowerCase()), category: s[1], lead_days: l, note: s[2] }).then(function () { mine[s[0]] = 1; return load(); }); }); }
-    function detMl(row, id) { var s = pool[id]; if (!s) return; var on = mine[s.nickname];
-      openDt(row, '<div class="sr-st"><div><b>' + (s.positive * 100).toFixed(1).replace('.', ',') + '%</b><span>avaliações positivas</span></div><div><b>' + s.completed.toLocaleString('pt-BR') + '</b><span>vendas concluídas</span></div></div>' + dtForm(on, { url: 'https://www.mercadolivre.com.br/perfil/' + encodeURIComponent(s.nickname) }) + '<p class="sr-dn">Vendedor verificado do Mercado Livre. Informe contato e prazo para guardar na sua lista.</p>', function (c, l) { return api('/api/my-suppliers', { name: s.nickname, contact: c, link: 'https://www.mercadolivre.com.br/perfil/' + encodeURIComponent(s.nickname), category: 'Mercado Livre', lead_days: l, note: (LVL[s.level] || 'Vendedor') + ' · ' + (s.positive * 100).toFixed(1) + '% positivas · ' + s.completed + ' vendas' }).then(function () { mine[s.nickname] = 1; return load(); }); }); }
+    function det(box) {
+      var key = (location.hash || '').replace(/^#meus-/, ''), e = entity(key), tb = 'cfg', rec = null, ready = false;
+      if (!e) { box.innerHTML = '<a class="ip-back" href="#meus">‹ Meus fornecedores</a><div class="mp-empty"><b>Fornecedor não encontrado</b><p>Volte para a lista e escolha de novo.</p></div>'; return; }
+      var tile = function (z) { var inner = e.logo ? '<img src="' + esc(e.logo) + '" alt="" decoding="async" referrerpolicy="no-referrer" data-lg="p">' : e.o ? lgImg(e.o) : ''; return '<span class="ip-lg sd-lg" style="width:' + z + 'px;height:' + z + 'px;background:#fff;border:1px solid var(--line)">' + inner + '</span>'; };
+      function render() {
+        var on = !!rec, st = on ? 'Na sua lista' : 'Disponível';
+        var form = '<div class="ap2-box sd-fm"><div class="sr-f"><label><span>WhatsApp ou e-mail do fornecedor</span><input name="contact" maxlength="120" placeholder="(11) 99999-0000" autocomplete="off" value="' + esc(rec ? rec.contact || '' : '') + '"></label><label><span>Prazo de envio (dias)</span><input name="lead" type="number" min="0" max="365" inputmode="numeric" placeholder="Ex.: 3" value="' + esc(rec && rec.lead_days != null ? rec.lead_days : '') + '"></label><label class="sd-w"><span>Observação (opcional)</span><input name="note" maxlength="300" placeholder="Ex.: pedido mínimo, forma de pagamento" value="' + esc(rec ? (rec.note === e.note ? '' : rec.note || '') : '') + '"></label></div><div class="sr-fa"><button type="button" class="btn" data-save>' + (on ? 'Atualizar dados' : 'Salvar na minha lista') + '</button>' + (on ? '<button type="button" class="btn btn--ghost" data-del>Remover da lista</button>' : '') + '</div></div>';
+        var stats = e.stats ? '<dl class="ip-kv">' + e.stats.map(function (x) { return '<div><dt>' + esc(x[1]) + '</dt><dd>' + esc(x[0]) + '</dd></div>'; }).join('') + '</dl>' : '';
+        var steps = ['Abra o site do fornecedor e confira produtos, preços e condições.', 'Informe aqui o contato e o prazo de envio e salve na sua lista.', 'Na hora de vender, consulte a lista e fale direto com ele.'];
+        var cfg = '<div class="ap2-top">' + tile(36) + '<div class="ap2-tt"><b>' + esc(e.name) + '</b><span class="ap2-st ' + (on ? 'on' : '') + '">' + st + '</span><small>' + esc(e.cat) + '</small></div>' + (e.url ? '<a class="btn btn--ghost btn--sm" href="' + esc(e.url) + '" target="_blank" rel="noopener noreferrer">Visitar site</a>' : '') + '</div>' + stats +
+          '<div class="ap2-lead"><p>' + esc(e.desc) + (e.ml ? ' Também vende pelo Mercado Livre.' : '') + '</p></div>' +
+          '<h2 class="ip-h2">Configuração</h2>' + (ready ? form : '<div class="empty">Carregando...</div>') +
+          '<h2 class="ip-h2">Como funciona</h2><ol class="ip-ol">' + steps.map(function (t, i) { return '<li><i>' + (i + 1) + '</i>' + esc(t) + '</li>'; }).join('') + '</ol>' +
+          '<p class="ip-fn">Confira prazos, valores e condições direto com o fornecedor antes de fechar. Os dados ficam só na sua conta.</p>';
+        var about = '<h2 class="ip-h2" style="margin-top:0">Informações</h2><dl class="ip-info"><div><dt>Origem</dt><dd>' + esc(e.origin) + '</dd></div><div><dt>Categoria</dt><dd>' + esc(e.cat) + '</dd></div>' + (e.url ? '<div><dt>Site</dt><dd><a href="' + esc(e.url) + '" target="_blank" rel="noopener noreferrer">Abrir ↗</a></dd></div>' : '') + '<div><dt>Preço</dt><dd>Grátis para guardar na sua lista.</dd></div></dl>';
+        box.innerHTML = '<a class="ip-back" href="#meus">‹ Meus fornecedores</a><div class="ip-hd ap2-hd">' + tile(60) + '<div class="ip-hdt"><h1>' + esc(e.name) + (e.flag ? ' ' + FLAG : '') + '</h1><span class="ip-st ' + (on ? 'on' : '') + '">' + st + '</span></div></div>' +
+          '<div class="ip-tabs ip-tabs2" role="tablist">' + [['cfg', 'Configurações do fornecedor'], ['about', 'Sobre']].map(function (t) { return '<button type="button" role="tab" data-t="' + t[0] + '" aria-selected="' + (tb === t[0]) + '" class="' + (tb === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div><div class="ip-body">' + (tb === 'cfg' ? cfg : about) + '</div>';
+        box.querySelector('.ip-tabs2').onclick = function (ev) { var b = ev.target.closest('button'); if (!b) return; tb = b.dataset.t; render(); };
+        var sv = box.querySelector('[data-save]'), dl = box.querySelector('[data-del]');
+        if (sv) sv.onclick = async function () { var c = box.querySelector('[name=contact]').value.trim(), l = box.querySelector('[name=lead]').value.trim(), nt = box.querySelector('[name=note]').value.trim(); sv.disabled = true; sv.textContent = 'Salvando...';
+          try { if (rec) await api('/api/my-suppliers/' + rec.id, undefined, 'DELETE'); await api('/api/my-suppliers', { name: e.name, contact: c, link: e.link, category: e.cat, lead_days: l, note: nt || e.note }); toast('Fornecedor salvo na sua lista'); await refresh(); } catch (er) { toast(er.message); sv.disabled = false; sv.textContent = rec ? 'Atualizar dados' : 'Salvar na minha lista'; } };
+        if (dl) dl.onclick = async function () { dl.disabled = true; try { await api('/api/my-suppliers/' + rec.id, undefined, 'DELETE'); toast('Fornecedor removido'); await refresh(); } catch (er) { toast(er.message); dl.disabled = false; } };
+      }
+      async function refresh() { try { var d = await api('/api/my-suppliers'); rec = (d.items || []).filter(function (x) { return x.name === e.name; })[0] || null; } catch (er) { rec = null; } ready = true; if (box.isConnected) render(); }
+      box.addEventListener('load', lgFix, true); box.addEventListener('error', lgFix, true);
+      render(); refresh();
+    }
+    SUP = { det: det };
     m.querySelector('#sp-pg').addEventListener('load', lgFix, true); m.querySelector('#sp-pg').addEventListener('error', lgFix, true); m.querySelector('#sp-or').addEventListener('error', lgFix, true);
     list.addEventListener('load', lgFix, true); list.addEventListener('error', lgFix, true);
     sg.addEventListener('load', lgFix, true); sg.addEventListener('error', lgFix, true);
     m.querySelector('#sp-or').onclick = function (e) { var b = e.target.closest('[data-o]'); if (!b) return; var sel = m.querySelector('#sp-do'); sel.value = b.dataset.o; sel.dispatchEvent(new Event('change')); };
     m.querySelector('#sp-ch').onclick = function (e) { var b = e.target.closest('[data-v]'); if (!b) return; m.querySelector('#sp-dn').value = b.dataset.v; drawNat(); if (dg.dataset.ok) mlRun(); };
-    sg.onclick = function (e) { if (e.target.closest('[data-more]')) { shN += PG; drawNat(); return; } if (e.target.closest('a,.sr-dt')) return; var r = e.target.closest('.sr'); if (r) detNat(r, r.dataset.i); };
+    sg.onclick = function (e) { if (e.target.closest('[data-more]')) { shN += PG; drawNat(); return; } if (e.target.closest('a')) return; var r = e.target.closest('.sr'); if (r) location.hash = '#meus-n' + r.dataset.i; };
     function drawDir() {
+      Object.keys(pool).forEach(function (k) { try { sessionStorage.setItem('sml:' + k, JSON.stringify(pool[k])); } catch (e) {} });
       var all = Object.keys(pool).map(function (k) { return pool[k]; }).sort(function (a, b) { return b.score - a.score; });
       m.querySelector('#sp-mc').textContent = all.length || '';
       dg.innerHTML = all.length ? all.slice(0, shM).map(function (s, i) { var on = mine[s.nickname]; return '<article class="sr" tabindex="0" data-i="' + esc(s.seller_id) + '" style="animation-delay:' + Math.min(i, 8) * 30 + 'ms">' + srAv(s.nickname, '', s.logo) + '<div class="sr-b"><div class="sr-n"><b>' + esc(s.nickname) + '</b><span class="sr-ml">' + esc(LVL[s.level] || 'Verificado') + '</span></div><p>' + (s.positive * 100).toFixed(1).replace('.', ',') + '% positivas · ' + s.completed.toLocaleString('pt-BR') + ' vendas</p></div><div class="sr-x"><button type="button" class="sr-btn' + (on ? ' on' : '') + '" data-c="' + esc(s.seller_id) + '"' + (on ? ' disabled' : '') + '>' + (on ? 'Na lista' : 'Configurar') + '</button></div></article>'; }).join('') + (all.length > shM ? '<button type="button" class="sr-more" data-more="m">Mostrar mais <em>' + Math.min(PG, all.length - shM) + '</em> de ' + (all.length - shM) + ' restantes</button>' : '') : '<div class="mp-empty"><b>Nenhum fornecedor encontrado</b><p>Tente outro nicho.</p></div>';
@@ -295,7 +317,7 @@ window.starkFeatures = function (app) {
     m.querySelector('#sp-do').onchange = function () { drawNat(); if ((this.value === '' || this.value === 'm') && !dg.dataset.ok) { dg.dataset.ok = 1; mlRun(); } };
     m.querySelector('#sp-dq').oninput = function () { drawNat(); clearTimeout(dtm); dtm = setTimeout(function () { if (dg.dataset.ok) mlRun(); }, 600); };
     dg.addEventListener('load', lgFix, true); dg.addEventListener('error', lgFix, true);
-    dg.onclick = function (e) { var mb = e.target.closest('[data-more]'); if (mb) { shM += PG; drawDir(); return; } if (e.target.closest('a,.sr-dt')) return; var r = e.target.closest('.sr'); if (r) detMl(r, r.dataset.i); };
+    dg.onclick = function (e) { var mb = e.target.closest('[data-more]'); if (mb) { shM += PG; drawDir(); return; } if (e.target.closest('a')) return; var r = e.target.closest('.sr'); if (r) location.hash = '#meus-m' + r.dataset.i; };
     drawNat(); load();
   };
   V.planos = function (m) {

@@ -1280,3 +1280,8 @@ html[data-th=dark] .side .acg:hover,html[data-th=dark] .side .acg.on{color:#fff!
 @media(prefers-reduced-motion:reduce){.sr-dt{transition:none}}
 .sr.open .sr-b p{display:none}
 .sr-fa .btn--ghost{border:1px solid var(--line2,#d4d4d4)}
+/* supplier page */
+.sd-lg img{padding:8px!important}.sd-lg{border-radius:16px}
+.sd-fm{padding:16px}.sd-fm .sr-f{margin-top:0}.sd-w{grid-column:1/-1}
+.ip-hdt h1 .sr-fl{vertical-align:middle;margin-left:4px}
+@media(max-width:700px){.sd-fm .sr-fa{flex-direction:column}.sd-fm .sr-fa .btn{width:100%}}
