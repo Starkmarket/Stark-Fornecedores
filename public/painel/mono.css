@@ -1261,3 +1261,4 @@ html[data-th=dark] .side .acg:hover,html[data-th=dark] .side .acg.on{color:#fff!
 .sr-av img{padding:5px}
 .sr:not(:has(.sr-av)){padding-left:66px}
 @media(max-width:640px){.sr:not(:has(.sr-av)){padding-left:12px}}
+.sr:not(:has(.sr-av)){padding-left:14px!important}
