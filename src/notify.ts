@@ -2,6 +2,7 @@ import type { Env } from './ml.ts';
 import { emailHtml } from './email-template.ts';
 import { planById } from './plans.ts';
 import { makeCookie } from './session.ts';
+import { pushApps } from './apps.ts';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const brl = (cents: number) => `R$ ${(cents / 100).toFixed(2).replace('.', ',')}`;
@@ -54,17 +55,18 @@ function noteFor(kind: MailKind, ctx: Ctx): { title: string; body: string; link:
     default: return null;
   }
 }
-async function addNote(env: Env, acct: string, kind: MailKind, ctx: Ctx) {
+async function addNote(env: Env, acct: string, kind: MailKind, ctx: Ctx): Promise<boolean> {
   try {
-    const n = noteFor(kind, ctx); if (!n) return;
+    const n = noteFor(kind, ctx); if (!n) return false;
     const ref = ctx.ref ?? (ctx.paidUntil ? new Date(ctx.paidUntil).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10));
-    await env.DB.prepare('INSERT OR IGNORE INTO notifications(id,account_id,kind,ref,title,body,link,created_at) VALUES (?,?,?,?,?,?,?,?)').bind(crypto.randomUUID(), acct, kind, ref, n.title, n.body.slice(0, 300), n.link, Date.now()).run();
-  } catch { /* tabela ainda não migrada */ }
+    const r = await env.DB.prepare('INSERT OR IGNORE INTO notifications(id,account_id,kind,ref,title,body,link,created_at) VALUES (?,?,?,?,?,?,?,?)').bind(crypto.randomUUID(), acct, kind, ref, n.title, n.body.slice(0, 300), n.link, Date.now()).run();
+    return r.meta.changes > 0;
+  } catch { return false; /* tabela ainda não migrada */ }
 }
 
 /** Envia o e-mail de cobrança uma única vez por (conta, tipo, referência). Nunca lança erro. */
 export async function notify(env: Env, acct: string, kind: MailKind, ctx: Ctx = {}): Promise<void> {
-  await addNote(env, acct, kind, ctx);
+  if (await addNote(env, acct, kind, ctx)) await pushApps(env, acct, kind, noteFor(kind, ctx));
   if (!env.RESEND_API_KEY) return;
   try {
     const a = await env.DB.prepare('SELECT name,email FROM accounts WHERE id=?').bind(acct).first<{ name: string; email: string }>();

@@ -402,38 +402,109 @@ window.starkFeatures = function (app) {
       steps: ['Toque em Solicitar conexão e fale com a Stark pelo WhatsApp.', 'Informe o e-mail da sua conta de vendedor da Amazon.', 'A Stark libera a conexão e avisa você aqui no painel.'],
       perms: [['Produtos', 'Leitura e escrita', 'Criar e atualizar ofertas.'], ['Pedidos', 'Leitura', 'Ler vendas e envio.']] }
   ];
+  APPS[0].cat = 'Canais de venda'; APPS[0].feat = 1; APPS[1].cat = 'Canais de venda'; APPS[1].feat = 1; APPS[2].cat = 'Canais de venda'; APPS[3].cat = 'Canais de venda'; APPS[4].cat = 'Canais de venda';
+  var GEN = { 'Canais de venda': [['Produtos', 'Leitura e escrita', 'Criar e atualizar produtos no canal.'], ['Pedidos', 'Leitura', 'Ler vendas e dados de envio.']], 'Pagamentos': [['Pagamentos', 'Leitura', 'Ler cobranças e status de pagamento.'], ['Conta', 'Leitura', 'Identificação da conta conectada.']], 'Frete e logística': [['Cotação de frete', 'Leitura', 'Calcular prazo e valor de envio.'], ['Etiquetas e rastreio', 'Leitura e escrita', 'Gerar etiquetas e ler o código de rastreio.']], 'ERP e contabilidade': [['Pedidos', 'Leitura e escrita', 'Enviar pedidos e notas fiscais.'], ['Produtos', 'Leitura', 'Ler cadastro de produtos e estoque.']], 'Marketing': [['Campanhas', 'Leitura', 'Ler desempenho de anúncios e públicos.'], ['Conta', 'Leitura', 'Identificação da conta conectada.']], 'Atendimento': [['Conversas', 'Leitura e escrita', 'Ler e responder mensagens de clientes.'], ['Contatos', 'Leitura', 'Ler dados de contato dos clientes.']] };
+  function mk(id, name, cat, dom, desc, feat) {
+    var A = { id: id, name: name, cat: cat, dom: dom, desc: desc, img: '/api/logo?d=' + dom, bg: '#fff', dev: name, site: 'https://' + dom, feat: feat ? 1 : 0, intro: desc + ' Conecte a Stark ao ' + name + ' para trabalhar tudo em um lugar só.', steps: ['Toque em Solicitar conexão e fale com a Stark pelo WhatsApp.', 'Informe os dados da sua conta no ' + name + '.', 'A Stark libera a conexão e avisa você aqui no painel.'], perms: GEN[cat], uses: [['Conexão', 'a Stark conecta a sua conta do ' + name + ' com segurança.'], ['Sincronização', 'dados da sua operação ficam organizados no painel (em liberação).'], ['Acompanhamento', 'a equipe da Stark acompanha a liberação pelo WhatsApp.']] };
+    APPS.push(A); return A;
+  }
+  var HOOK = [['Pedidos', 'Envio', 'Pedido novo, entregue ou com problema.'], ['Estoque e custos', 'Envio', 'Produto sem estoque e custo do fornecedor que subiu.'], ['Conexões', 'Envio', 'Aviso quando uma conexão expira.']];
+  var PUSH = {
+    telegram: { f: [['token', 'Token do bot', '123456789:AAH…', 1], ['chat', 'ID do chat ou @canal', '123456789', 0]], st: ['Abra o @BotFather no Telegram, envie /newbot e copie o token do bot.', 'Descubra o seu ID de chat falando com o @userinfobot, ou use o @canal onde o bot é administrador.', 'Cole os dois campos abaixo e toque em Conectar.'] },
+    discord: { f: [['url', 'URL do webhook', 'https://discord.com/api/webhooks/…', 1]], st: ['No Discord, abra o canal e vá em Editar canal › Integrações › Webhooks.', 'Toque em Novo webhook e em Copiar URL do webhook.', 'Cole a URL abaixo e toque em Conectar.'] },
+    slack: { f: [['url', 'URL do webhook', 'https://hooks.slack.com/services/…', 1]], st: ['Em api.slack.com/apps crie um app e ative Incoming Webhooks.', 'Toque em Add New Webhook to Workspace e escolha o canal.', 'Cole a URL abaixo e toque em Conectar.'] },
+    zapier: { f: [['url', 'URL do webhook', 'https://hooks.zapier.com/hooks/catch/…', 1]], st: ['No Zapier crie um Zap com o gatilho Webhooks by Zapier › Catch Hook.', 'Copie a URL do webhook que o Zapier mostra.', 'Cole abaixo e toque em Conectar. Use Enviar teste para o Zapier reconhecer os campos.'] },
+    make: { f: [['url', 'URL do webhook', 'https://hook.make.com/…', 1]], st: ['No Make crie um cenário com o módulo Webhooks › Custom webhook.', 'Copie o endereço do webhook.', 'Cole abaixo e toque em Conectar. Use Enviar teste para o Make reconhecer os dados.'] },
+    n8n: { f: [['url', 'URL do webhook (Production)', 'https://seu-n8n.com/webhook/…', 1]], st: ['No n8n adicione um nó Webhook com método POST.', 'Copie a Production URL do nó.', 'Cole abaixo e toque em Conectar.'] }
+  };
+  [['telegram', 'Telegram', 'telegram.org', 'Receba pedidos, estoque e alertas de custo direto no Telegram.', 1], ['discord', 'Discord', 'discord.com', 'Alertas da sua loja em um canal do Discord.', 0], ['slack', 'Slack', 'slack.com', 'Alertas da sua loja em um canal do Slack.', 0], ['zapier', 'Zapier', 'zapier.com', 'Envie os eventos da Stark para planilhas, CRM e mais de 6 mil apps.', 1], ['make', 'Make', 'make.com', 'Automatize a operação enviando eventos da Stark para o Make.', 0], ['n8n', 'n8n', 'n8n.io', 'Conecte a Stark ao seu n8n com um webhook.', 0]].forEach(function (x) {
+    var A = mk(x[0], x[1], 'Automação e alertas', x[2], x[3], x[4]); A.push = 1; A.live = true; A.fields = PUSH[x[0]].f; A.steps = PUSH[x[0]].st; A.perms = HOOK;
+    A.intro = x[3] + ' Escolha quais avisos quer receber e a Stark envia na hora.';
+  });
+  [['magalu', 'Magalu', 'Canais de venda', 'magazineluiza.com.br', 'Venda no Magalu e acompanhe pedidos pela Stark.'], ['tiktokshop', 'TikTok Shop', 'Canais de venda', 'tiktok.com', 'Leve seus produtos para o TikTok Shop.'], ['aliexpress', 'AliExpress', 'Canais de venda', 'aliexpress.com', 'Importe produtos e pedidos do AliExpress.'],
+    ['stripe', 'Stripe', 'Pagamentos', 'stripe.com', 'Receba pagamentos online com cartão e carteiras digitais.', 1], ['mercadopago', 'Mercado Pago', 'Pagamentos', 'mercadopago.com.br', 'Pix, cartão e boleto com a conta Mercado Pago.', 1], ['pagbank', 'PagBank', 'Pagamentos', 'pagbank.com.br', 'Receba vendas pelo PagBank.'], ['asaas', 'Asaas', 'Pagamentos', 'asaas.com', 'Cobranças, Pix e boletos com o Asaas.'], ['pagarme', 'Pagar.me', 'Pagamentos', 'pagar.me', 'Gateway de pagamento para a sua operação.'],
+    ['melhorenvio', 'Melhor Envio', 'Frete e logística', 'melhorenvio.com.br', 'Cote fretes e gere etiquetas de várias transportadoras.', 1], ['correios', 'Correios', 'Frete e logística', 'correios.com.br', 'Envios e rastreio pelos Correios.'], ['jadlog', 'Jadlog', 'Frete e logística', 'jadlog.com.br', 'Envios e rastreio pela Jadlog.'], ['kangu', 'Kangu', 'Frete e logística', 'kangu.com.br', 'Cotação de frete e etiquetas com o Kangu.'], ['frenet', 'Frenet', 'Frete e logística', 'frenet.com.br', 'Compare transportadoras em um só lugar.'],
+    ['bling', 'Bling', 'ERP e contabilidade', 'bling.com.br', 'Envie pedidos e notas fiscais para o Bling.', 1], ['tiny', 'Tiny ERP', 'ERP e contabilidade', 'tiny.com.br', 'Sincronize pedidos e estoque com o Tiny.'], ['omie', 'Omie', 'ERP e contabilidade', 'omie.com.br', 'Gestão financeira e fiscal com o Omie.'], ['contaazul', 'Conta Azul', 'ERP e contabilidade', 'contaazul.com', 'Financeiro e contabilidade com o Conta Azul.'], ['nuvemfiscal', 'Nuvem Fiscal', 'ERP e contabilidade', 'nuvemfiscal.com.br', 'Emita notas fiscais automaticamente.'],
+    ['metaads', 'Meta Ads', 'Marketing', 'facebook.com', 'Acompanhe anúncios do Facebook e Instagram.'], ['googleads', 'Google Ads', 'Marketing', 'ads.google.com', 'Acompanhe campanhas no Google.'], ['googleanalytics', 'Google Analytics', 'Marketing', 'analytics.google.com', 'Veja o tráfego e as conversões da sua loja.'], ['mailchimp', 'Mailchimp', 'Marketing', 'mailchimp.com', 'E-mail marketing para os seus clientes.'], ['rdstation', 'RD Station', 'Marketing', 'rdstation.com', 'Automação de marketing com o RD Station.'],
+    ['whatsapp', 'WhatsApp Business', 'Atendimento', 'whatsapp.com', 'Atenda clientes pelo WhatsApp Business.', 1], ['zendesk', 'Zendesk', 'Atendimento', 'zendesk.com', 'Central de atendimento com o Zendesk.'], ['tawk', 'Tawk.to', 'Atendimento', 'tawk.to', 'Chat ao vivo para a sua loja.'], ['octadesk', 'Octadesk', 'Atendimento', 'octadesk.com', 'Atendimento multicanal com o Octadesk.']
+  ].forEach(function (x) { mk(x[0], x[1], x[2], x[3], x[4], x[5]); });
+  var CATORD = ['Canais de venda', 'Automação e alertas', 'Pagamentos', 'Frete e logística', 'ERP e contabilidade', 'Marketing', 'Atendimento'];
+  document.addEventListener('error', function (e) { var im = e.target; if (!im || im.tagName !== 'IMG' || !im.dataset || !im.dataset.d) return; if (!im.dataset.f) { im.dataset.f = '1'; im.src = 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(im.dataset.d) + '&sz=128'; } else im.style.visibility = 'hidden'; }, true);
   var byId = {}; APPS.forEach(function (a) { byId[a.id] = a; });
-  var tile = function (a, s) { return '<span class="ip-lg" style="width:' + s + 'px;height:' + s + 'px;background:' + a.bg + '"><img src="' + a.img + '" alt="" loading="lazy"></span>'; };
-  var conns = function () { return api('/api/me').then(function (d) { return { ml: d.ml || null, shopee: d.shopee || null, shopeeOk: !!d.shopee_available }; }).catch(function () { return { ml: null, shopee: null, shopeeOk: false }; }); };
+  var tile = function (a, s) { return '<span class="ip-lg" style="width:' + s + 'px;height:' + s + 'px;background:' + a.bg + '"><img src="' + a.img + '" alt="" decoding="async"' + (a.dom ? ' data-d="' + a.dom + '"' : '') + '></span>'; };
+  var conns = function () { return api('/api/me').then(function (d) { return { ml: d.ml || null, shopee: d.shopee || null, shopeeOk: !!d.shopee_available, apps: d.apps || [] }; }).catch(function () { return { ml: null, shopee: null, shopeeOk: false, apps: [] }; }); };
+  window.starkApps = { connected: function (me) { var o = []; if (!me) return o; if (me.ml) o.push(byId.mercadolivre); if (me.shopee) o.push(byId.shopee); (me.apps || []).forEach(function (id) { if (byId[id]) o.push(byId[id]); }); return o; } };
+  function syncSide() { api('/api/me').then(function (d) { if (window.starkSide) window.starkSide(d); }).catch(function () {}); }
   V.integracoes = function (m) {
-    var tab = 'inst', q = '', cn = { ml: null, shopee: null, shopeeOk: false }, ready = false;
-    var lv = function (a) { return a.id === 'shopee' ? cn.shopeeOk : !!a.live; }, onn = function (a) { return lv(a) && !!(a.id === 'mercadolivre' ? cn.ml : a.id === 'shopee' ? cn.shopee : null); };
+    var tab = 'inst', q = '', cn = { ml: null, shopee: null, shopeeOk: false, apps: [] }, ready = false;
+    var lv = function (a) { return a.id === 'shopee' ? cn.shopeeOk : !!a.live; }, onn = function (a) { return lv(a) && !!(a.id === 'mercadolivre' ? cn.ml : a.id === 'shopee' ? cn.shopee : a.push ? cn.apps.indexOf(a.id) > -1 : null); };
     m.innerHTML = '<div class="mp-top"><div><h1 class="mp-h">Aplicativos</h1><p class="mp-sub">Conecte a Stark aos canais onde você vende. Produtos, pedidos e entregas em um lugar só.</p></div></div>' +
       '<nav class="ip-tabs" aria-label="Aplicativos"><button type="button" data-t="inst" class="on">Instalado</button><button type="button" data-t="all">Todos os apps</button></nav>' +
       '<label class="cf-s ip-s"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM20 21l-4.5-4.5"/></svg><input id="ipq" type="search" placeholder="Buscar aplicativos" aria-label="Buscar aplicativos"></label><div id="ipb"></div>';
-    function row(a, on) {
-      var live = lv(a), act = live ? (on ? 'Gerenciar' : 'Conectar') : 'Ver detalhes';
-      return '<a class="ip-row" href="#integracoes-' + a.id + '">' + tile(a, 44) + '<span class="ip-t"><b>' + esc(a.name) + '</b><small>' + esc(a.desc) + '</small></span><span class="ip-st ' + (on ? 'on' : '') + '">' + (live ? (on ? 'Conectado' : 'Disponível') : 'Em liberação') + '</span><span class="ip-go">' + act + '</span></a>';
+    function badge(a) { var live = lv(a), on = onn(a); return '<span class="ip-st ' + (on ? 'on' : '') + '">' + (live ? (on ? 'Conectado' : 'Disponível') : 'Em liberação') + '</span>'; }
+    function row(a) {
+      var live = lv(a), on = onn(a), act = live ? (on ? 'Gerenciar' : 'Conectar') : 'Ver detalhes';
+      return '<a class="ip-row" href="#integracoes-' + a.id + '">' + tile(a, 44) + '<span class="ip-t"><b>' + esc(a.name) + '</b><small>' + esc(a.desc) + '</small></span>' + badge(a) + '<span class="ip-go">' + act + '</span></a>';
+    }
+    function feat(a) { return '<a class="ip-fc" href="#integracoes-' + a.id + '">' + tile(a, 48) + '<span class="ip-t"><b>' + esc(a.name) + '</b><small>' + esc(a.desc) + '</small></span>' + badge(a) + '</a>'; }
+    function promo() {
+      var pick = ['telegram', 'stripe', 'mercadolivre', 'shopee', 'bling', 'melhorenvio', 'zapier', 'mercadopago', 'whatsapp', 'discord', 'slack', 'amazon', 'shopify', 'make', 'nuvemshop'].map(function (id) { return byId[id]; }).filter(Boolean);
+      return '<section class="ip-promo"><div class="ip-pt"><h2>Procurando outras integrações?</h2><p>Diga qual app você usa e a Stark prioriza a conexão. Os apps de alertas, como Telegram, Discord, Slack e webhooks, já funcionam hoje.</p><a class="btn btn--ghost" target="_blank" rel="noopener" href="' + WA + encodeURIComponent('Olá! Quero sugerir uma integração para a Stark: ') + '">Sugerir integração ›</a></div><div class="ip-pg" aria-hidden="true">' + pick.map(function (a) { return tile(a, 64); }).join('') + '</div></section>';
     }
     function draw() {
       var el = document.getElementById('ipb'); if (!el) return; var k = q.toLowerCase().trim();
-      var fit = function (a) { return !k || (a.name + ' ' + a.desc).toLowerCase().indexOf(k) > -1; };
+      var fit = function (a) { return !k || (a.name + ' ' + a.desc + ' ' + a.cat).toLowerCase().indexOf(k) > -1; };
       if (!ready) { el.innerHTML = '<div class="empty">Carregando...</div>'; return; }
-      var list = tab === 'inst' ? APPS.filter(function (a) { return onn(a) && fit(a); }) : APPS.filter(fit);
-      var out = '<div class="ip-card">' + (list.length ? list.map(function (a) { return row(a, onn(a)); }).join('') : '<div class="ip-none"><b>' + (k ? 'Nenhum app encontrado.' : 'Nenhum aplicativo instalado ainda') + '</b>' + (k ? '' : '<p>Conecte o Mercado Livre para começar a vender com a Stark.</p><button type="button" class="btn" data-t="all">Ver todos os apps</button>') + '</div>') + '</div>';
-      if (tab === 'inst' && !k) {
-        var cols = [['Disponível agora', cn.shopeeOk ? ['mercadolivre', 'shopee'] : ['mercadolivre']], ['Em liberação', cn.shopeeOk ? ['shopify'] : ['shopee', 'shopify']], ['Chegando em breve', ['nuvemshop', 'amazon']]];
-        out += '<h2 class="ip-h2">Apps recomendados</h2><div class="ip-cols">' + cols.map(function (c) { return '<div class="ip-col"><h3>' + c[0] + '</h3>' + c[1].map(function (id) { var a = byId[id]; return '<a class="ip-mini" href="#integracoes-' + a.id + '">' + tile(a, 40) + '<span class="ip-t"><b>' + esc(a.name) + '</b><small>' + esc(a.desc) + '</small></span><span class="ip-go">' + (lv(a) ? (onn(a) ? 'Gerenciar' : 'Conectar') : 'Ver') + '</span></a>'; }).join('') + '</div>'; }).join('') + '</div>';
+      var out = '';
+      if (tab === 'inst') {
+        var list = APPS.filter(function (a) { return onn(a) && fit(a); });
+        out = '<div class="ip-card">' + (list.length ? list.map(row).join('') : '<div class="ip-none"><b>' + (k ? 'Nenhum app encontrado.' : 'Nenhum aplicativo instalado ainda') + '</b>' + (k ? '' : '<p>Conecte o Mercado Livre ou um app de alertas para começar.</p><button type="button" class="btn" data-t="all">Ver todos os apps</button>') + '</div>') + '</div>';
+        if (!k) out += '<h2 class="ip-h2">Em destaque</h2><div class="ip-fg">' + APPS.filter(function (a) { return a.feat && !onn(a); }).slice(0, 6).map(feat).join('') + '</div>';
+      } else if (k) {
+        var r = APPS.filter(fit); out = '<div class="ip-card">' + (r.length ? r.map(row).join('') : '<div class="ip-none"><b>Nenhum app encontrado.</b></div>') + '</div>';
+      } else {
+        out = '<h2 class="ip-h2" style="margin-top:20px">Em destaque</h2><div class="ip-fg">' + APPS.filter(function (a) { return a.feat; }).slice(0, 9).map(feat).join('') + '</div>' +
+          CATORD.map(function (c) { var l = APPS.filter(function (a) { return a.cat === c; }); return l.length ? '<h2 class="ip-h2">' + c + ' <em class="ip-n">' + l.length + '</em></h2><div class="ip-card" style="margin-top:0">' + l.map(row).join('') + '</div>' : ''; }).join('');
       }
-      el.innerHTML = out;
+      el.innerHTML = out + (k ? '' : promo());
     }
     m.querySelector('.ip-tabs').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; tab = b.dataset.t; m.querySelectorAll('.ip-tabs button').forEach(function (x) { x.classList.toggle('on', x === b); }); draw(); };
     m.querySelector('#ipb').onclick = function (e) { var b = e.target.closest('button[data-t]'); if (!b) return; tab = b.dataset.t; m.querySelectorAll('.ip-tabs button').forEach(function (x) { x.classList.toggle('on', x.dataset.t === tab); }); draw(); };
     m.querySelector('#ipq').oninput = function () { q = this.value; draw(); };
-    draw(); conns().then(function (c) { cn = c; ready = true; if (m.isConnected) draw(); });
+    draw(); conns().then(function (c) { cn = c; ready = true; if (cn.ml || cn.shopee || cn.apps.length) { /* já há apps */ } if (m.isConnected) draw(); });
   };
+  function pushPage(m, a) {
+    var cfg = PUSH_CFG(a), conn = null, evs = {}, tab = 'cfg', ready = false;
+    var chip = function (t) { return '<span class="ap2-chip">' + esc(t) + '</span>'; };
+    function render() {
+      var on = !!conn;
+      var fld = a.fields.map(function (f) { return '<label class="sd-w"><span>' + esc(f[1]) + '</span><input name="' + f[0] + '" autocomplete="off" spellcheck="false" maxlength="500" placeholder="' + esc(on && conn[f[0]] ? conn[f[0]] + ' (deixe vazio para manter)' : f[2]) + '"' + (f[3] ? ' type="password"' : '') + '></label>'; }).join('');
+      var ev = Object.keys(evs).map(function (k) { var c = conn ? conn.events.indexOf(k) > -1 : true; return '<label class="pp-ev"><input type="checkbox" name="ev" value="' + k + '"' + (c ? ' checked' : '') + '><span>' + esc(evs[k]) + '</span></label>'; }).join('');
+      var form = '<div class="ap2-box sd-fm"><div class="sr-f pp-f">' + fld + '</div><div class="pp-evs"><small>Avisos que você quer receber</small><div>' + ev + '</div></div><div class="sr-fa"><button type="button" class="btn" id="pp-save">' + (on ? 'Salvar alterações' : 'Conectar ' + esc(a.name)) + '</button>' + (on ? '<button type="button" class="btn btn--ghost" id="pp-test">Enviar teste</button>' : '') + '</div></div>';
+      var acct = on ? '<dl class="ip-kv"><div><dt>Situação</dt><dd>Conectado</dd></div><div><dt>Destino</dt><dd>' + esc(conn.chat || conn.url || a.name) + '</dd></div><div><dt>Avisos ativos</dt><dd>' + conn.events.length + ' de ' + Object.keys(evs).length + '</dd></div></dl>' : '';
+      var top = '<div class="ap2-top">' + tile(a, 36) + '<div class="ap2-tt"><b>' + esc(a.name) + '</b><span class="ap2-st ' + (on ? 'on' : '') + '">' + (on ? 'Conectado' : 'Disponível') + '</span><small>' + esc(a.desc) + '</small></div>' + (on ? '<button type="button" class="btn btn--ghost btn--sm" id="pp-off">Desconectar</button>' : '') + '</div>';
+      var perms = '<h2 class="ip-h2">O que a Stark envia</h2><div class="ap2-box">' + a.perms.map(function (p) { return '<div class="ap2-row"><div><b>' + esc(p[0]) + '</b><small>' + esc(p[2]) + '</small></div>' + chip(p[1]) + '</div>'; }).join('') + '</div>';
+      var steps = '<h2 class="ip-h2">Como conectar</h2><ol class="ip-ol">' + a.steps.map(function (t, i) { return '<li><i>' + (i + 1) + '</i>' + esc(t) + '</li>'; }).join('') + '</ol>';
+      var hook = ['zapier', 'make', 'n8n'].indexOf(a.id) > -1 ? '<h2 class="ip-h2">Formato dos dados</h2><pre class="pp-code">{ "source": "stark", "event": "order_new", "title": "Pedido confirmado", "body": "Produto ×1 · R$ 129,90 · #2000001", "link": "https://…/painel/#pedidos", "at": "2026-12-04T17:00:00Z" }</pre>' : '';
+      var foot = '<div class="ap2-foot"><div><small>Criado por</small><a href="' + a.site + '" target="_blank" rel="noopener">' + esc(a.dev) + ' ↗</a></div><div><small>Suporte</small><a href="' + WA + encodeURIComponent('Olá! Preciso de ajuda com a integração ' + a.name + '.') + '" target="_blank" rel="noopener">WhatsApp da Stark ↗</a></div></div>';
+      var body = tab === 'cfg' ? top + acct + '<div class="ap2-lead"><p>' + esc(a.intro) + '</p></div><h2 class="ip-h2">' + (on ? 'Configurações' : 'Conectar') + '</h2>' + (ready ? form : '<div class="empty">Carregando...</div>') + perms + steps + hook + '<p class="ip-fn">Os dados de conexão ficam só na sua conta e são usados apenas para enviar os avisos que você escolheu.</p>' + foot
+        : '<h2 class="ip-h2" style="margin-top:0">Informações</h2><dl class="ip-info"><div><dt>Versão</dt><dd>1.0.0</dd></div><div><dt>Suporte</dt><dd><a href="' + WA + encodeURIComponent('Olá! Preciso de ajuda com a integração ' + a.name + '.') + '" target="_blank" rel="noopener">Falar com a Stark no WhatsApp</a></dd></div><div><dt>Criado por</dt><dd>' + esc(a.dev) + '<br><a href="' + a.site + '" target="_blank" rel="noopener">Site da empresa ↗</a></dd></div><div><dt>Preços</dt><dd>Grátis. Incluído em todos os planos da Stark.</dd></div></dl>';
+      m.innerHTML = '<a class="ip-back" href="#integracoes">‹ Aplicativos</a><div class="ip-hd ap2-hd">' + tile(a, 60) + '<div class="ip-hdt"><h1>' + esc(a.name) + '</h1><span class="ip-st ' + (on ? 'on' : '') + '">' + (on ? 'Conectado' : 'Disponível') + '</span></div></div>' +
+        '<div class="ip-tabs ip-tabs2" role="tablist">' + [['cfg', 'Configurações do aplicativo'], ['about', 'Sobre']].map(function (t) { return '<button type="button" role="tab" data-t="' + t[0] + '" aria-selected="' + (tab === t[0]) + '" class="' + (tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div><div class="ip-body">' + body + '</div>';
+      m.querySelector('.ip-tabs2').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; tab = b.dataset.t; render(); };
+      var sv = m.querySelector('#pp-save'), ts = m.querySelector('#pp-test'), off = m.querySelector('#pp-off');
+      if (sv) sv.onclick = function () { var b = {}; a.fields.forEach(function (f) { b[f[0]] = m.querySelector('[name=' + f[0] + ']').value.trim(); }); b.events = Array.prototype.map.call(m.querySelectorAll('[name=ev]:checked'), function (x) { return x.value; }); sv.disabled = true; sv.textContent = 'Salvando...';
+        api('/api/apps/' + a.id, b).then(function () { return load(); }).then(function () { toast(on ? 'Alterações salvas' : a.name + ' conectado'); if (!on) { api('/api/apps/' + a.id + '/test', {}).then(function () { toast('Enviamos uma mensagem de teste'); }).catch(function () {}); } syncSide(); }).catch(function (e) { toast(e.message); sv.disabled = false; sv.textContent = on ? 'Salvar alterações' : 'Conectar ' + a.name; }); };
+      if (ts) ts.onclick = function () { ts.disabled = true; ts.textContent = 'Enviando...'; api('/api/apps/' + a.id + '/test', {}).then(function () { toast('Teste enviado. Confira no ' + a.name + '.'); }).catch(function (e) { toast(e.message); }).then(function () { ts.disabled = false; ts.textContent = 'Enviar teste'; }); };
+      if (off) off.onclick = function () { if (!confirm('Desconectar ' + a.name + '? Você para de receber os avisos.')) return; api('/api/apps/' + a.id, undefined, 'DELETE').then(function () { conn = null; toast(a.name + ' desconectado'); render(); syncSide(); }).catch(function (e) { toast(e.message); }); };
+    }
+    function load() { return api('/api/apps').then(function (d) { evs = d.events || {}; conn = (d.items || []).filter(function (x) { return x.app === a.id; })[0] || null; ready = true; if (m.isConnected) render(); }); }
+    render(); load().catch(function (e) { ready = true; evs = {}; if (m.isConnected) { render(); toast(e.message); } });
+  }
+  function PUSH_CFG(a) { return a; }
   APPS.forEach(function (a) {
     V['integracoes-' + a.id] = function (m) {
+      if (a.push) return pushPage(m, a);
       var tab = 'cfg', ml = null, ok = a.id !== 'shopee';
       function render() {
         var live = a.id === 'shopee' ? ok : !!a.live, on = live && !!ml;

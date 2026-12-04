@@ -18,6 +18,7 @@ import { consumeToken, mailConfigured, sendVerification, verifyReady } from './v
 import { googleAuth, pendingGoogle, clearGooglePending } from './google-auth.ts';
 import { logoResponse } from './logo.ts';
 import { supplierInfo } from './supplierinfo.ts';
+import { appsRoute, appIds } from './apps.ts';
 import { shopeeAuthUrl, shopeeConfigured, shopeeConn, shopeeConnect } from './shopee.ts';
 import { adminApi, adminPage, announcement, isBanned, isBannedEmail, maintenance, signupsOpen } from './admin.ts';
 
@@ -228,7 +229,7 @@ const worker = {
           const { quiz: qz, ...a } = a0; (a as Record<string, unknown>).quiz_done = quizDone(a0.niche, qz);
           try { const pf = await env.DB.prepare('SELECT mail_optout o FROM accounts WHERE id=?').bind(acct).first<{ o: number }>(); (a as Record<string, unknown>).mail_optout = pf?.o === 1; } catch { /* coluna ausente */ }
           const s = await getSub(env, acct); const ml = await mlConn(env, acct);
-          return json({ account: a, subscription: s ? { plan: s.plan, cycle: s.cycle ?? 'month', method: s.method, status: s.status, paid_until: s.paid_until, renewal_url: s.renewal_url, active: isActive(s) } : null, ml: ml ? { nickname: ml.nickname } : null, shopee: await shopeeConn(env, acct).then((c) => (c ? { name: c.shop_name } : null)), shopee_available: shopeeConfigured(env), announcement: await announcement(env) });
+          return json({ account: a, subscription: s ? { plan: s.plan, cycle: s.cycle ?? 'month', method: s.method, status: s.status, paid_until: s.paid_until, renewal_url: s.renewal_url, active: isActive(s) } : null, ml: ml ? { nickname: ml.nickname } : null, shopee: await shopeeConn(env, acct).then((c) => (c ? { name: c.shop_name } : null)), shopee_available: shopeeConfigured(env), apps: await appIds(env, acct), announcement: await announcement(env) });
         }
 
         if (p === '/api/subscribe' && req.method === 'POST') {
@@ -356,6 +357,7 @@ const worker = {
           try { await env.DB.prepare('UPDATE notifications SET read_at=? WHERE account_id=? AND read_at IS NULL').bind(Date.now(), acct).run(); } catch { /* tabela ausente */ }
           return json({ ok: true });
         }
+        const appsRes = await appsRoute(req, env, acct, p); if (appsRes) return appsRes;
         const operation = await operations(req, env, acct);
         if (operation) return operation;
 
