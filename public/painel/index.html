@@ -16,6 +16,7 @@ body{font-family:Inter,"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-ser
 .pv-bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;position:sticky;top:0;z-index:30;padding:12px max(16px,env(safe-area-inset-left)) 12px max(16px,env(safe-area-inset-left));color:#fff;font-size:14px;line-height:1.4}
 .pv-bar span{flex:1 1 220px;min-width:0}.pv-bar b{font-weight:600}
 .pv-bar a{padding:9px 18px;font-weight:600;text-decoration:none;white-space:nowrap}
+.an-bar{margin:0 0 16px;padding:11px 14px;border-radius:6px;border:1px solid var(--line);background:var(--soft);color:var(--text);font-size:14px;font-weight:500}.an-bar.warn{background:#FEF3E2;border-color:#F3D9A8;color:#7A3E08}html[data-th=dark] .an-bar.warn{background:#2B2112;border-color:#4A3716;color:#F5B968}
 .pv-lock{display:inline-flex;align-items:center;gap:6px;margin:0 0 14px;padding:5px 12px;font-size:12px;font-weight:600}
 .pv-note{margin:0 0 16px;color:var(--t2);font-size:14px;max-width:650px}
 @media(max-width:700px){.pv-bar{position:static;padding-top:max(12px,env(safe-area-inset-top))}.pv-bar a{padding:8px 16px}}
@@ -459,7 +460,7 @@ function _api(p,b,m){var o={};if(b!==undefined||m){o.method=m||'POST';o.headers=
  document.addEventListener('click',function(e){if(!(me&&me.preview))return;var a=e.target.closest('a[href^="/api/"]');if(a){e.preventDefault();toast(LOCK)}},true);
 
  window.starkFeatures({VIEWS:VIEWS,api:api,esc:esc,brl:brl,head:head,toast:toast});
- function route(){clearInterval(timer);var w=document.getElementById('mdw');if(w)w.innerHTML='';var h=(location.hash||'#inicio').slice(1);if(!VIEWS[h])h='inicio';navs(h.indexOf('integracoes-')===0?'integracoes':h);var m=$('#m');m.innerHTML='';VIEWS[h](m);if(me&&me.preview&&h!=='conta'&&h!=='planos')m.insertAdjacentHTML('afterbegin','<span class="pv-lock">Modo prévia</span>');window.scrollTo(0,0)}
+ function route(){clearInterval(timer);var w=document.getElementById('mdw');if(w)w.innerHTML='';var h=(location.hash||'#inicio').slice(1);if(!VIEWS[h])h='inicio';navs(h.indexOf('integracoes-')===0?'integracoes':h);var m=$('#m');m.innerHTML='';VIEWS[h](m);if(me&&me.preview&&h!=='conta'&&h!=='planos')m.insertAdjacentHTML('afterbegin','<span class="pv-lock">Modo prévia</span>');if(me&&me.announcement&&me.announcement.text){var an=document.createElement('div');an.className='an-bar'+(me.announcement.kind==='warn'?' warn':'');an.setAttribute('role','status');an.textContent=me.announcement.text;m.insertBefore(an,m.firstChild)}window.scrollTo(0,0)}
  window.addEventListener('hashchange',route);
 
  /* ---------- Notificações (sino) ---------- */

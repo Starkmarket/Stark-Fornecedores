@@ -16,7 +16,7 @@ import { draft, answerQuestion, type ItemFacts } from './ai.ts';
 import { operations, syncCatalog } from './operations.ts';
 import { consumeToken, mailConfigured, sendVerification, verifyReady } from './verify.ts';
 import { googleAuth, pendingGoogle, clearGooglePending } from './google-auth.ts';
-import { adminApi, adminPage, isBanned, isBannedEmail, maintenance } from './admin.ts';
+import { adminApi, adminPage, announcement, isBanned, isBannedEmail, maintenance, signupsOpen } from './admin.ts';
 
 const json = (data: unknown, status = 200, headers: HeadersInit = {}) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', ...headers } });
 const attrs = 'Path=/; HttpOnly; Secure; SameSite=Lax';
@@ -89,7 +89,7 @@ const worker = {
   async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(req.url); const p = url.pathname;
     try {
-      if (p === '/admin' || p.startsWith('/admin/')) return await adminPage(req, env);
+      if (p === '/stk' || p.startsWith('/stk/')) return await adminPage(req, env);
       const adminResponse = await adminApi(req, env, p);
       if (adminResponse) return adminResponse;
       if (p.startsWith('/api/') && !p.startsWith('/api/applyfy/webhook/') && p !== '/api/plans' && p !== '/api/security/config' && p !== '/api/session' && p !== '/api/logout') {
@@ -116,6 +116,7 @@ const worker = {
         return new Response(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stark</title><body style="margin:0;font-family:Inter,Arial,sans-serif;background:#F6F8FB;color:#0B1B3A;display:grid;place-items:center;min-height:100vh"><div style="max-width:420px;margin:16px;background:#fff;border:1px solid #E3E8EF;border-radius:8px;padding:32px"><h1 style="margin:0 0 12px;font-size:22px">${ok ? 'Preferência salva' : 'Link inválido'}</h1><p style="margin:0 0 20px;color:#3C4A66;line-height:1.6">${msg}</p><a href="/" style="display:block;text-align:center;background:#2563EB;color:#fff;text-decoration:none;font-weight:600;padding:14px;border-radius:6px">Ir para a Stark</a></div>`, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
       }
       if (p === '/api/signup' && req.method === 'POST') {
+        if (!(await signupsOpen(env))) return json({ error: 'Novos cadastros estão temporariamente fechados. Volte em breve.', code: 'signups_closed' }, 403);
         const b = (await req.json()) as Record<string, string>;
         const google = b.google ? await pendingGoogle(req, env) : null;
         if (b.google && (!google || req.headers.get('origin') !== new URL(env.APP_URL).origin)) return json({ error: 'Confirme sua conta Google novamente.' }, 401);
@@ -222,7 +223,7 @@ const worker = {
           const { quiz: qz, ...a } = a0; (a as Record<string, unknown>).quiz_done = quizDone(a0.niche, qz);
           try { const pf = await env.DB.prepare('SELECT mail_optout o FROM accounts WHERE id=?').bind(acct).first<{ o: number }>(); (a as Record<string, unknown>).mail_optout = pf?.o === 1; } catch { /* coluna ausente */ }
           const s = await getSub(env, acct); const ml = await mlConn(env, acct);
-          return json({ account: a, subscription: s ? { plan: s.plan, cycle: s.cycle ?? 'month', method: s.method, status: s.status, paid_until: s.paid_until, renewal_url: s.renewal_url, active: isActive(s) } : null, ml: ml ? { nickname: ml.nickname } : null });
+          return json({ account: a, subscription: s ? { plan: s.plan, cycle: s.cycle ?? 'month', method: s.method, status: s.status, paid_until: s.paid_until, renewal_url: s.renewal_url, active: isActive(s) } : null, ml: ml ? { nickname: ml.nickname } : null, announcement: await announcement(env) });
         }
 
         if (p === '/api/subscribe' && req.method === 'POST') {

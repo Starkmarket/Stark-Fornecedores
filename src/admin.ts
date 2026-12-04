@@ -1,4 +1,4 @@
-import { checkPassword } from './auth.ts';
+import { checkPassword, hashPassword } from './auth.ts';
 import { hit } from './security.ts';
 import { PLANS, cycleMs, cycleOf, planById } from './plans.ts';
 import type { Env } from './ml.ts';
@@ -59,16 +59,20 @@ export async function totpMatch(secretB32: string, code: string, now = Date.now(
 }
 
 /* ---------- configurações, banimento e manutenção ---------- */
-let mCache: { at: number; on: boolean; msg: string } = { at: 0, on: false, msg: '' };
-export async function maintenance(env: Env): Promise<{ on: boolean; msg: string }> {
+type Cfg = { at: number; on: boolean; msg: string; announce: { on: boolean; text: string; kind: string }; signupsOpen: boolean };
+let mCache: Cfg = { at: 0, on: false, msg: '', announce: { on: false, text: '', kind: 'info' }, signupsOpen: true };
+async function cfg(env: Env): Promise<Cfg> {
   if (Date.now() - mCache.at < 15_000) return mCache;
   try {
-    const rows = (await env.DB.prepare("SELECT k,v FROM platform_settings WHERE k IN ('maintenance','maintenance_msg')").all()).results as { k: string; v: string }[];
+    const rows = (await env.DB.prepare("SELECT k,v FROM platform_settings WHERE k IN ('maintenance','maintenance_msg','announce_on','announce_text','announce_kind','signups_closed')").all()).results as { k: string; v: string }[];
     const m = Object.fromEntries(rows.map((r) => [r.k, r.v]));
-    mCache = { at: Date.now(), on: m.maintenance === '1', msg: m.maintenance_msg ?? '' };
-  } catch { mCache = { at: Date.now(), on: false, msg: '' }; } // migração ausente: nunca derruba o site
+    mCache = { at: Date.now(), on: m.maintenance === '1', msg: m.maintenance_msg ?? '', announce: { on: m.announce_on === '1' && Boolean(m.announce_text), text: m.announce_text ?? '', kind: m.announce_kind === 'warn' ? 'warn' : 'info' }, signupsOpen: m.signups_closed !== '1' };
+  } catch { mCache = { at: Date.now(), on: false, msg: '', announce: { on: false, text: '', kind: 'info' }, signupsOpen: true }; } // migração ausente: nunca derruba o site
   return mCache;
 }
+export async function maintenance(env: Env): Promise<{ on: boolean; msg: string }> { const c = await cfg(env); return { on: c.on, msg: c.msg }; }
+export async function announcement(env: Env): Promise<{ text: string; kind: string } | null> { const a = (await cfg(env)).announce; return a.on ? { text: a.text, kind: a.kind } : null; }
+export async function signupsOpen(env: Env): Promise<boolean> { return (await cfg(env)).signupsOpen; }
 export async function isBanned(env: Env, accountId: string): Promise<boolean> {
   try { return (await env.DB.prepare('SELECT banned b FROM accounts WHERE id=?').bind(accountId).first<{ b: number }>())?.b === 1; } catch { return false; }
 }
@@ -116,9 +120,9 @@ async function one<T>(env: Env, sql: string, ...b: unknown[]): Promise<T | null>
 
 /* ---------- API ---------- */
 export async function adminApi(req: Request, env: AdminEnv, p: string): Promise<Response | null> {
-  if (!p.startsWith('/api/admin/')) return null;
+  if (!p.startsWith('/api/stk/')) return null;
   if (!adminEnabled(env) || !ipAllowed(req, env)) return NOT_FOUND();
-  const ip = clientIp(req), route = p.slice('/api/admin'.length), m = req.method;
+  const ip = clientIp(req), route = p.slice('/api/stk'.length), m = req.method;
 
   if (route === '/login' && m === 'POST') {
     if (!(await hit(env, `adm:ip:${ip}`, 6, 900)) || !(await hit(env, 'adm:all', 30, 3600))) return json({ error: 'Muitas tentativas. Aguarde.' }, 429, { 'retry-after': '900' });
@@ -166,7 +170,17 @@ export async function adminApi(req: Request, env: AdminEnv, p: string): Promise<
     const ml = (await one<{ n: number }>(env, 'SELECT COUNT(*) n FROM ml_connections'))?.n ?? 0;
     const wd = await one<{ n: number; c: number }>(env, "SELECT COALESCE(SUM(amount_cents),0) n, COUNT(*) c FROM referral_withdrawals WHERE status='requested'").catch(() => null);
     const mt = await maintenance(env);
-    return json({ total, d7, d30, banned, active: Object.values(byPlan).reduce((a, b) => a + b, 0), byPlan, mrr_cents: mrr, pending, inactive: pastDue, ml, withdrawals: { count: wd?.c ?? 0, cents: wd?.n ?? 0 }, maintenance: mt.on });
+    const DAY = 86_400_000, OFF = 3 * 3600_000, today = Math.floor((now - OFF) / DAY);
+    const created = await many<{ created_at: number }>(env, 'SELECT created_at FROM accounts WHERE created_at>?', (today - 29) * DAY + OFF);
+    const series = Array.from({ length: 30 }, (_, i) => ({ d: (today - 29 + i) * DAY + OFF, n: 0 }));
+    for (const c of created) { const i = Math.floor((c.created_at - OFF) / DAY) - (today - 29); if (i >= 0 && i < 30) series[i].n++; }
+    const revByPlan: Record<string, number> = {};
+    for (const s of subs) if (s.active) revByPlan[s.plan] = (revByPlan[s.plan] ?? 0) + priceMonthly(s.plan, s.cycle);
+    const expiring = await many(env, `SELECT a.id,a.name,a.email,s.plan,s.paid_until FROM subscriptions s JOIN accounts a ON a.id=s.account_id WHERE s.status='active' AND s.paid_until BETWEEN ? AND ? ORDER BY s.paid_until LIMIT 6`, now - GRACE, now + 7 * DAY);
+    const recent = await many(env, 'SELECT id,name,email,created_at FROM accounts ORDER BY created_at DESC LIMIT 6');
+    const actions = await many(env, "SELECT at,action,target FROM admin_audit WHERE action NOT IN ('login','logout') ORDER BY at DESC LIMIT 6");
+    const open = await signupsOpen(env);
+    return json({ series, revByPlan, expiring, recent, actions, signups_open: open, total, d7, d30, banned, active: Object.values(byPlan).reduce((a, b) => a + b, 0), byPlan, mrr_cents: mrr, pending, inactive: pastDue, ml, withdrawals: { count: wd?.c ?? 0, cents: wd?.n ?? 0 }, maintenance: mt.on });
   }
 
   if (route === '/users' && m === 'GET') {
@@ -187,7 +201,19 @@ export async function adminApi(req: Request, env: AdminEnv, p: string): Promise<
     return json({ items: rows.map((r) => ({ ...r, active: r.status === 'active' && Number(r.paid_until ?? 0) + GRACE > now })), total: n, page });
   }
 
-  const um = route.match(/^\/users\/([a-f0-9-]{36})(?:\/(ban|unban|plan))?$/);
+  if (route === '/users/export.csv' && m === 'GET') {
+    let rows: Record<string, unknown>[];
+    const q = (c: string) => `SELECT a.name,a.email,a.phone,a.niche,a.created_at,a.banned,s.plan,s.status,s.paid_until${c} FROM accounts a LEFT JOIN subscriptions s ON s.account_id=a.id ORDER BY a.created_at DESC LIMIT 20000`;
+    try { rows = await many(env, q(',s.cycle')); } catch { rows = await many(env, q('')); }
+    const cell = (v: unknown) => { let t = v == null ? '' : String(v); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
+    const dd = (t: unknown) => (t ? new Date(Number(t)).toISOString().slice(0, 10) : '');
+    const head = ['nome', 'email', 'telefone', 'nicho', 'plano', 'ciclo', 'status', 'valido_ate', 'cadastro', 'banido'];
+    const lines = [head.join(',')].concat(rows.map((r) => [r.name, r.email, r.phone, r.niche, r.plan, r.cycle, r.status, dd(r.paid_until), dd(r.created_at), r.banned ? 'sim' : 'nao'].map(cell).join(',')));
+    await audit(env, req, 'export_users', null, { rows: rows.length });
+    return new Response('﻿' + lines.join('\r\n'), { headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': 'attachment; filename="stark-usuarios.csv"', 'cache-control': 'no-store' } });
+  }
+
+  const um = route.match(/^\/users\/([a-f0-9-]{36})(?:\/(ban|unban|plan|extend|note|profile|reset-password|delete))?$/);
   if (um) {
     const id = um[1], act = um[2];
     const acc = await one<{ id: string; name: string; email: string; phone: string; document: string; niche: string | null; created_at: number; banned: number; ban_reason: string | null; banned_at: number | null }>(env, 'SELECT id,name,email,phone,document,niche,created_at,banned,ban_reason,banned_at FROM accounts WHERE id=?', id);
@@ -200,23 +226,25 @@ export async function adminApi(req: Request, env: AdminEnv, p: string): Promise<
       const ml = await one<{ nickname: string }>(env, 'SELECT nickname FROM ml_connections WHERE account_id=?', id);
       const products = (await one<{ n: number }>(env, 'SELECT COUNT(*) n FROM catalog WHERE merchant_id=?', id))?.n ?? 0;
       const refs = (await one<{ n: number }>(env, 'SELECT COUNT(*) n FROM referrals WHERE referrer_id=?', id).catch(() => null))?.n ?? 0;
+      const note = (await one<{ note: string }>(env, 'SELECT note FROM admin_notes WHERE account_id=?', id).catch(() => null))?.note ?? '';
       const log = await many(env, 'SELECT at,action,detail FROM admin_audit WHERE target=? ORDER BY at DESC LIMIT 15', id);
-      return json({ account: { ...acc, document: maskDoc(acc.document) }, subscription: sub ? { ...sub, active: sub.status === 'active' && Number(sub.paid_until ?? 0) + GRACE > now } : null, ml: ml?.nickname ?? null, products, referrals: refs, log });
+      return json({ account: { ...acc, document: maskDoc(acc.document) }, subscription: sub ? { ...sub, active: sub.status === 'active' && Number(sub.paid_until ?? 0) + GRACE > now } : null, ml: ml?.nickname ?? null, products, referrals: refs, note, log });
     }
+    if (m !== 'POST') return NOT_FOUND();
 
-    if (act === 'ban' && m === 'POST') {
+    if (act === 'ban') {
       const reason = String((await body()).reason ?? '').trim().slice(0, 200);
       if (reason.length < 3) return json({ error: 'Informe o motivo do banimento' }, 400);
       await env.DB.prepare('UPDATE accounts SET banned=1, ban_reason=?, banned_at=? WHERE id=?').bind(reason, now, id).run();
       await audit(env, req, 'ban', id, { email: acc.email, reason });
       return json({ ok: true });
     }
-    if (act === 'unban' && m === 'POST') {
+    if (act === 'unban') {
       await env.DB.prepare('UPDATE accounts SET banned=0, ban_reason=NULL, banned_at=NULL WHERE id=?').bind(id).run();
       await audit(env, req, 'unban', id, { email: acc.email });
       return json({ ok: true });
     }
-    if (act === 'plan' && m === 'POST') {
+    if (act === 'plan') {
       const b = await body(), plan = String(b.plan ?? ''), cycle = cycleOf(b.cycle);
       if (plan !== 'none' && !planById(plan)) return json({ error: 'Plano inválido' }, 400);
       const days = Math.min(3660, Math.max(1, Math.trunc(Number(b.days) || cycleMs(cycle) / 86_400_000)));
@@ -232,7 +260,79 @@ export async function adminApi(req: Request, env: AdminEnv, p: string): Promise<
       await audit(env, req, 'plan', id, { email: acc.email, before, after: { plan: row.plan, status: row.status, paid_until: row.until, cycle } });
       return json({ ok: true });
     }
+    if (act === 'extend') {
+      const days = Math.trunc(Number((await body()).days));
+      if (!(days >= 1 && days <= 3660)) return json({ error: 'Informe de 1 a 3660 dias' }, 400);
+      const sub = await one<{ paid_until: number | null }>(env, 'SELECT paid_until FROM subscriptions WHERE account_id=?', id);
+      if (!sub) return json({ error: 'Este usuário não tem assinatura. Defina um plano primeiro.' }, 409);
+      const until = Math.max(Number(sub.paid_until ?? 0), now) + days * 86_400_000;
+      await env.DB.prepare("UPDATE subscriptions SET status='active', paid_until=?, updated_at=? WHERE account_id=?").bind(until, now, id).run();
+      await audit(env, req, 'extend', id, { email: acc.email, days, paid_until: until });
+      return json({ ok: true, paid_until: until });
+    }
+    if (act === 'note') {
+      const note = String((await body()).note ?? '').trim().slice(0, 1000);
+      await env.DB.prepare('INSERT INTO admin_notes (account_id,note,updated_at) VALUES (?,?,?) ON CONFLICT(account_id) DO UPDATE SET note=excluded.note, updated_at=excluded.updated_at').bind(id, note, now).run();
+      await audit(env, req, 'note', id, { chars: note.length });
+      return json({ ok: true });
+    }
+    if (act === 'profile') {
+      const b = await body(), name = String(b.name ?? '').trim().slice(0, 120), phone = String(b.phone ?? '').replace(/\D/g, ''), niche = String(b.niche ?? '').trim().slice(0, 80);
+      if (name.length < 3) return json({ error: 'Informe o nome completo' }, 400);
+      if (phone.length < 10 || phone.length > 11) return json({ error: 'Telefone inválido' }, 400);
+      if (await one(env, 'SELECT 1 FROM accounts WHERE phone=? AND id<>?', phone, id)) return json({ error: 'Esse telefone já está em outra conta' }, 409);
+      await env.DB.prepare('UPDATE accounts SET name=?, phone=?, niche=? WHERE id=?').bind(name, phone, niche || null, id).run();
+      await audit(env, req, 'profile', id, { email: acc.email, before: { name: acc.name, phone: acc.phone, niche: acc.niche }, after: { name, phone, niche } });
+      return json({ ok: true });
+    }
+    if (act === 'reset-password') {
+      const A = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789', rnd = crypto.getRandomValues(new Uint8Array(14));
+      const temp = Array.from(rnd, (x) => A[x % A.length]).join('');
+      const { salt, hash } = await hashPassword(temp);
+      await env.DB.prepare('UPDATE accounts SET pass_salt=?, pass_hash=? WHERE id=?').bind(salt, hash, id).run();
+      await audit(env, req, 'reset_password', id, { email: acc.email });
+      return json({ ok: true, password: temp });
+    }
+    if (act === 'delete') {
+      if (String((await body()).confirm ?? '').trim().toLowerCase() !== acc.email.toLowerCase()) return json({ error: 'Digite o e-mail da conta para confirmar' }, 400);
+      const t = (sql: string) => env.DB.prepare(sql).bind(id).run().catch(() => null);
+      for (const tb of ['subscriptions', 'ml_connections', 'events', 'my_suppliers', 'notifications', 'email_log', 'referral_codes', 'google_identities', 'known_devices', 'password_resets', 'email_tokens', 'fulfillment', 'operation_notes', 'supplier_feedback', 'admin_notes']) await t(`DELETE FROM ${tb} WHERE account_id=?`);
+      await t('DELETE FROM catalog WHERE merchant_id=?'); await t('DELETE FROM referrals WHERE referred_id=?');
+      await env.DB.prepare('DELETE FROM referrals WHERE referrer_id=?').bind(id).run().catch(() => null);
+      await env.DB.prepare('DELETE FROM referral_commissions WHERE referrer_id=? OR referred_id=?').bind(id, id).run().catch(() => null);
+      await env.DB.prepare('DELETE FROM accounts WHERE id=?').bind(id).run();
+      await audit(env, req, 'delete_user', id, { email: acc.email, name: acc.name });
+      return json({ ok: true });
+    }
     return NOT_FOUND();
+  }
+
+  if (route === '/subscriptions' && m === 'GET') {
+    const u = new URL(req.url), f = u.searchParams.get('f') ?? 'active', page = Math.max(0, Number(u.searchParams.get('page') ?? 0) | 0);
+    const where: string[] = [], bind: unknown[] = [];
+    if (f === 'active') { where.push(activeSql); bind.push(now); }
+    else if (f === 'expiring') { where.push("s.status='active' AND s.paid_until BETWEEN ? AND ?"); bind.push(now - GRACE, now + 7 * 86_400_000); }
+    else if (f === 'pending') where.push("s.status='pending'");
+    else if (f === 'expired') { where.push("s.status<>'pending' AND NOT " + activeSql); bind.push(now); }
+    const w = where.length ? `WHERE ${where.join(' AND ')}` : '';
+    const sel = (c: string) => `SELECT a.id,a.name,a.email,s.plan,s.method,s.status,s.paid_until${c} FROM subscriptions s JOIN accounts a ON a.id=s.account_id ${w} ORDER BY s.paid_until DESC LIMIT 25 OFFSET ?`;
+    let rows: Record<string, unknown>[];
+    try { rows = await many(env, sel(',s.cycle'), ...bind, page * 25); } catch { rows = await many(env, sel(''), ...bind, page * 25); }
+    const n = (await one<{ n: number }>(env, `SELECT COUNT(*) n FROM subscriptions s JOIN accounts a ON a.id=s.account_id ${w}`, ...bind))?.n ?? 0;
+    return json({ items: rows.map((r) => ({ ...r, active: r.status === 'active' && Number(r.paid_until ?? 0) + GRACE > now })), total: n, page });
+  }
+
+  if (route === '/ml' && m === 'GET') {
+    const rows = await many(env, 'SELECT c.account_id id,c.ml_user_id,c.nickname,c.token_expires_at,a.name,a.email FROM ml_connections c LEFT JOIN accounts a ON a.id=c.account_id ORDER BY a.name LIMIT 200');
+    return json({ items: rows, configured: Boolean(env.ML_CLIENT_ID && env.ML_CLIENT_SECRET) });
+  }
+  const mlm = route.match(/^\/ml\/([a-f0-9-]{36})\/disconnect$/);
+  if (mlm && m === 'POST') {
+    const c = await one<{ nickname: string }>(env, 'SELECT nickname FROM ml_connections WHERE account_id=?', mlm[1]);
+    if (!c) return json({ error: 'Conexão não encontrada' }, 404);
+    await env.DB.prepare('DELETE FROM ml_connections WHERE account_id=?').bind(mlm[1]).run();
+    await audit(env, req, 'ml_disconnect', mlm[1], { nickname: c.nickname });
+    return json({ ok: true });
   }
 
   if (route === '/withdrawals' && m === 'GET') {
@@ -259,19 +359,51 @@ export async function adminApi(req: Request, env: AdminEnv, p: string): Promise<
     return json({ ok: true });
   }
 
-  if (route === '/settings' && m === 'GET') { mCache.at = 0; const mt = await maintenance(env); return json({ maintenance: mt.on, message: mt.msg }); }
+  if (route === '/settings' && m === 'GET') { mCache.at = 0; const c = await cfg(env); return json({ maintenance: c.on, message: c.msg, announce: c.announce, signups_open: c.signupsOpen }); }
   if (route === '/settings' && m === 'POST') {
-    const b = await body(), on = b.maintenance === true, msg = String(b.message ?? '').trim().slice(0, 200);
-    await setSetting(env, 'maintenance', on ? '1' : '0'); await setSetting(env, 'maintenance_msg', msg);
-    await audit(env, req, 'maintenance', null, { on, msg });
-    return json({ ok: true });
+    const b = await body(), done: Record<string, unknown> = {};
+    if ('maintenance' in b) { const on = b.maintenance === true, msg = String(b.message ?? '').trim().slice(0, 200); await setSetting(env, 'maintenance', on ? '1' : '0'); await setSetting(env, 'maintenance_msg', msg); done.maintenance = { on, msg }; await audit(env, req, 'maintenance', null, { on, msg }); }
+    if ('announce_on' in b) { const on = b.announce_on === true, text = String(b.announce_text ?? '').trim().slice(0, 240), kind = b.announce_kind === 'warn' ? 'warn' : 'info';
+      if (on && text.length < 3) return json({ error: 'Escreva o texto do comunicado' }, 400);
+      await setSetting(env, 'announce_on', on ? '1' : '0'); await setSetting(env, 'announce_text', text); await setSetting(env, 'announce_kind', kind); done.announce = { on, text, kind }; await audit(env, req, 'announce', null, { on, text, kind }); }
+    if ('signups_open' in b) { const open = b.signups_open === true; await setSetting(env, 'signups_closed', open ? '0' : '1'); done.signups_open = open; await audit(env, req, 'signups', null, { open }); }
+    return json({ ok: true, ...done });
   }
 
-  if (route === '/audit' && m === 'GET') return json({ items: await many(env, 'SELECT at,action,target,detail,ip FROM admin_audit ORDER BY at DESC LIMIT 150') });
+  if (route === '/system' && m === 'GET') {
+    const sec: Record<string, boolean> = { ML_CLIENT_ID: !!env.ML_CLIENT_ID, ML_CLIENT_SECRET: !!env.ML_CLIENT_SECRET, SESSION_SECRET: !!env.SESSION_SECRET, APPLYFY_PUBLIC_KEY: !!env.APPLYFY_PUBLIC_KEY, APPLYFY_SECRET_KEY: !!env.APPLYFY_SECRET_KEY, RESEND_API_KEY: !!env.RESEND_API_KEY, GOOGLE_CLIENT_ID: !!env.GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET: !!env.GOOGLE_CLIENT_SECRET, ANTHROPIC_API_KEY: !!env.ANTHROPIC_API_KEY, TURNSTILE_SECRET: !!env.TURNSTILE_SECRET };
+    const counts: Record<string, number | null> = {};
+    for (const t of ['accounts', 'subscriptions', 'ml_connections', 'catalog', 'my_suppliers', 'events', 'notifications', 'referrals', 'admin_audit']) counts[t] = (await one<{ n: number }>(env, `SELECT COUNT(*) n FROM ${t}`).catch(() => null))?.n ?? null;
+    return json({ secrets: sec, counts, app_url: env.APP_URL, ip_allowlist: Boolean((env.ADMIN_IPS ?? '').trim()) });
+  }
+
+  if (route === '/security' && m === 'GET') {
+    const failed24 = (await one<{ n: number }>(env, "SELECT COUNT(*) n FROM admin_audit WHERE action='login_failed' AND at>?", now - 86_400_000))?.n ?? 0;
+    const recent = await many(env, "SELECT at,ip FROM admin_audit WHERE action='login_failed' ORDER BY at DESC LIMIT 8");
+    const logins = await many(env, "SELECT at,ip FROM admin_audit WHERE action='login' ORDER BY at DESC LIMIT 5");
+    const sessions = await many<{ id: string; ip: string; created_at: number; last_seen: number; expires_at: number }>(env, 'SELECT id,ip,created_at,last_seen,expires_at FROM admin_sessions WHERE expires_at>? AND last_seen>? ORDER BY last_seen DESC', now, now - IDLE_MS);
+    return json({ failed24, recent, logins, sessions: sessions.map((x) => ({ h: x.id.slice(0, 12), ip: x.ip, created_at: x.created_at, last_seen: x.last_seen, expires_at: x.expires_at, current: x.id === sess.id })), ip_allowlist: Boolean((env.ADMIN_IPS ?? '').trim()) });
+  }
+  const sr = route.match(/^\/sessions\/([a-f0-9]{12})\/revoke$/);
+  if (sr && m === 'POST') {
+    const row = await one<{ id: string }>(env, 'SELECT id FROM admin_sessions WHERE id LIKE ?', sr[1] + '%');
+    if (!row) return json({ error: 'Sessão não encontrada' }, 404);
+    await env.DB.prepare('DELETE FROM admin_sessions WHERE id=?').bind(row.id).run();
+    await audit(env, req, 'revoke_session', null, { handle: sr[1] });
+    return json({ ok: true, self: row.id === sess.id }, 200, row.id === sess.id ? { 'set-cookie': cookieClear } : {});
+  }
+
+  if (route === '/audit' && m === 'GET') {
+    const u = new URL(req.url), q = (u.searchParams.get('q') ?? '').trim().slice(0, 40), page = Math.max(0, Number(u.searchParams.get('page') ?? 0) | 0);
+    const w = q ? "WHERE action LIKE ? ESCAPE '\\' OR detail LIKE ? ESCAPE '\\'" : '', b = q ? [like(q), like(q)] : [];
+    const items = await many(env, `SELECT at,action,target,detail,ip FROM admin_audit ${w} ORDER BY at DESC LIMIT 50 OFFSET ?`, ...b, page * 50);
+    const total = (await one<{ n: number }>(env, `SELECT COUNT(*) n FROM admin_audit ${w}`, ...b))?.n ?? 0;
+    return json({ items, total, page });
+  }
   return NOT_FOUND();
 }
 
-/* ---------- página /admin/ ---------- */
+/* ---------- página /stk/ ---------- */
 const PAGE_HEADERS: Record<string, string> = {
   'cache-control': 'no-store',
   'x-robots-tag': 'noindex, nofollow, noarchive',
@@ -283,7 +415,7 @@ const PAGE_HEADERS: Record<string, string> = {
 export async function adminPage(req: Request, env: AdminEnv): Promise<Response> {
   const url = new URL(req.url);
   if (!adminEnabled(env) || !ipAllowed(req, env) || !['GET', 'HEAD'].includes(req.method)) return new Response('Not found', { status: 404 });
-  if (url.pathname === '/admin') return new Response(null, { status: 302, headers: { location: '/admin/' } });
+  if (url.pathname === '/stk') return new Response(null, { status: 302, headers: { location: '/stk/' } });
   const r = await env.ASSETS.fetch(req);
   const h = new Headers(r.headers); for (const [k, v] of Object.entries(PAGE_HEADERS)) h.set(k, v);
   return new Response(r.body, { status: r.status, headers: h });
