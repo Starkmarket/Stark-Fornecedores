@@ -1169,3 +1169,11 @@ html.sbc .side .acs{display:none!important}
 
 /* Selo de desconto sempre verde */
 .plans-cy em,.cy2 em,.pl2-cy em{background:#16a34a!important;color:#fff!important}
+/* Engrenagem ao lado do perfil */
+.side .acb{display:flex;align-items:center;gap:8px}
+.side .acg{flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:var(--s1,#fff);color:var(--t2,#555);text-decoration:none;transition:background .15s,color .15s}
+.side .acg svg{width:18px;height:18px}
+.side .acg:hover,.side .acg.on{background:var(--soft,#f1f1f1);color:var(--text,#0a0a0a)}
+html[data-th=dark] .side .acg{background:var(--s1)!important;border-color:var(--line)!important;color:var(--text)!important}
+html[data-th=dark] .side .acg:hover,html[data-th=dark] .side .acg.on{background:var(--soft)!important}
+html.sbc .side .acg{display:none}
