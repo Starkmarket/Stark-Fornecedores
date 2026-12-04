@@ -705,3 +705,4 @@ html .acs .acr2{z-index:2!important}
 html[data-th=dark] .sr.open{background:var(--soft)!important}
 html[data-th=dark] .sr-st div,html[data-th=dark] .sr-f input{background:#1D1D1C!important;border-color:#353533!important;color:#F2F2EE}
 html[data-th=dark] .sr-av.lt{background:#26262a!important}
+html[data-th=dark] .sd-ai{background:#2D2D2B!important}

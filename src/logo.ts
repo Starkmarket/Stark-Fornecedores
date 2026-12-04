@@ -6,7 +6,7 @@ const UA = 'Mozilla/5.0 (compatible; StarkBot/1.0; +https://starkdrop.online)';
 
 export const validHost = (h: string) => h.length <= 100 && HOST.test(h) && !BLOCKED.test(h);
 
-async function get(url: string, ms: number, accept: string): Promise<Response | null> {
+export async function get(url: string, ms: number, accept: string): Promise<Response | null> {
   try {
     const u = new URL(url);
     if (u.protocol !== 'https:' || !validHost(u.hostname)) return null;
