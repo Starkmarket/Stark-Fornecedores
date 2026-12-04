@@ -1262,3 +1262,21 @@ html[data-th=dark] .side .acg:hover,html[data-th=dark] .side .acg.on{color:#fff!
 .sr:not(:has(.sr-av)){padding-left:66px}
 @media(max-width:640px){.sr:not(:has(.sr-av)){padding-left:12px}}
 .sr:not(:has(.sr-av)){padding-left:14px!important}
+/* supplier inline panel */
+.sr.open{flex-wrap:wrap;align-items:center;background:var(--soft,#f6f6f6)}
+.sr-av.lt{background:#26262a!important}.sr-av.lt img{background:#26262a}
+.sr-dt{flex:1 1 100%;min-width:0;margin:2px 0 0;padding:14px 0 2px 52px;border-top:1px dashed var(--line);cursor:default;opacity:0;transform:translateY(-6px);transition:opacity .22s,transform .22s}
+.sr-dt.in{opacity:1;transform:none}
+.sr-dp{margin:0 0 10px;font-size:14px;line-height:1.5;color:var(--text)}
+.sr-st{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.sr-st div{padding:10px 12px;border-radius:12px;background:var(--bg-card,#fff);border:1px solid var(--line)}.sr-st b{display:block;font-size:18px}.sr-st span{font-size:12px;color:var(--t2)}
+.sr-f{display:grid;grid-template-columns:1fr 160px;gap:10px;margin-top:12px}
+.sr-f label{display:flex;flex-direction:column;gap:5px;min-width:0}.sr-f span{font-size:12px;font-weight:600;color:var(--t2)}
+.sr-f input{width:100%;height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line2,#d4d4d4);background:var(--bg-card,#fff);color:var(--text);font:inherit;font-size:14px;box-sizing:border-box;min-width:0}
+.sr-f input:focus{outline:2px solid var(--text);outline-offset:-1px}
+.sr-fa{display:flex;gap:10px;margin-top:12px}.sr-fa .btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap}
+.sr-dn{margin:10px 0 2px;font-size:12.5px;line-height:1.45;color:var(--t2)}
+@media(max-width:640px){.sr-dt{padding-left:0}.sr-f{grid-template-columns:1fr}.sr-fa{flex-direction:column-reverse}.sr-fa .btn{width:100%}}
+@media(prefers-reduced-motion:reduce){.sr-dt{transition:none}}
+.sr.open .sr-b p{display:none}
+.sr-fa .btn--ghost{border:1px solid var(--line2,#d4d4d4)}

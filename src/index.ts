@@ -16,6 +16,7 @@ import { draft, answerQuestion, type ItemFacts } from './ai.ts';
 import { operations, syncCatalog } from './operations.ts';
 import { consumeToken, mailConfigured, sendVerification, verifyReady } from './verify.ts';
 import { googleAuth, pendingGoogle, clearGooglePending } from './google-auth.ts';
+import { logoResponse } from './logo.ts';
 import { shopeeAuthUrl, shopeeConfigured, shopeeConn, shopeeConnect } from './shopee.ts';
 import { adminApi, adminPage, announcement, isBanned, isBannedEmail, maintenance, signupsOpen } from './admin.ts';
 
@@ -303,6 +304,7 @@ const worker = {
         }
 
         /* Pesquisa de produtos em alta (somente leitura, dados reais do Mercado Livre): liberada na prévia, sem importar nem publicar. */
+        if (p === '/api/logo' && req.method === 'GET') return logoResponse(url.searchParams.get('d') ?? '', (globalThis as { caches?: { default?: Cache } }).caches?.default);
         if (p === '/api/suppliers' && req.method === 'GET') {
           const q = (url.searchParams.get('q') ?? '').trim();
           if (q.length < 2) return json({ error: 'Informe o nicho ou produto' }, 400);
