@@ -1256,3 +1256,8 @@ html[data-th=dark] .side .acg:hover,html[data-th=dark] .side .acg.on{color:#fff!
 .sr-n .sr-fl{margin-left:-2px}
 .sr-pl{cursor:default}.sr-pl .sr-btn{text-decoration:none;display:inline-flex;align-items:center}
 .sr-chips[hidden],#sp-pd .pf-plat[hidden],#sp-pd .pf-sort[hidden],#sp-pd [hidden]{display:none!important}
+#sp-ch,#sp-or{display:none!important}
+.sr-av{background:#fff!important;border:1px solid var(--line)}
+.sr-av img{padding:5px}
+.sr:not(:has(.sr-av)){padding-left:66px}
+@media(max-width:640px){.sr:not(:has(.sr-av)){padding-left:12px}}
