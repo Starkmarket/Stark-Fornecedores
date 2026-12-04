@@ -629,3 +629,6 @@ html[data-th=dark] .ex-box{background:#232321!important;border-color:#353533!imp
 html[data-th=dark] .msh-h{background:#171716!important;border-color:#2A2A29!important}
 html[data-th=dark] .msh-s a svg{border-color:#2A2A29}
 html[data-th=dark] .msh-x:hover{background:#2D2D2B}
+/* Engrenagem: sem fundo, centralizada */
+html[data-th] .side .acb a.acg,html .side .acb a.acg:hover,html[data-th] .side .acb a.acg.on{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+html .side .acb a.acg{display:flex!important;align-items:center;justify-content:center;width:36px;height:36px;margin:0;padding:0}
