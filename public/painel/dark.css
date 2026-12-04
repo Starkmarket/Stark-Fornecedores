@@ -650,17 +650,29 @@ html .acs .acr2,html .acs .acr{position:relative!important;inset:auto!important;
 html .acs .acr2{order:0;gap:10px;padding:0 12px!important;background:#222221!important;border:1px solid #353533!important;text-decoration:none;color:#fff!important;z-index:auto!important}
 html .acs .acr{order:1}
 html .acs .acr2:hover{background:#2A2A28!important;border-color:#4A4A47!important}
-html .acs .acr2-i{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#8B5CF6,#4F46E5)!important;color:#fff!important}
-html .acs .acr2-i svg{width:17px;height:17px;stroke:#fff!important}
 html .acs .acr2 .acr-t{flex:1;min-width:0;padding:0!important}
 html .acs .acr2 .acr-t b{display:block;font-size:13px;color:#fff!important}
 html .acs .acr2 .acr-t small{display:block;margin-top:2px;font-size:11.5px;color:#4ADE80!important;white-space:nowrap}
-html .acs .acr2::after{content:"";flex:none;width:7px;height:7px;border-top:1.6px solid #8A8A85;border-right:1.6px solid #8A8A85;transform:rotate(45deg);margin-right:4px}
-html .acs .acr2:hover::after{border-color:#fff}
 html .acs:hover .acr2,html .acs:focus-within .acr2,html .acs .acr2:hover,html .acs:hover .acr2:hover,html .acs:hover .acr,html .acs .acr:hover{position:relative!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;z-index:auto!important}
 html .acs .acr2:active,html .acs .acr:active{transform:none!important}
 html .acs .acr2:hover .acr2-i,html .acs .acr2-i{transform:none!important}
 html .acs .acr{margin-top:8px!important}
-html .acs .acr2 .acr2-i{border:0!important;border-radius:10px!important;background:linear-gradient(135deg,#8B5CF6,#4F46E5)!important;color:#fff!important}
 html .acs{height:auto!important}
 html .acs .acr2 .acr2-i svg,html[data-th=dark] .acs .acr2 svg{stroke:#fff!important}
+
+/* Plano anual: mesmo estilo do Indique e ganhe (texto à esquerda, painel colorido à direita) */
+html .acs .acr2>*{opacity:1!important}
+html .acs::before,html .acs .acr2::after{display:none!important}
+html .acs .acr2{padding:0 0 0 14px!important;overflow:hidden;gap:0}
+html .acs .acr2 .acr-t{flex:1;min-width:0;padding:0 56px 0 0!important}
+html .acs .acr2 .acr2-i{position:absolute;right:0;top:0;bottom:0;width:52px;height:auto;border:0!important;border-radius:0!important;background:linear-gradient(135deg,#34D399,#0D9488 60%,#2563EB)!important;display:grid;place-items:center;color:#fff!important}
+html .acs .acr2 .acr2-i svg{width:20px;height:20px;stroke:#fff!important;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+html .acs .acr2:hover .acr2-i svg,html .acs .acr:hover .acr-i svg{transform:scale(1.12)!important}
+html .acs .acr2 .acr-t small{color:#4ADE80!important}
+@keyframes acsin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+html .acs .acr2{animation:acsin .45s cubic-bezier(.2,.8,.2,1) both!important}
+html .acs .acr{animation:acsin .45s .08s cubic-bezier(.2,.8,.2,1) both!important}
+@media(prefers-reduced-motion:reduce){html .acs .acr2,html .acs .acr{animation:none!important}}
+html .acs .acr2{padding-left:16px!important}
+html .acs .acr2 .acr2-i{width:56px}
+html .acs .acr2 .acr2-i svg{width:24px;height:24px}
