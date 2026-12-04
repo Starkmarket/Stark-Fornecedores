@@ -640,9 +640,27 @@ html[data-th=dark] .side .acb a.acg,html[data-th=dark] .side .acb a.acg:hover,ht
 #side .acb a.acg svg,#side .acb a.acg.on svg,#side .acb a.acg:hover svg{stroke:currentColor!important;transform:none!important}
 /* Carregamento do Indique e ganhe: sem barras brancas no tema escuro */
 html[data-th=dark] .rf-ld i{background:linear-gradient(100deg,#2A2A28 30%,#343432 50%,#2A2A28 70%)!important;background-size:200% 100%!important}
-/* Card "Plano anual" que deslizava por cima do Indique e ganhe: removido (bug de animação) */
-.acs .acr2,html[data-th] .acs .acr2{display:none!important}
-.acs:hover .acr2{transform:none!important}
 /* WhatsApp: sem contorno preto */
 html .bt-btn svg,html[data-th=dark] .bt-btn svg,html[data-th=dark] .bt-btn .bt-i1{stroke:none!important}
 html .bt-btn .bt-i2,html[data-th=dark] .bt-btn .bt-i2{stroke:#fff!important}
+
+/* Cards da lateral: Plano anual em cima do Indique e ganhe, empilhados e sempre visíveis */
+html .acs{height:auto!important;display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+html .acs .acr2,html .acs .acr{position:relative!important;inset:auto!important;width:auto!important;height:58px!important;min-height:0!important;margin:0!important;transform:none!important;opacity:1!important;visibility:visible!important;display:flex!important;align-items:center;box-sizing:border-box;border-radius:14px!important;transition:border-color .2s,background .2s!important;animation:none!important}
+html .acs .acr2{order:0;gap:10px;padding:0 12px!important;background:#222221!important;border:1px solid #353533!important;text-decoration:none;color:#fff!important;z-index:auto!important}
+html .acs .acr{order:1}
+html .acs .acr2:hover{background:#2A2A28!important;border-color:#4A4A47!important}
+html .acs .acr2-i{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#8B5CF6,#4F46E5)!important;color:#fff!important}
+html .acs .acr2-i svg{width:17px;height:17px;stroke:#fff!important}
+html .acs .acr2 .acr-t{flex:1;min-width:0;padding:0!important}
+html .acs .acr2 .acr-t b{display:block;font-size:13px;color:#fff!important}
+html .acs .acr2 .acr-t small{display:block;margin-top:2px;font-size:11.5px;color:#4ADE80!important;white-space:nowrap}
+html .acs .acr2::after{content:"";flex:none;width:7px;height:7px;border-top:1.6px solid #8A8A85;border-right:1.6px solid #8A8A85;transform:rotate(45deg);margin-right:4px}
+html .acs .acr2:hover::after{border-color:#fff}
+html .acs:hover .acr2,html .acs:focus-within .acr2,html .acs .acr2:hover,html .acs:hover .acr2:hover,html .acs:hover .acr,html .acs .acr:hover{position:relative!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;z-index:auto!important}
+html .acs .acr2:active,html .acs .acr:active{transform:none!important}
+html .acs .acr2:hover .acr2-i,html .acs .acr2-i{transform:none!important}
+html .acs .acr{margin-top:8px!important}
+html .acs .acr2 .acr2-i{border:0!important;border-radius:10px!important;background:linear-gradient(135deg,#8B5CF6,#4F46E5)!important;color:#fff!important}
+html .acs{height:auto!important}
+html .acs .acr2 .acr2-i svg,html[data-th=dark] .acs .acr2 svg{stroke:#fff!important}
