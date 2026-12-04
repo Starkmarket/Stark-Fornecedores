@@ -710,3 +710,5 @@ html[data-th=dark] .ip-fc,html[data-th=dark] .ip-promo{background:#222221!import
 html[data-th=dark] .ip-pg,html[data-th=dark] .pp-code,html[data-th=dark] .ip-n{background:#1D1D1C!important;border-color:#353533!important}
 html[data-th=dark] .pp-ev{border-color:#353533!important}
 html[data-th=dark] .sb-ap{border-color:#353533!important}
+html[data-th=dark] .ip-st.av{color:#4ADE80!important}html[data-th=dark] .ip-st.av::before{background:#4ADE80!important}
+html[data-th=dark] .ap2-st.av{background:rgba(74,222,128,.14)!important;color:#4ADE80!important}

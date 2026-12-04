@@ -1313,3 +1313,5 @@ html[data-th=dark] .side .acg:hover,html[data-th=dark] .side .acg.on{color:#fff!
 .pp-code{margin:0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--soft,#f6f6f6);font:12.5px/1.55 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text)}
 @media(max-width:900px){.ip-fg{grid-template-columns:1fr 1fr}.ip-promo{grid-template-columns:1fr;gap:24px;padding:22px}}
 @media(max-width:560px){.ip-fg{grid-template-columns:1fr}.ip-pg{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:10px}}
+.ip-st.av{color:#15803d;font-weight:600}.ip-st.av::before{background:#16a34a}
+.ap2-st.av{background:#dcfce7;color:#166534}
