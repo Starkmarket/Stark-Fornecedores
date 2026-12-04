@@ -16,6 +16,7 @@ import { draft, answerQuestion, type ItemFacts } from './ai.ts';
 import { operations, syncCatalog } from './operations.ts';
 import { consumeToken, mailConfigured, sendVerification, verifyReady } from './verify.ts';
 import { googleAuth, pendingGoogle, clearGooglePending } from './google-auth.ts';
+import { shopeeAuthUrl, shopeeConfigured, shopeeConn, shopeeConnect } from './shopee.ts';
 import { adminApi, adminPage, announcement, isBanned, isBannedEmail, maintenance, signupsOpen } from './admin.ts';
 
 const json = (data: unknown, status = 200, headers: HeadersInit = {}) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', ...headers } });
@@ -223,7 +224,7 @@ const worker = {
           const { quiz: qz, ...a } = a0; (a as Record<string, unknown>).quiz_done = quizDone(a0.niche, qz);
           try { const pf = await env.DB.prepare('SELECT mail_optout o FROM accounts WHERE id=?').bind(acct).first<{ o: number }>(); (a as Record<string, unknown>).mail_optout = pf?.o === 1; } catch { /* coluna ausente */ }
           const s = await getSub(env, acct); const ml = await mlConn(env, acct);
-          return json({ account: a, subscription: s ? { plan: s.plan, cycle: s.cycle ?? 'month', method: s.method, status: s.status, paid_until: s.paid_until, renewal_url: s.renewal_url, active: isActive(s) } : null, ml: ml ? { nickname: ml.nickname } : null, announcement: await announcement(env) });
+          return json({ account: a, subscription: s ? { plan: s.plan, cycle: s.cycle ?? 'month', method: s.method, status: s.status, paid_until: s.paid_until, renewal_url: s.renewal_url, active: isActive(s) } : null, ml: ml ? { nickname: ml.nickname } : null, shopee: await shopeeConn(env, acct).then((c) => (c ? { name: c.shop_name } : null)), shopee_available: shopeeConfigured(env), announcement: await announcement(env) });
         }
 
         if (p === '/api/subscribe' && req.method === 'POST') {
@@ -264,6 +265,22 @@ const worker = {
           }
           if (approved) await notify(env, acct, 'paid', { plan: plan.id, method: b.method, paidUntil: r.nextChargeAt ?? Date.now() + cycleMs(cycle) });
           return json({ status: approved ? 'active' : 'pending', pix: r.pixCode ? { code: r.pixCode, expires_at: r.pixExpiresAt } : null, need_three_ds: r.needThreeDs });
+        }
+        if ((p === '/api/shopee/auth' || p === '/api/shopee/callback') && !isActive(await getSub(env, acct))) return json({ error: 'Assinatura inativa. Escolha um plano para continuar.', code: 'subscription' }, 402);
+        if (p === '/api/shopee/auth') {
+          if (!shopeeConfigured(env)) return json({ error: 'A conexão com a Shopee ainda não está disponível. Fale com o suporte.' }, 503);
+          const state = crypto.randomUUID();
+          return new Response(null, { status: 302, headers: { location: await shopeeAuthUrl(env, state), 'set-cookie': `sd_sstate=${state}; ${attrs}; Max-Age=600` } });
+        }
+        if (p === '/api/shopee/callback') {
+          const code = url.searchParams.get('code'), shop = url.searchParams.get('shop_id') ?? '', state = url.searchParams.get('s');
+          if (!shopeeConfigured(env) || !code || !/^\d{1,20}$/.test(shop) || !state || state !== getCookie(req, 'sd_sstate')) return json({ error: 'estado inválido' }, 400);
+          try { await shopeeConnect(env, acct, code, shop); } catch (e) { console.error('[shopee]', e instanceof Error ? e.message : e); return new Response(null, { status: 302, headers: { location: '/painel/#integracoes-shopee' } }); }
+          return new Response(null, { status: 302, headers: { location: '/painel/#integracoes-shopee', 'set-cookie': `sd_sstate=; ${attrs}; Max-Age=0` } });
+        }
+        if (p === '/api/shopee/disconnect' && req.method === 'POST') {
+          await env.DB.prepare('DELETE FROM shopee_connections WHERE account_id=?').bind(acct).run().catch(() => null);
+          return json({ ok: true });
         }
         if (p === '/api/subscription/status') { const s = await getSub(env, acct); return json({ active: isActive(s), status: s?.status ?? 'none' }); }
 

@@ -296,7 +296,7 @@ export async function adminApi(req: Request, env: AdminEnv, p: string): Promise<
     if (act === 'delete') {
       if (String((await body()).confirm ?? '').trim().toLowerCase() !== acc.email.toLowerCase()) return json({ error: 'Digite o e-mail da conta para confirmar' }, 400);
       const t = (sql: string) => env.DB.prepare(sql).bind(id).run().catch(() => null);
-      for (const tb of ['subscriptions', 'ml_connections', 'events', 'my_suppliers', 'notifications', 'email_log', 'referral_codes', 'google_identities', 'known_devices', 'password_resets', 'email_tokens', 'fulfillment', 'operation_notes', 'supplier_feedback', 'admin_notes']) await t(`DELETE FROM ${tb} WHERE account_id=?`);
+      for (const tb of ['subscriptions', 'ml_connections', 'shopee_connections', 'events', 'my_suppliers', 'notifications', 'email_log', 'referral_codes', 'google_identities', 'known_devices', 'password_resets', 'email_tokens', 'fulfillment', 'operation_notes', 'supplier_feedback', 'admin_notes']) await t(`DELETE FROM ${tb} WHERE account_id=?`);
       await t('DELETE FROM catalog WHERE merchant_id=?'); await t('DELETE FROM referrals WHERE referred_id=?');
       await env.DB.prepare('DELETE FROM referrals WHERE referrer_id=?').bind(id).run().catch(() => null);
       await env.DB.prepare('DELETE FROM referral_commissions WHERE referrer_id=? OR referred_id=?').bind(id, id).run().catch(() => null);
@@ -371,9 +371,9 @@ export async function adminApi(req: Request, env: AdminEnv, p: string): Promise<
   }
 
   if (route === '/system' && m === 'GET') {
-    const sec: Record<string, boolean> = { ML_CLIENT_ID: !!env.ML_CLIENT_ID, ML_CLIENT_SECRET: !!env.ML_CLIENT_SECRET, SESSION_SECRET: !!env.SESSION_SECRET, APPLYFY_PUBLIC_KEY: !!env.APPLYFY_PUBLIC_KEY, APPLYFY_SECRET_KEY: !!env.APPLYFY_SECRET_KEY, RESEND_API_KEY: !!env.RESEND_API_KEY, GOOGLE_CLIENT_ID: !!env.GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET: !!env.GOOGLE_CLIENT_SECRET, ANTHROPIC_API_KEY: !!env.ANTHROPIC_API_KEY, TURNSTILE_SECRET: !!env.TURNSTILE_SECRET };
+    const sec: Record<string, boolean> = { ML_CLIENT_ID: !!env.ML_CLIENT_ID, ML_CLIENT_SECRET: !!env.ML_CLIENT_SECRET, SESSION_SECRET: !!env.SESSION_SECRET, APPLYFY_PUBLIC_KEY: !!env.APPLYFY_PUBLIC_KEY, APPLYFY_SECRET_KEY: !!env.APPLYFY_SECRET_KEY, RESEND_API_KEY: !!env.RESEND_API_KEY, GOOGLE_CLIENT_ID: !!env.GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET: !!env.GOOGLE_CLIENT_SECRET, ANTHROPIC_API_KEY: !!env.ANTHROPIC_API_KEY, TURNSTILE_SECRET: !!env.TURNSTILE_SECRET, SHOPEE_PARTNER_ID: !!env.SHOPEE_PARTNER_ID, SHOPEE_PARTNER_KEY: !!env.SHOPEE_PARTNER_KEY };
     const counts: Record<string, number | null> = {};
-    for (const t of ['accounts', 'subscriptions', 'ml_connections', 'catalog', 'my_suppliers', 'events', 'notifications', 'referrals', 'admin_audit']) counts[t] = (await one<{ n: number }>(env, `SELECT COUNT(*) n FROM ${t}`).catch(() => null))?.n ?? null;
+    for (const t of ['accounts', 'subscriptions', 'ml_connections', 'shopee_connections', 'catalog', 'my_suppliers', 'events', 'notifications', 'referrals', 'admin_audit']) counts[t] = (await one<{ n: number }>(env, `SELECT COUNT(*) n FROM ${t}`).catch(() => null))?.n ?? null;
     return json({ secrets: sec, counts, app_url: env.APP_URL, ip_allowlist: Boolean((env.ADMIN_IPS ?? '').trim()) });
   }
 
