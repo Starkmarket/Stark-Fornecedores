@@ -14,7 +14,6 @@ export const PRO_FEATURES = new Set(['reviews', 'auto_answer']);
 export const planAllows = (planId: string | undefined, feature: string) => !PRO_FEATURES.has(feature) || planId === 'pro' || planId === 'escala';
 const BASE = [
   'Pesquisa por nicho e importação em 1 clique',
-  'Calculadora de preço, custos e margem',
   'Rastreamento dos pedidos do Mercado Livre',
   'Monitor de preços e estoque automático',
   'Sugestões de resposta para perguntas',
