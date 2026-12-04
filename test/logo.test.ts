@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validHost, iconLinks, logoResponse } from '../src/logo.ts';
+import { validHost, iconLinks, logoResponse, dims } from '../src/logo.ts';
 
 test('validHost bloqueia IP, localhost e domínios internos', () => {
   for (const h of ['127.0.0.1', 'localhost', 'a.local', 'x.internal', '10.0.0.1', 'a b.com', '', 'http://x.com']) assert.equal(validHost(h), false, h);
@@ -32,4 +32,22 @@ test('logoResponse usa o primeiro ícone válido e devolve cabeçalhos seguros',
     assert.equal(none.status, 404);
     assert.equal((await logoResponse('127.0.0.1')).status, 400);
   } finally { globalThis.fetch = real; }
+});
+
+test('dims lê png, ico e svg e prefere o maior', async () => {
+  const png = new Uint8Array(40); png.set([0x89, 0x50, 0x4e, 0x47], 0); png[19] = 180; png[23] = 180;
+  assert.equal(dims(png, 'image/png'), 180);
+  const ico = new Uint8Array(40); ico[2] = 1; ico[4] = 2; ico[6] = 16; ico[7] = 16; ico[22] = 0; ico[23] = 0;
+  assert.equal(dims(ico, 'image/x-icon'), 256);
+  assert.equal(dims(new Uint8Array(10), 'image/svg+xml'), 10000);
+  const small = new Uint8Array(300).fill(1), big = new Uint8Array(400); big.set([0x89, 0x50, 0x4e, 0x47], 0); big[19] = 192; big[23] = 192;
+  const real = globalThis.fetch;
+  globalThis.fetch = (async (u: string | URL | Request) => {
+    const url = String(u);
+    if (url === 'https://nova.com.br/') return new Response('<link rel="icon" href="/s.png"><link rel="apple-touch-icon" href="/b.png">', { headers: { 'content-type': 'text/html' } });
+    if (url.endsWith('/s.png')) { const sm = new Uint8Array(300); sm.set([0x89, 0x50, 0x4e, 0x47], 0); sm[19] = 16; sm[23] = 16; return new Response(sm, { headers: { 'content-type': 'image/png' } }); }
+    if (url.endsWith('/b.png')) return new Response(big, { headers: { 'content-type': 'image/png' } });
+    void small; return new Response('x', { status: 404 });
+  }) as typeof fetch;
+  try { const r = await logoResponse('nova.com.br'); assert.equal((await r.arrayBuffer()).byteLength, 400); } finally { globalThis.fetch = real; }
 });
