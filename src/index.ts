@@ -35,7 +35,7 @@ async function mlConn(env: Env, id: string) { return env.DB.prepare('SELECT ml_u
 
 /* ---------- ranking ---------- */
 type SearchResult = { results: { id: string; title: string; price: number; thumbnail: string; seller: { id: number }; sold_quantity?: number }[] };
-type MlUser = { id: number; nickname: string; seller_reputation?: SellerReputation };
+type MlUser = { id: number; nickname: string; logo?: string | null; seller_reputation?: SellerReputation };
 const ITEM_FIELDS = 'id,title,price,available_quantity,condition,warranty,shipping,attributes,variations,sale_terms,thumbnail,permalink';
 async function itemForAnswer(token: string, id: string): Promise<{ it: ItemFacts; desc: string }> {
   const it = await mlGet<ItemFacts>(`/items/${encodeURIComponent(id)}?attributes=${ITEM_FIELDS}`, token);
@@ -48,11 +48,13 @@ async function buildRanking(env: Env, q: string) {
   const found = await mlGet<SearchResult>(`/sites/MLB/search?q=${encodeURIComponent(q)}&limit=50&sort=sold_quantity_desc`, token);
   const ids = [...new Set(found.results.map((r) => r.seller.id))].slice(0, 20);
   const users = await Promise.all(ids.map((id) => mlGet<MlUser>(`/users/${id}`, token).catch(() => null)));
-  const suppliers: { seller_id: string; nickname: string; level: string; score: number; completed: number; positive: number }[] = [];
+  const suppliers: { seller_id: string; nickname: string; level: string; score: number; completed: number; positive: number; logo: string | null; permalink: string | null }[] = [];
+  const thumbs = new Map<string, string>();
+  for (const r of found.results) if (r.thumbnail && !thumbs.has(String(r.seller.id))) thumbs.set(String(r.seller.id), r.thumbnail.replace(/^http:/, 'https:'));
   for (const u of users) {
     const s = u ? scoreSeller(u.seller_reputation) : null;
     if (!u || !s || !isEligible(s)) continue;
-    suppliers.push({ seller_id: String(u.id), nickname: u.nickname, level: s.level, score: s.score, completed: s.completed, positive: s.positive });
+    suppliers.push({ seller_id: String(u.id), nickname: u.nickname, level: s.level, score: s.score, completed: s.completed, positive: s.positive, logo: (u.logo ? String(u.logo).replace(/^http:/, 'https:') : null) ?? thumbs.get(String(u.id)) ?? null, permalink: (u as { permalink?: string }).permalink ?? null });
   }
   suppliers.sort((a, b) => b.score - a.score);
   const ok = new Set(suppliers.map((s) => s.seller_id));

@@ -1217,3 +1217,42 @@ html[data-th=dark] .side .acg:hover,html[data-th=dark] .side .acg.on{color:#fff!
  .sr-c{display:none}
 }
 @media(prefers-reduced-motion:reduce){.sr{animation:none}}
+
+/* ===== Logos, chips, paginação e detalhe ===== */
+.sr-av{position:relative;overflow:hidden}
+.sr-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:6px;box-sizing:border-box;border-radius:inherit}
+.sr-av.big{width:64px;height:64px;border-radius:18px;font-size:26px}.sr-av.big img{padding:10px}
+.sr{cursor:pointer}.sr:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
+.sr-chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.sr-chip{height:32px;padding:0 13px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--t2);font:500 13px/1 inherit;font-family:inherit;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.sr-chip:hover{color:var(--text);border-color:var(--line2,#d4d4d4)}
+.sr-chip.on{background:var(--text);color:var(--bg,#fff);border-color:var(--text)}
+.sr-more{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:48px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--text);font:600 13.5px/1 inherit;font-family:inherit;cursor:pointer;transition:background .15s}
+.sr-more:hover{background:var(--soft,#f6f6f6)}.sr-more em{font-style:normal;color:var(--t2);font-weight:500}
+.sr-c0{font-size:12px;color:var(--t2);padding:3px 10px;border-radius:99px;background:var(--soft,#f1f1f1)}
+.srm-ov{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.5);backdrop-filter:blur(4px);opacity:0;transition:opacity .2s}
+.srm-ov.in{opacity:1}
+.srm{position:relative;width:min(460px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:26px 24px 22px;border-radius:22px;border:1px solid var(--line);background:var(--bg-card,#fff);color:var(--text);box-shadow:0 24px 60px rgba(0,0,0,.35);transform:translateY(14px) scale(.98);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.srm-ov.in .srm{transform:none}
+.srm-x{position:absolute;right:14px;top:14px;width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--t2);cursor:pointer}.srm-x:hover{background:var(--soft,#f1f1f1);color:var(--text)}
+.srm-h{display:flex;align-items:center;gap:16px;padding-right:36px}
+.srm-h h3{margin:0 0 8px;font-size:20px;font-weight:700;line-height:1.2}
+.srm-t{display:flex;flex-wrap:wrap;gap:6px}
+.srm-p{margin:18px 0 0;font-size:15px;line-height:1.55}
+.srm-n{margin:12px 0 0;font-size:13px;line-height:1.5;color:var(--t2)}
+.srm-st{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.srm-st div{padding:14px;border-radius:14px;background:var(--soft,#f6f6f6)}.srm-st b{display:block;font-size:20px}.srm-st span{font-size:12.5px;color:var(--t2)}
+.srm-a{display:flex;gap:10px;margin-top:22px}.srm-a .btn{flex:1;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
+@media(max-width:640px){.srm-ov{align-items:end;padding:0}.srm{width:100%;border-radius:22px 22px 0 0;padding-bottom:calc(22px + env(safe-area-inset-bottom));transform:translateY(40px)}.srm-a{flex-direction:column-reverse}.sr-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-16px;padding-right:16px}.sr-chips::-webkit-scrollbar{display:none}.sr-chip{flex:none}}
+@media(prefers-reduced-motion:reduce){.srm,.srm-ov{transition:none}}
+
+/* Origem: chips com logos e bandeira */
+.sr-or{margin-top:14px}.sr-or+.sr-chips{margin-top:8px}
+.sr-og{display:inline-flex;align-items:center;gap:7px;padding:0 13px 0 9px}
+.sr-og img{width:18px;height:18px;border-radius:5px;background:#fff;object-fit:contain;padding:1px;box-sizing:border-box}
+.sr-og .sr-fl{width:20px;height:14px;border-radius:3px}
+.sr-fl{flex:none;width:18px;height:13px;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.sp-h .sr-fl{vertical-align:-1px;margin-right:6px;width:22px;height:15px}
+.sr-n .sr-fl{margin-left:-2px}
+.sr-pl{cursor:default}.sr-pl .sr-btn{text-decoration:none;display:inline-flex;align-items:center}
+.sr-chips[hidden],#sp-pd .pf-plat[hidden],#sp-pd .pf-sort[hidden],#sp-pd [hidden]{display:none!important}

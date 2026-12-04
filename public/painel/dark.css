@@ -684,3 +684,21 @@ html[data-th=dark] .sr-ml{background:rgba(74,222,128,.14);color:#4ADE80}
 html[data-th=dark] .sr-btn{border-color:#3d3d3a;color:#F2F2EE}
 html[data-th=dark] .sr-btn:hover{background:#FDFDFC;color:#0A0A0A;border-color:#FDFDFC}
 html[data-th=dark] .sr-btn.on,html[data-th=dark] .sr-btn:disabled{border-color:transparent;background:transparent;color:#A8A8A3}
+html[data-th=dark] .srm{background:#1D1D1C!important;border-color:#353533!important}
+html[data-th=dark] .srm-st div,html[data-th=dark] .sr-c0{background:#262625!important}
+html[data-th=dark] .sr-chip{border-color:#353533;color:#A8A8A3}html[data-th=dark] .sr-chip:hover{color:#fff;border-color:#4A4A47}
+html[data-th=dark] .sr-chip.on{background:#FDFDFC;color:#0A0A0A;border-color:#FDFDFC}
+html[data-th=dark] .sr-more:hover{background:#262625!important}
+/* Indique e ganhe: Plano anual aparece ao passar o mouse */
+html .acs{position:relative!important;height:58px!important;display:block!important;margin-bottom:12px}
+html .acs .acr{margin-top:0!important;position:absolute!important;inset:auto 0 0 0!important}
+html .acs .acr2,html .acs:hover .acr2{position:absolute!important;inset:auto 0 calc(100% + 8px) 0!important;left:0!important;right:0!important;margin:0!important}
+html .acs .acr2{opacity:0!important;transform:translateY(12px) scale(.97)!important;pointer-events:none;animation:none!important;transition:opacity .22s ease,transform .28s cubic-bezier(.2,.8,.2,1)!important}
+html .acs:hover .acr2,html .acs:focus-within .acr2{opacity:1!important;transform:none!important;pointer-events:auto}
+html .acs .acr2::before{content:"";position:absolute;left:0;right:0;top:100%;height:10px}
+html .acs .acr{animation:none!important}
+@media(hover:none){html .acs .acr2{display:none!important}}
+html .acs::before{display:block!important;content:"";position:absolute;left:0;right:0;bottom:100%;height:12px}
+html .acs::before{pointer-events:auto!important}
+html .acs::before{height:76px!important;z-index:0}
+html .acs .acr2{z-index:2!important}
