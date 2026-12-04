@@ -16,7 +16,7 @@
   };
   var GROUPS = [
     ['Geral', [['visao', 'Visão geral', 'home']]],
-    ['Clientes', [['usuarios', 'Usuários', 'users'], ['assinaturas', 'Assinaturas', 'card'], ['saques', 'Saques', 'cash'], ['ml', 'Mercado Livre', 'ml']]],
+    ['Clientes', [['usuarios', 'Usuários', 'users'], ['assinaturas', 'Assinaturas', 'card'], ['saques', 'Saques', 'cash'], ['ml', 'Integrações', 'ml']]],
     ['Plataforma', [['plataforma', 'Controles', 'mega'], ['sistema', 'Sistema', 'sys']]],
     ['Segurança', [['seguranca', 'Acesso', 'lock'], ['auditoria', 'Auditoria', 'log']]]
   ];
@@ -124,7 +124,7 @@
       var li = function (arr, f) { return arr.length ? '<ul class="li">' + arr.map(f).join('') + '</ul>' : '<div class="empty">Nada por aqui.</div>'; };
       var tags = (s.maintenance ? '<span class="chip warn">Manutenção ligada</span> ' : '') + (s.signups_open ? '' : '<span class="chip warn">Cadastros fechados</span>');
       mn.innerHTML = head('Visão geral', 'Resumo da plataforma agora.', tags) +
-        '<div class="kp">' + k('Receita mensal (MRR)', brl(s.mrr_cents), 'estimada pelas assinaturas ativas') + k('Assinaturas ativas', s.active) + k('Usuários', s.total, s.d7 + ' novos em 7 dias · ' + s.d30 + ' em 30') + k('Aguardando pagamento', s.pending) + k('Vencidas ou canceladas', s.inactive) + k('Banidos', s.banned) + k('Mercado Livre conectado', s.ml) + k('Saques pendentes', s.withdrawals.count, brl(s.withdrawals.cents)) + '</div>' +
+        '<div class="kp">' + k('Receita mensal (MRR)', brl(s.mrr_cents), 'estimada pelas assinaturas ativas') + k('Assinaturas ativas', s.active) + k('Usuários', s.total, s.d7 + ' novos em 7 dias · ' + s.d30 + ' em 30') + k('Aguardando pagamento', s.pending) + k('Vencidas ou canceladas', s.inactive) + k('Banidos', s.banned) + k('Mercado Livre conectado', s.ml) + k('Shopee conectada', s.shopee) + k('Entram com Google', s.google) + k('Com apps conectados', s.apps) + k('Produtos no catálogo', s.products, s.published + ' publicados · ' + s.external + ' de outras lojas') + k('Saques pendentes', s.withdrawals.count, brl(s.withdrawals.cents)) + '</div>' +
         '<div class="card"><h2>Cadastros por dia</h2><p class="sub">Últimos 30 dias</p>' + chartSvg(s.series) + '</div>' +
         '<div class="g2 sec2"><div class="card"><h2>Assinaturas ativas por plano</h2><p class="sub">Quantidade e receita mensal</p><div class="bars" id="bars">' + bars + '</div></div>' +
         '<div class="card"><h2>Vencendo em 7 dias</h2><p class="sub">Acesso termina em breve</p>' + li(s.expiring, function (u) { return '<li><div class="cl" data-u="' + esc(u.id) + '"><b>' + esc(u.name) + '</b><small>' + esc(PN(u.plan)) + ' · ' + esc(u.email) + '</small></div><span class="chip ' + (u.paid_until < Date.now() ? 'bad' : 'warn') + '">' + d(u.paid_until) + '</span></li>'; }) + '</div></div>' +
@@ -172,7 +172,7 @@
         var pane = {};
         pane.resumo = '<dl class="kv"><dt>Plano</dt><dd>' + (s ? esc(PN(s.plan)) + (s.cycle === 'year' ? ' (anual)' : '') + ' · ' + (s.active ? '<span class="chip ok">Ativo</span>' : '<span class="chip">' + esc(s.status) + '</span>') + ' · origem: ' + esc(s.method) : 'Sem assinatura') + '</dd>' +
           '<dt>Válido até</dt><dd>' + (s ? d(s.paid_until) : '—') + '</dd><dt>Telefone</dt><dd>' + esc(a.phone) + '</dd><dt>CPF</dt><dd>' + esc(a.document) + '</dd><dt>Nicho</dt><dd>' + esc(a.niche || '—') + '</dd>' +
-          '<dt>Mercado Livre</dt><dd>' + esc(u.ml || 'não conectado') + '</dd><dt>Produtos</dt><dd>' + u.products + '</dd><dt>Indicações</dt><dd>' + u.referrals + '</dd><dt>Cadastro</dt><dd>' + dt(a.created_at) + '</dd></dl>' +
+          '<dt>Mercado Livre</dt><dd>' + esc(u.ml || 'não conectado') + '</dd><dt>Shopee</dt><dd>' + esc(u.shopee || 'não conectada') + '</dd><dt>Login Google</dt><dd>' + (u.google ? 'conectado' : 'não conectado') + '</dd><dt>Apps</dt><dd>' + (u.apps && u.apps.length ? esc(u.apps.join(', ')) : '—') + '</dd><dt>Produtos</dt><dd>' + u.products + ' <span class="muted">(' + u.published + ' publicados · ' + u.external + ' de outras lojas)</span></dd><dt>Indicações</dt><dd>' + u.referrals + '</dd><dt>Cadastro</dt><dd>' + dt(a.created_at) + '</dd></dl>' +
           '<form id="nf"><label>Anotação interna <span class="muted">(só você vê)</span><textarea class="f" name="note" maxlength="1000" placeholder="Ex.: pediu reembolso, cliente VIP, combinado desconto">' + esc(u.note) + '</textarea></label><button class="btn sm" type="submit">Salvar anotação</button></form>' +
           (u.log.length ? '<div class="sec"><h2>Histórico de ações</h2><ul class="lgs">' + u.log.map(function (l) { return '<li><b>' + esc(AL[l.action] || l.action) + '</b> · ' + dt(l.at) + '</li>'; }).join('') + '</ul></div>' : '');
         pane.plano = '<h2>Alterar plano</h2><p class="muted">Define o plano e libera o acesso até a data escolhida, sem cobrança.</p><form id="pf"><div class="row"><label>Plano<select class="f" name="plan">' + PLANS.map(function (p) { return '<option value="' + p.id + '"' + (s && s.plan === p.id ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') + '<option value="none">Remover plano (cancelar)</option></select></label><label>Ciclo<select class="f" name="cycle"><option value="month">Mensal</option><option value="year"' + (s && s.cycle === 'year' ? ' selected' : '') + '>Anual</option></select></label><label>Dias de acesso<input class="f mono" name="days" type="number" min="1" max="3660" value="31"></label></div><button class="btn" type="submit">Salvar plano</button></form>' +
@@ -255,15 +255,20 @@
 
   /* ---------- mercado livre ---------- */
   function vML(mn) {
-    mn.innerHTML = head('Mercado Livre', 'Contas de vendedores conectadas à Stark.') + '<div class="empty">Carregando...</div>';
+    var TT = 'Integrações', SUB = 'Canais de venda, login Google e apps conectados pelos clientes.';
+    mn.innerHTML = head(TT, SUB) + '<div class="empty">Carregando...</div>';
+    var CH = { ml: 'Mercado Livre', shopee: 'Shopee', google: 'Google', app: 'App' };
     function load() {
-      api('/ml').then(function (r) {
-        mn.innerHTML = head('Mercado Livre', 'Contas de vendedores conectadas à Stark.') +
-          (r.configured ? '' : '<div class="an warn"><b>Integração ainda não ativa.</b> Faltam ML_CLIENT_ID e ML_CLIENT_SECRET (liberados quando o Mercado Livre aprovar o app).</div>') +
-          '<div class="tw"><div class="scr"><table><thead><tr><th>Cliente</th><th>Conta no Mercado Livre</th><th>Token vale até</th><th></th></tr></thead><tbody>' +
-          (r.items.length ? r.items.map(function (c) { return '<tr><td><b>' + esc(c.name || '—') + '</b><small>' + esc(c.email || '') + '</small></td><td><b>' + esc(c.nickname || '—') + '</b><small>ID ' + esc(c.ml_user_id || '—') + '</small></td><td class="mono">' + dt(c.token_expires_at) + '</td><td><button class="btn ghost sm" data-dc="' + esc(c.id) + '" data-n="' + esc(c.nickname || c.name || '') + '">Desconectar</button></td></tr>'; }).join('') : '<tr><td colspan="4" class="empty">Nenhuma conta conectada ainda.</td></tr>') + '</tbody></table></div></div>';
+      api('/integrations').then(function (r) {
+        var k = function (l, v, cfg) { return '<div class="kc"><small>' + l + '</small><b>' + v.count + '</b><em>' + (v.configured ? 'integração ativa' : 'faltam as chaves do app') + '</em></div>'; };
+        mn.innerHTML = head(TT, SUB) +
+          (r.ml.configured ? '' : '<div class="an warn"><b>Mercado Livre sem chaves.</b> Faltam ML_CLIENT_ID e ML_CLIENT_SECRET.</div>') +
+          '<div class="kp">' + k('Mercado Livre', r.ml) + k('Shopee', r.shopee) + k('Login com Google', r.google) +
+          '<div class="kc"><small>Apps conectados</small><b>' + r.apps.reduce(function (n, x) { return n + x.count; }, 0) + '</b><em>' + (r.apps.length ? r.apps.map(function (x) { return esc(x.app) + ' ' + x.count; }).join(' · ') : 'nenhum ainda') + '</em></div></div>' +
+          '<div class="tw"><div class="scr"><table><thead><tr><th>Cliente</th><th>Canal</th><th>Detalhe</th><th>Conectado em</th><th></th></tr></thead><tbody>' +
+          (r.items.length ? r.items.map(function (c) { return '<tr><td><b>' + esc(c.name || '—') + '</b><small>' + esc(c.email || '') + '</small></td><td><span class="chip">' + esc(CH[c.channel] || c.channel) + '</span></td><td>' + esc(c.detail || '—') + '</td><td class="mono">' + dt(c.at) + '</td><td>' + (c.channel === 'ml' ? '<button class="btn ghost sm" data-dc="' + esc(c.id) + '" data-n="' + esc(c.detail || c.name || '') + '">Desconectar</button>' : '') + '</td></tr>'; }).join('') : '<tr><td colspan="5" class="empty">Nenhuma conexão ainda.</td></tr>') + '</tbody></table></div></div>';
         mn.onclick = function (e) { var b = e.target.closest('[data-dc]'); if (b) confirmBox('Desconectar ' + b.dataset.n + '?', 'O cliente precisa conectar de novo para voltar a usar as vendas.', 'Desconectar', true, function () { return api('/ml/' + b.dataset.dc + '/disconnect', {}).then(function () { toast('Conta desconectada'); load(); }); }); };
-      }).catch(fail(mn, 'Mercado Livre'));
+      }).catch(fail(mn, TT));
     }
     load();
   }
@@ -291,7 +296,7 @@
     mn.innerHTML = head('Sistema', 'Saúde da plataforma e integrações configuradas.') + '<div class="empty">Carregando...</div>';
     api('/system').then(function (s) {
       var NAMES = { ML_CLIENT_ID: ['Mercado Livre · ID do app', 'Libera depois da aprovação do app'], ML_CLIENT_SECRET: ['Mercado Livre · segredo', ''], SESSION_SECRET: ['Segredo das sessões', 'Obrigatório'], APPLYFY_PUBLIC_KEY: ['Applyfy · chave pública', 'Cobrança'], APPLYFY_SECRET_KEY: ['Applyfy · chave secreta', 'Cobrança'], RESEND_API_KEY: ['E-mail (Resend)', 'Avisos e redefinição de senha'], GOOGLE_CLIENT_ID: ['Login Google · ID', ''], GOOGLE_CLIENT_SECRET: ['Login Google · segredo', ''], ANTHROPIC_API_KEY: ['IA (respostas automáticas)', ''], TURNSTILE_SECRET: ['Turnstile (anti-robô)', ''], SHOPEE_PARTNER_ID: ['Shopee · ID do parceiro', 'Libera depois da aprovação do app'], SHOPEE_PARTNER_KEY: ['Shopee · chave do parceiro', ''] };
-      var CN = { accounts: 'Contas', subscriptions: 'Assinaturas', ml_connections: 'Conexões Mercado Livre', shopee_connections: 'Conexões Shopee', catalog: 'Produtos no catálogo', my_suppliers: 'Fornecedores salvos', events: 'Eventos de venda', notifications: 'Notificações', referrals: 'Indicações', admin_audit: 'Registros de auditoria' };
+      var CN = { accounts: 'Contas', subscriptions: 'Assinaturas', ml_connections: 'Conexões Mercado Livre', shopee_connections: 'Conexões Shopee', google_identities: 'Contas Google ligadas', app_connections: 'Apps conectados', catalog: 'Produtos no catálogo', my_suppliers: 'Fornecedores salvos', events: 'Eventos de venda', notifications: 'Notificações', referrals: 'Indicações', admin_audit: 'Registros de auditoria' };
       mn.innerHTML = head('Sistema', 'Saúde da plataforma e integrações configuradas.') +
         '<div class="g2"><div class="card"><h2>Integrações</h2><p class="sub">Só mostra se existe, nunca o valor</p><div class="ok-l">' + Object.keys(NAMES).map(function (k) { var on = s.secrets[k]; return '<div><div><b>' + esc(NAMES[k][0]) + '</b>' + (NAMES[k][1] ? '<small class="muted">' + esc(NAMES[k][1]) + '</small>' : '') + '</div><span class="chip ' + (on ? 'ok' : 'warn') + '">' + (on ? 'Configurado' : 'Pendente') + '</span></div>'; }).join('') + '</div></div>' +
         '<div class="card"><h2>Dados</h2><p class="sub">Registros no banco</p><div class="ok-l">' + Object.keys(CN).map(function (k) { return '<div><span>' + CN[k] + '</span><b class="mono">' + (s.counts[k] == null ? '—' : s.counts[k]) + '</b></div>'; }).join('') + '</div></div></div>' +

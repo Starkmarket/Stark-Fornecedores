@@ -1,3 +1,4 @@
+import { shopeeConfigured } from './shopee.ts';
 import { checkPassword, hashPassword } from './auth.ts';
 import { hit } from './security.ts';
 import { PLANS, cycleMs, cycleOf, planById } from './plans.ts';
@@ -168,6 +169,9 @@ export async function adminApi(req: Request, env: AdminEnv, p: string): Promise<
     const byPlan: Record<string, number> = {}; let mrr = 0, pending = 0, pastDue = 0;
     for (const s of subs) { if (s.active) { byPlan[s.plan] = (byPlan[s.plan] ?? 0) + 1; mrr += priceMonthly(s.plan, s.cycle); } else if (s.status === 'pending') pending++; else if (s.status === 'past_due' || s.status === 'canceled') pastDue++; }
     const ml = (await one<{ n: number }>(env, 'SELECT COUNT(*) n FROM ml_connections'))?.n ?? 0;
+    const cnt = async (sql: string) => (await one<{ n: number }>(env, sql).catch(() => null))?.n ?? 0;
+    const shopee = await cnt('SELECT COUNT(*) n FROM shopee_connections'), google = await cnt('SELECT COUNT(*) n FROM google_identities'), appAcc = await cnt('SELECT COUNT(DISTINCT account_id) n FROM app_connections');
+    const products = await cnt('SELECT COUNT(*) n FROM catalog'), published = await cnt('SELECT COUNT(*) n FROM catalog WHERE published_item_id IS NOT NULL'), external = await cnt("SELECT COUNT(*) n FROM catalog WHERE source_item_id LIKE 'ext:%'");
     const wd = await one<{ n: number; c: number }>(env, "SELECT COALESCE(SUM(amount_cents),0) n, COUNT(*) c FROM referral_withdrawals WHERE status='requested'").catch(() => null);
     const mt = await maintenance(env);
     const DAY = 86_400_000, OFF = 3 * 3600_000, today = Math.floor((now - OFF) / DAY);
@@ -180,7 +184,7 @@ export async function adminApi(req: Request, env: AdminEnv, p: string): Promise<
     const recent = await many(env, 'SELECT id,name,email,created_at FROM accounts ORDER BY created_at DESC LIMIT 6');
     const actions = await many(env, "SELECT at,action,target FROM admin_audit WHERE action NOT IN ('login','logout') ORDER BY at DESC LIMIT 6");
     const open = await signupsOpen(env);
-    return json({ series, revByPlan, expiring, recent, actions, signups_open: open, total, d7, d30, banned, active: Object.values(byPlan).reduce((a, b) => a + b, 0), byPlan, mrr_cents: mrr, pending, inactive: pastDue, ml, withdrawals: { count: wd?.c ?? 0, cents: wd?.n ?? 0 }, maintenance: mt.on });
+    return json({ series, revByPlan, expiring, recent, actions, signups_open: open, total, d7, d30, banned, active: Object.values(byPlan).reduce((a, b) => a + b, 0), byPlan, mrr_cents: mrr, pending, inactive: pastDue, ml, shopee, google, apps: appAcc, products, published, external, withdrawals: { count: wd?.c ?? 0, cents: wd?.n ?? 0 }, maintenance: mt.on });
   }
 
   if (route === '/users' && m === 'GET') {
@@ -225,10 +229,15 @@ export async function adminApi(req: Request, env: AdminEnv, p: string): Promise<
       catch { sub = await one(env, 'SELECT plan,method,status,paid_until,updated_at FROM subscriptions WHERE account_id=?', id); }
       const ml = await one<{ nickname: string }>(env, 'SELECT nickname FROM ml_connections WHERE account_id=?', id);
       const products = (await one<{ n: number }>(env, 'SELECT COUNT(*) n FROM catalog WHERE merchant_id=?', id))?.n ?? 0;
+      const external = (await one<{ n: number }>(env, "SELECT COUNT(*) n FROM catalog WHERE merchant_id=? AND source_item_id LIKE 'ext:%'", id).catch(() => null))?.n ?? 0;
+      const published = (await one<{ n: number }>(env, 'SELECT COUNT(*) n FROM catalog WHERE merchant_id=? AND published_item_id IS NOT NULL', id).catch(() => null))?.n ?? 0;
+      const shopee = await one<{ shop_name: string | null; shop_id: string }>(env, 'SELECT shop_name,shop_id FROM shopee_connections WHERE account_id=?', id).catch(() => null);
+      const google = !!(await one(env, 'SELECT 1 x FROM google_identities WHERE account_id=?', id).catch(() => null));
+      const apps = (await many<{ app: string }>(env, 'SELECT app FROM app_connections WHERE account_id=?', id).catch(() => [])).map((x) => x.app);
       const refs = (await one<{ n: number }>(env, 'SELECT COUNT(*) n FROM referrals WHERE referrer_id=?', id).catch(() => null))?.n ?? 0;
       const note = (await one<{ note: string }>(env, 'SELECT note FROM admin_notes WHERE account_id=?', id).catch(() => null))?.note ?? '';
       const log = await many(env, 'SELECT at,action,detail FROM admin_audit WHERE target=? ORDER BY at DESC LIMIT 15', id);
-      return json({ account: { ...acc, document: maskDoc(acc.document) }, subscription: sub ? { ...sub, active: sub.status === 'active' && Number(sub.paid_until ?? 0) + GRACE > now } : null, ml: ml?.nickname ?? null, products, referrals: refs, note, log });
+      return json({ account: { ...acc, document: maskDoc(acc.document) }, subscription: sub ? { ...sub, active: sub.status === 'active' && Number(sub.paid_until ?? 0) + GRACE > now } : null, ml: ml?.nickname ?? null, shopee: shopee ? (shopee.shop_name || shopee.shop_id) : null, google, apps, products, external, published, referrals: refs, note, log });
     }
     if (m !== 'POST') return NOT_FOUND();
 
@@ -326,6 +335,17 @@ export async function adminApi(req: Request, env: AdminEnv, p: string): Promise<
     const rows = await many(env, 'SELECT c.account_id id,c.ml_user_id,c.nickname,c.token_expires_at,a.name,a.email FROM ml_connections c LEFT JOIN accounts a ON a.id=c.account_id ORDER BY a.name LIMIT 200');
     return json({ items: rows, configured: Boolean(env.ML_CLIENT_ID && env.ML_CLIENT_SECRET) });
   }
+  if (route === '/integrations' && m === 'GET') {
+    const q = (sql: string) => many<Record<string, unknown>>(env, sql).catch(() => []);
+    const ml = await q('SELECT c.account_id id,c.nickname detail,c.created_at at,a.name,a.email FROM ml_connections c LEFT JOIN accounts a ON a.id=c.account_id');
+    const sp = await q('SELECT c.account_id id,COALESCE(c.shop_name,c.shop_id) detail,c.created_at at,a.name,a.email FROM shopee_connections c LEFT JOIN accounts a ON a.id=c.account_id');
+    const gg = await q('SELECT g.account_id id,a.email detail,g.created_at at,a.name,a.email FROM google_identities g LEFT JOIN accounts a ON a.id=g.account_id');
+    const ap = await q('SELECT c.account_id id,c.app detail,c.created_at at,a.name,a.email FROM app_connections c LEFT JOIN accounts a ON a.id=c.account_id');
+    const byApp: Record<string, number> = {}; for (const r of ap) byApp[String(r.detail)] = (byApp[String(r.detail)] ?? 0) + 1;
+    const tag = (rows: Record<string, unknown>[], channel: string): Record<string, unknown>[] => rows.map((r) => ({ ...r, channel }));
+    const items = [...tag(ml, 'ml'), ...tag(sp, 'shopee'), ...tag(gg, 'google'), ...tag(ap, 'app')].sort((a, b) => Number(b.at ?? 0) - Number(a.at ?? 0)).slice(0, 200);
+    return json({ ml: { count: ml.length, configured: Boolean(env.ML_CLIENT_ID && env.ML_CLIENT_SECRET) }, shopee: { count: sp.length, configured: shopeeConfigured(env) }, google: { count: gg.length, configured: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET) }, apps: Object.entries(byApp).map(([app, count]) => ({ app, count })).sort((a, b) => b.count - a.count), items });
+  }
   const mlm = route.match(/^\/ml\/([a-f0-9-]{36})\/disconnect$/);
   if (mlm && m === 'POST') {
     const c = await one<{ nickname: string }>(env, 'SELECT nickname FROM ml_connections WHERE account_id=?', mlm[1]);
@@ -373,7 +393,7 @@ export async function adminApi(req: Request, env: AdminEnv, p: string): Promise<
   if (route === '/system' && m === 'GET') {
     const sec: Record<string, boolean> = { ML_CLIENT_ID: !!env.ML_CLIENT_ID, ML_CLIENT_SECRET: !!env.ML_CLIENT_SECRET, SESSION_SECRET: !!env.SESSION_SECRET, APPLYFY_PUBLIC_KEY: !!env.APPLYFY_PUBLIC_KEY, APPLYFY_SECRET_KEY: !!env.APPLYFY_SECRET_KEY, RESEND_API_KEY: !!env.RESEND_API_KEY, GOOGLE_CLIENT_ID: !!env.GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET: !!env.GOOGLE_CLIENT_SECRET, ANTHROPIC_API_KEY: !!env.ANTHROPIC_API_KEY, TURNSTILE_SECRET: !!env.TURNSTILE_SECRET, SHOPEE_PARTNER_ID: !!env.SHOPEE_PARTNER_ID, SHOPEE_PARTNER_KEY: !!env.SHOPEE_PARTNER_KEY };
     const counts: Record<string, number | null> = {};
-    for (const t of ['accounts', 'subscriptions', 'ml_connections', 'shopee_connections', 'catalog', 'my_suppliers', 'events', 'notifications', 'referrals', 'admin_audit']) counts[t] = (await one<{ n: number }>(env, `SELECT COUNT(*) n FROM ${t}`).catch(() => null))?.n ?? null;
+    for (const t of ['accounts', 'subscriptions', 'ml_connections', 'shopee_connections', 'google_identities', 'app_connections', 'catalog', 'my_suppliers', 'events', 'notifications', 'referrals', 'admin_audit']) counts[t] = (await one<{ n: number }>(env, `SELECT COUNT(*) n FROM ${t}`).catch(() => null))?.n ?? null;
     return json({ secrets: sec, counts, app_url: env.APP_URL, ip_allowlist: Boolean((env.ADMIN_IPS ?? '').trim()) });
   }
 
