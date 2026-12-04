@@ -16,6 +16,7 @@ export async function operationsReady(env: Env): Promise<boolean> {
 
 /** Read supplier data first; opt-in stock updates never change the merchant's price. */
 export async function syncItem(env: Env, row: MonitoredItem) {
+  if (row.source_item_id.startsWith('ext:')) return true; // produto de outra loja: sem monitor automático
   try {
     const token = await merchantToken(env, row.merchant_id);
     const source = await mlGet<{ price: number; available_quantity: number; status: string }>(`/items/${row.source_item_id}`, token);

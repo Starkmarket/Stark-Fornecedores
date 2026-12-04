@@ -5,7 +5,7 @@
   var STEPS = [
     { t: 'Bem-vindo à Stark', b: 'Sem estoque, sem complicação', d: 'Em cerca de 1 minuto você vê, área por área, como vender no Mercado Livre sem ter estoque.' },
     { k: 'inicio', t: 'Início', b: 'Tudo num lugar só', d: 'O resumo da sua operação: vendas por período (hoje, ontem, 7 ou 30 dias), pedidos recentes e perguntas que esperam resposta.' },
-    { k: 'fornecedores', t: 'Buscar produtos', b: 'Ache o produto certo', d: 'Pesquise um nicho, filtre os resultados e monte o anúncio de um produto com um clique.' },
+    { k: 'fornecedores', t: 'Produtos em alta', b: 'Ache o produto certo', d: 'Pesquise um nicho, filtre os resultados e monte o anúncio de um produto com um clique.' },
     { k: 'produtos', t: 'Meus produtos', b: 'Do anúncio à sua loja', d: 'Seus anúncios prontos para publicar no Mercado Livre. Acompanhe o status, ajuste o preço e importe os produtos que você já tem na loja.' },
     { k: 'monitor', t: 'Preços e estoque', b: 'Menos risco de vender o que acabou', d: 'A Stark consulta o fornecedor a cada 5 minutos. Ative o estoque automático para enviar a quantidade disponível ao seu anúncio. O seu preço de venda continua sob o seu controle.' },
     { k: 'pedidos', t: 'Rastreamento', b: 'Entrega mais rápida', d: 'Suas vendas do Mercado Livre com envio e código de rastreio. Em cada venda você vê sugestões de fornecedores próximos do comprador, para a entrega chegar mais rápido.' },

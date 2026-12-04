@@ -1315,3 +1315,29 @@ html[data-th=dark] .side .acg:hover,html[data-th=dark] .side .acg.on{color:#fff!
 @media(max-width:560px){.ip-fg{grid-template-columns:1fr}.ip-pg{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:10px}}
 .ip-st.av{color:#15803d;font-weight:600}.ip-st.av::before{background:#16a34a}
 .ap2-st.av{background:#dcfce7;color:#166534}
+.sd-row{grid-template-columns:minmax(0,1fr)!important}
+/* card Plano anual: continua no lugar ao clicar e ao passar o mouse */
+html .acs:hover .acr2,html .acs:hover .acr2:hover,html .acs:hover .acr2:active,html .acs:focus-within .acr2,html .acs:hover .acr2:focus-visible{transform:translateY(-72px)!important;pointer-events:auto!important}
+html .acs:hover .acr2>*{opacity:1!important}
+html .acs::before{height:84px!important;pointer-events:none}
+html .acs:hover::before,html .acs:focus-within::before{pointer-events:auto}
+/* modal adicionar produtos */
+.mp-md.imd{width:min(560px,100%)}
+.imd-tabs{grid-template-columns:repeat(2,1fr)!important}
+.imd-tabs button{flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;padding:12px 14px!important;text-align:left}
+.imd-tabs button span{display:flex;flex-direction:column;min-width:0}.imd-tabs button b{font-size:13.5px;font-weight:600}.imd-tabs button small{font-size:11.5px;font-weight:400;opacity:.7;min-height:0}
+.imd-tabs button svg{flex:none}
+.imd-sts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.imd-sts em{font-style:normal;font-size:12.5px;color:var(--t2)}
+.imd-lg{width:30px;height:30px;border-radius:8px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden}.imd-lg img{width:100%;height:100%;object-fit:contain;padding:3px;box-sizing:border-box}
+.imd-mk{max-width:200px}
+.imd-man{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px dashed var(--line2,#cfcfcf);border-radius:14px}.imd-man[hidden]{display:none}.imd-man>p{margin:0!important;font-size:13px}.imd-man>b{font-size:14px}
+.imd .nrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.imd-tabs{grid-template-columns:1fr 1fr!important;padding:0 16px}.imd-tabs button{padding:10px!important}.imd .nrow{grid-template-columns:1fr}}
+/* conta estilo stripe */
+.ac-sec{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:24px 40px;max-width:1040px;padding:28px 0;border-top:1px solid var(--line)}
+.ac-sec:first-of-type{border-top:0}
+.ac-sd h3{margin:0 0 6px;font-size:15px;font-weight:600;letter-spacing:-.01em}.ac-sd p{margin:0;font-size:13.5px;line-height:1.5;color:var(--t2)}
+.ac-sec .ac-card{max-width:none}
+.ac-soon{font-size:13px;color:var(--t3)}
+.ac-row .ac-a{align-self:center}
+@media(max-width:820px){.ac-sec{grid-template-columns:minmax(0,1fr);gap:14px;padding:22px 0}}

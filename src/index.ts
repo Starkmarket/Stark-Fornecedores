@@ -19,6 +19,7 @@ import { googleAuth, pendingGoogle, clearGooglePending } from './google-auth.ts'
 import { logoResponse } from './logo.ts';
 import { supplierInfo } from './supplierinfo.ts';
 import { appsRoute, appIds } from './apps.ts';
+import { fetchProduct, extKey, parsePrice } from './extimport.ts';
 import { shopeeAuthUrl, shopeeConfigured, shopeeConn, shopeeConnect } from './shopee.ts';
 import { adminApi, adminPage, announcement, isBanned, isBannedEmail, maintenance, signupsOpen } from './admin.ts';
 
@@ -229,6 +230,8 @@ const worker = {
           const { quiz: qz, ...a } = a0; (a as Record<string, unknown>).quiz_done = quizDone(a0.niche, qz);
           try { const pf = await env.DB.prepare('SELECT mail_optout o FROM accounts WHERE id=?').bind(acct).first<{ o: number }>(); (a as Record<string, unknown>).mail_optout = pf?.o === 1; } catch { /* coluna ausente */ }
           const s = await getSub(env, acct); const ml = await mlConn(env, acct);
+          const gl = await env.DB.prepare('SELECT 1 x FROM google_identities WHERE account_id=?').bind(acct).first().catch(() => null);
+          (a as Record<string, unknown>).google = !!gl; (a as Record<string, unknown>).google_enabled = Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
           return json({ account: a, subscription: s ? { plan: s.plan, cycle: s.cycle ?? 'month', method: s.method, status: s.status, paid_until: s.paid_until, renewal_url: s.renewal_url, active: isActive(s) } : null, ml: ml ? { nickname: ml.nickname } : null, shopee: await shopeeConn(env, acct).then((c) => (c ? { name: c.shop_name } : null)), shopee_available: shopeeConfigured(env), apps: await appIds(env, acct), announcement: await announcement(env) });
         }
 
@@ -386,6 +389,36 @@ const worker = {
           } catch { /* tabela ausente ou falha opcional: não bloqueia a importação */ }
           return json({ id, sale_price: sale });
         }
+        /* Importa um produto de qualquer loja pela URL (ou pelos dados informados à mão). */
+        if (p === '/api/import/url' && req.method === 'POST') {
+          const b = (await req.json()) as { url?: string; markup_pct?: number; manual?: { title?: string; price?: number | string; image?: string; description?: string } };
+          let url: URL; try { url = new URL(String(b.url ?? '').trim()); } catch { return json({ error: 'Cole o link completo do produto.' }, 400); }
+          if (url.protocol !== 'https:' || url.username || url.password) return json({ error: 'Use um link https.' }, 400);
+          const markup = Math.min(300, Math.max(0, Number(b.markup_pct ?? 30))); if (!Number.isFinite(markup)) return json({ error: 'Margem inválida' }, 400);
+          const key = await extKey(url.href);
+          const existing = await env.DB.prepare('SELECT id FROM catalog WHERE merchant_id=? AND source_item_id=?').bind(acct, key).first<{ id: string }>();
+          if (existing) return json({ id: existing.id, already_imported: true });
+          const sub = await getSub(env, acct); const plan = planById(sub!.plan);
+          if (plan?.max_products) { const c = await env.DB.prepare('SELECT COUNT(*) n FROM catalog WHERE merchant_id=?').bind(acct).first<{ n: number }>(); if ((c?.n ?? 0) >= plan.max_products) return json({ error: `Seu plano permite ${plan.max_products} produtos. Faça upgrade para importar mais.` }, 403); }
+          let prod: { title: string; price: number; images: string[]; description: string };
+          if (b.manual) {
+            const title = String(b.manual.title ?? '').trim().slice(0, 150), price = parsePrice(b.manual.price);
+            if (title.length < 3 || !price) return json({ error: 'Informe o nome e o preço do produto.' }, 400);
+            let img = ''; try { const i = new URL(String(b.manual.image ?? '').trim()); if (i.protocol === 'https:') img = i.href; } catch { /* sem foto */ }
+            prod = { title, price, images: img ? [img] : [], description: String(b.manual.description ?? '').trim().slice(0, 2000) };
+          } else {
+            try { prod = await fetchProduct(url.href); } catch (e) { return json({ error: e instanceof Error ? e.message : 'Não foi possível ler esse link.', manual: true }, 422); }
+          }
+          const sale = Math.round(prod.price * (1 + markup / 100) * 100) / 100; const id = crypto.randomUUID(); const host = url.hostname.replace(/^www\./, '');
+          await env.DB.prepare('INSERT INTO catalog (id,merchant_id,source_item_id,source_seller_id,title,source_price,sale_price,picture,description,pictures,status,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)')
+            .bind(id, acct, key, host, prod.title, prod.price, sale, prod.images[0] ?? null, prod.description, JSON.stringify(prod.images), 'imported', Date.now()).run();
+          try {
+            const has = await env.DB.prepare('SELECT 1 x FROM my_suppliers WHERE account_id=? AND name=?').bind(acct, host).first();
+            if (!has) await env.DB.prepare('INSERT INTO my_suppliers(id,account_id,name,contact,link,category,lead_days,note,created_at) VALUES (?,?,?,?,?,?,?,?,?)')
+              .bind(crypto.randomUUID(), acct, host, '', `https://${host}/`, 'Outra loja', null, 'Fornecedor adicionado ao importar um produto por link.', Date.now()).run();
+          } catch { /* tabela ausente: não bloqueia */ }
+          return json({ id, title: prod.title, cost: prod.price, sale_price: sale });
+        }
         /* Anúncios que o lojista já tem no Mercado Livre e ainda não estão no painel. */
         if (p === '/api/store/items' && req.method === 'GET') {
           const conn = await mlConn(env, acct);
@@ -448,7 +481,12 @@ const worker = {
           if (!row) return json({ error: 'Produto não encontrado' }, 404);
           if (row.status === 'published') return json({ error: 'Já publicado' }, 409);
           const token = await merchantToken(env, acct);
-          const src = await mlGet<{ category_id: string }>(`/items/${row.source_item_id}`, token);
+          let src: { category_id: string };
+          if (row.source_item_id.startsWith('ext:')) {
+            const d = await mlGet<{ category_id?: string }[]>(`/sites/MLB/domain_discovery/search?limit=1&q=${encodeURIComponent(row.title)}`, token).catch(() => []);
+            if (!d[0]?.category_id) return json({ error: 'Não foi possível descobrir a categoria deste produto no Mercado Livre. Ajuste o título e tente de novo.' }, 422);
+            src = { category_id: d[0].category_id };
+          } else src = await mlGet<{ category_id: string }>(`/items/${row.source_item_id}`, token);
           const pics = (JSON.parse(row.pictures || '[]') as string[]).map((s) => ({ source: s }));
           const created = await mlPost<{ id: string; permalink: string }>('/items', token, { title: row.title, category_id: src.category_id, price: row.sale_price, currency_id: 'BRL', available_quantity: 1, buying_mode: 'buy_it_now', listing_type_id: 'gold_special', condition: 'new', pictures: pics });
           if (row.description) await mlPost(`/items/${created.id}/description`, token, { plain_text: row.description }).catch((e) => console.error('[dropship] descrição', e instanceof Error ? e.message : e));
