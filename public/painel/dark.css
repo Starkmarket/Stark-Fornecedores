@@ -640,3 +640,9 @@ html[data-th=dark] .side .acb a.acg,html[data-th=dark] .side .acb a.acg:hover,ht
 #side .acb a.acg svg,#side .acb a.acg.on svg,#side .acb a.acg:hover svg{stroke:currentColor!important;transform:none!important}
 /* Carregamento do Indique e ganhe: sem barras brancas no tema escuro */
 html[data-th=dark] .rf-ld i{background:linear-gradient(100deg,#2A2A28 30%,#343432 50%,#2A2A28 70%)!important;background-size:200% 100%!important}
+/* Card "Plano anual" que deslizava por cima do Indique e ganhe: removido (bug de animação) */
+.acs .acr2,html[data-th] .acs .acr2{display:none!important}
+.acs:hover .acr2{transform:none!important}
+/* WhatsApp: sem contorno preto */
+html .bt-btn svg,html[data-th=dark] .bt-btn svg,html[data-th=dark] .bt-btn .bt-i1{stroke:none!important}
+html .bt-btn .bt-i2,html[data-th=dark] .bt-btn .bt-i2{stroke:#fff!important}

@@ -1186,3 +1186,6 @@ html.sbc .side .acg{display:none}
 .side .acg:hover,.side .acg.on,html[data-th=dark] .side .acg:hover,html[data-th=dark] .side .acg.on{background:none!important;color:var(--text,#0a0a0a)!important}
 html[data-th=dark] .side .acg{color:#a1a1a0!important}
 html[data-th=dark] .side .acg:hover,html[data-th=dark] .side .acg.on{color:#fff!important}
+/* WhatsApp: logo sólido centralizado */
+.bt-btn .bt-i1{width:30px;height:30px;left:50%;top:50%;margin:-15px 0 0 -15px}
+.bt-btn .bt-i2{left:50%;top:50%;margin:-12px 0 0 -12px}
