@@ -676,3 +676,11 @@ html .acs .acr{animation:acsin .45s .08s cubic-bezier(.2,.8,.2,1) both!important
 html .acs .acr2{padding-left:16px!important}
 html .acs .acr2 .acr2-i{width:56px}
 html .acs .acr2 .acr2-i svg{width:24px;height:24px}
+html[data-th=dark] .sr-l{background:var(--s1)!important;border-color:var(--line)!important}
+html[data-th=dark] .sr{border-color:var(--line)!important}
+html[data-th=dark] .sr:hover{background:var(--soft)!important}
+html[data-th=dark] .sr-av{background:hsl(var(--h) 60% 55%/.18);color:hsl(var(--h) 80% 72%)}
+html[data-th=dark] .sr-ml{background:rgba(74,222,128,.14);color:#4ADE80}
+html[data-th=dark] .sr-btn{border-color:#3d3d3a;color:#F2F2EE}
+html[data-th=dark] .sr-btn:hover{background:#FDFDFC;color:#0A0A0A;border-color:#FDFDFC}
+html[data-th=dark] .sr-btn.on,html[data-th=dark] .sr-btn:disabled{border-color:transparent;background:transparent;color:#A8A8A3}

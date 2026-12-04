@@ -1189,3 +1189,31 @@ html[data-th=dark] .side .acg:hover,html[data-th=dark] .side .acg.on{color:#fff!
 /* WhatsApp: logo sólido centralizado */
 .bt-btn .bt-i1{width:30px;height:30px;left:50%;top:50%;margin:-15px 0 0 -15px}
 .bt-btn .bt-i2{left:50%;top:50%;margin:-12px 0 0 -12px}
+
+/* ===== Fornecedores: lista compacta ===== */
+.sr-l{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--bg-card,#fff);overflow:hidden}
+.sr-l>.empty,.sr-l>.mp-empty{border:0;padding:28px 16px}
+.sr{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line);animation:mprise .35s backwards;transition:background .15s}
+.sr:first-child{border-top:0}.sr:hover{background:var(--soft,#f6f6f6)}
+.sr-av{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:16px;background:hsl(var(--h) 60% 50%/.14);color:hsl(var(--h) 60% 38%)}
+.sr-b{flex:1;min-width:0}
+.sr-n{display:flex;align-items:center;gap:8px;min-width:0}
+.sr-n b{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sr-c{flex:none;font-size:12px;color:var(--t2);padding-left:8px;border-left:1px solid var(--line)}
+.sr-ml{flex:none;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:rgba(22,163,74,.12);color:#15803d}
+.sr-b p{margin:3px 0 0;font-size:13px;line-height:1.4;color:var(--t2);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.sr-x{flex:none;display:flex;align-items:center;gap:14px}
+.sr-lk{font-size:13px;font-weight:500;color:var(--t2);text-decoration:none}.sr-lk:hover{color:var(--text);text-decoration:underline;text-underline-offset:3px}
+.sr-btn{height:34px;padding:0 14px;border-radius:99px;border:1px solid var(--line2,#d4d4d4);background:transparent;color:var(--text);font:600 13px/1 inherit;font-family:inherit;cursor:pointer;transition:background .15s,color .15s,border-color .15s;white-space:nowrap}
+.sr-btn:hover{background:var(--text);color:var(--bg,#fff);border-color:var(--text)}
+.sr-btn.on,.sr-btn:disabled{background:transparent;border-color:transparent;color:var(--t2);cursor:default;opacity:1}
+.sr-btn.on:hover,.sr-btn:disabled:hover{background:transparent;color:var(--t2);border-color:transparent}
+.sr-btn.on::before{content:"✓ "}
+@media(max-width:640px){
+ .sr{flex-wrap:wrap;gap:10px 12px;padding:12px}
+ .sr-b{flex:1 1 calc(100% - 60px)}
+ .sr-b p{-webkit-line-clamp:2}
+ .sr-x{flex:1 1 100%;justify-content:space-between;padding-left:52px;margin-top:-2px}
+ .sr-c{display:none}
+}
+@media(prefers-reduced-motion:reduce){.sr{animation:none}}
