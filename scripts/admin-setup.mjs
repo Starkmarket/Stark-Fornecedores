@@ -39,8 +39,9 @@ const uri = `otpauth://totp/Stark%20Admin:${encodeURIComponent(email)}?secret=${
 const secrets = { ADMIN_EMAIL: email, ADMIN_PASS_HASH: passHash, ADMIN_TOTP_SECRET: totp };
 if (apply) {
   for (const [k, v] of Object.entries(secrets)) {
-    const r = spawnSync('npx', ['wrangler', 'secret', 'put', k], { input: v, stdio: ['pipe', 'inherit', 'inherit'] });
-    if (r.status !== 0) { console.error(`Falhou ao gravar ${k}.`); process.exit(1); }
+    const win = process.platform === 'win32'; // no Windows o npx é npx.cmd e precisa de shell
+    const r = spawnSync(win ? 'npx.cmd' : 'npx', ['wrangler', 'secret', 'put', k], { input: v, stdio: ['pipe', 'inherit', 'inherit'], shell: win });
+    if (r.status !== 0) { console.error(`Falhou ao gravar ${k}.` + (r.error ? ` Motivo: ${r.error.message}` : '') + '\nSe persistir, rode "npx wrangler login" e tente de novo.'); process.exit(1); }
   }
   console.log('\nSecrets gravados. Rode: npm run deploy');
 } else {
