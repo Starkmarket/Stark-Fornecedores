@@ -632,3 +632,11 @@ html[data-th=dark] .msh-x:hover{background:#2D2D2B}
 /* Engrenagem: sem fundo, centralizada */
 html[data-th] .side .acb a.acg,html .side .acb a.acg:hover,html[data-th] .side .acb a.acg.on{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
 html .side .acb a.acg{display:flex!important;align-items:center;justify-content:center;width:36px;height:36px;margin:0;padding:0}
+/* Engrenagem: nenhum efeito ao clicar ou focar, como o botão do perfil */
+html .side .acb a.acg,html .side .acb a.acg:hover,html .side .acb a.acg:focus,html .side .acb a.acg:focus-visible,html .side .acb a.acg:active{background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;-webkit-tap-highlight-color:transparent}
+html .side .acb a.acg svg,html .side .acb a.acg:hover svg,html .side .acb a.acg:active svg{stroke:currentColor!important;transform:none!important;transition:none!important}
+html[data-th=dark] .side .acb a.acg,html[data-th=dark] .side .acb a.acg:hover,html[data-th=dark] .side .acb a.acg:active{color:#a1a1a0!important}
+#side .acb a.acg,#side .acb a.acg.on,#side .acb a.acg:hover,#side .acb a.acg:focus,#side .acb a.acg:active{background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;color:#a1a1a0!important}
+#side .acb a.acg svg,#side .acb a.acg.on svg,#side .acb a.acg:hover svg{stroke:currentColor!important;transform:none!important}
+/* Carregamento do Indique e ganhe: sem barras brancas no tema escuro */
+html[data-th=dark] .rf-ld i{background:linear-gradient(100deg,#2A2A28 30%,#343432 50%,#2A2A28 70%)!important;background-size:200% 100%!important}
