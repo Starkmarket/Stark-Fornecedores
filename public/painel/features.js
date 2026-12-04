@@ -428,8 +428,8 @@ window.starkFeatures = function (app) {
     ['metaads', 'Meta Ads', 'Marketing', 'facebook.com', 'Acompanhe anúncios do Facebook e Instagram.'], ['googleads', 'Google Ads', 'Marketing', 'ads.google.com', 'Acompanhe campanhas no Google.'], ['googleanalytics', 'Google Analytics', 'Marketing', 'analytics.google.com', 'Veja o tráfego e as conversões da sua loja.'], ['mailchimp', 'Mailchimp', 'Marketing', 'mailchimp.com', 'E-mail marketing para os seus clientes.'], ['rdstation', 'RD Station', 'Marketing', 'rdstation.com', 'Automação de marketing com o RD Station.'],
     ['whatsapp', 'WhatsApp Business', 'Atendimento', 'whatsapp.com', 'Atenda clientes pelo WhatsApp Business.', 1], ['zendesk', 'Zendesk', 'Atendimento', 'zendesk.com', 'Central de atendimento com o Zendesk.'], ['tawk', 'Tawk.to', 'Atendimento', 'tawk.to', 'Chat ao vivo para a sua loja.'], ['octadesk', 'Octadesk', 'Atendimento', 'octadesk.com', 'Atendimento multicanal com o Octadesk.']
   ].forEach(function (x) { mk(x[0], x[1], x[2], x[3], x[4], x[5]); });
-  APPS = APPS.filter(function (a) { return !a.push; });
-  var CATORD = ['Canais de venda', 'Pagamentos', 'Frete e logística', 'ERP e contabilidade', 'Marketing', 'Atendimento'];
+  APPS = APPS.filter(function (a) { return !a.push && a.cat !== 'Pagamentos'; });
+  var CATORD = ['Canais de venda', 'Frete e logística', 'ERP e contabilidade', 'Marketing', 'Atendimento'];
   document.addEventListener('error', function (e) { var im = e.target; if (!im || im.tagName !== 'IMG' || !im.dataset || !im.dataset.d) return; if (!im.dataset.f) { im.dataset.f = '1'; im.src = 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(im.dataset.d) + '&sz=256'; } else im.style.visibility = 'hidden'; }, true);
   var byId = {}; APPS.forEach(function (a) { byId[a.id] = a; });
   var tile = function (a, s) { return '<span class="ip-lg" style="width:' + s + 'px;height:' + s + 'px;background:' + a.bg + '"><img src="' + a.img + '" alt="" decoding="async"' + (a.dom ? ' data-d="' + a.dom + '"' : '') + '></span>'; };
@@ -449,7 +449,7 @@ window.starkFeatures = function (app) {
     }
     function feat(a) { return '<a class="ip-fc" href="#integracoes-' + a.id + '">' + tile(a, 48) + '<span class="ip-t"><b>' + esc(a.name) + '</b><small>' + esc(a.desc) + '</small></span>' + badge(a) + '</a>'; }
     function promo() {
-      var pick = ['stripe', 'mercadolivre', 'shopee', 'bling', 'melhorenvio', 'mercadopago', 'whatsapp', 'amazon', 'shopify', 'nuvemshop', 'magalu', 'tiktokshop', 'aliexpress', 'pagbank', 'correios'].map(function (id) { return byId[id]; }).filter(Boolean);
+      var pick = ['mercadolivre', 'shopee', 'bling', 'melhorenvio', 'whatsapp', 'amazon', 'shopify', 'nuvemshop', 'magalu', 'tiktokshop', 'aliexpress', 'correios', 'tiny', 'jadlog', 'metaads'].map(function (id) { return byId[id]; }).filter(Boolean);
       return '<section class="ip-promo"><div class="ip-pt"><h2>Procurando outras integrações?</h2><p>Diga qual app você usa para vender e a Stark prioriza a conexão.</p><a class="btn btn--ghost" target="_blank" rel="noopener" href="' + WA + encodeURIComponent('Olá! Quero sugerir uma integração para a Stark: ') + '">Sugerir integração ›</a></div><div class="ip-pg" aria-hidden="true">' + pick.map(function (a) { return tile(a, 64); }).join('') + '</div></section>';
     }
     function draw() {
