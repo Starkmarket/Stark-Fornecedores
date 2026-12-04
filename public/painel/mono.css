@@ -1177,3 +1177,12 @@ html.sbc .side .acs{display:none!important}
 html[data-th=dark] .side .acg{background:var(--s1)!important;border-color:var(--line)!important;color:var(--text)!important}
 html[data-th=dark] .side .acg:hover,html[data-th=dark] .side .acg.on{background:var(--soft)!important}
 html.sbc .side .acg{display:none}
+/* Engrenagem: só o símbolo, alinhada ao avatar */
+.side .acb{display:flex;align-items:center;gap:6px;height:36px}
+.side .acb .acct{flex:none;margin:0}
+.side .acg,html[data-th=dark] .side .acg{width:36px;height:36px;border:0!important;background:none!important;border-radius:0;color:var(--t2,#666)!important;padding:0;line-height:0}
+.side .acg svg{width:22px;height:22px;display:block;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.side .acg:hover svg{transform:rotate(60deg)}
+.side .acg:hover,.side .acg.on,html[data-th=dark] .side .acg:hover,html[data-th=dark] .side .acg.on{background:none!important;color:var(--text,#0a0a0a)!important}
+html[data-th=dark] .side .acg{color:#a1a1a0!important}
+html[data-th=dark] .side .acg:hover,html[data-th=dark] .side .acg.on{color:#fff!important}
