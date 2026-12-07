@@ -8,6 +8,7 @@
     '.wa-btn svg{width:28px;height:28px;display:block}' +
     '.wa-tease{position:absolute;right:0;bottom:68px;width:max-content;max-width:min(240px,calc(100vw - 32px));background:#fff;color:#0a0a0a;border:1px solid #e3e8ef;border-radius:12px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.14);text-decoration:none;opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .18s,transform .18s,visibility .18s}' +
     '.wa-tease.on{opacity:1;visibility:visible;transform:none}.wa-tease b{display:block;font-size:14px}.wa-tease span{display:block;font-size:12.5px;color:#5b667a;margin-top:3px}' +
+    '@media(max-width:819px){.wa-fab{bottom:calc(84px + env(safe-area-inset-bottom))}}' +
     '@media(prefers-reduced-motion:reduce){.wa-btn,.wa-tease{transition:none}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   var d = document.createElement('div'); d.className = 'wa-fab'; d.id = 'wa-float';
