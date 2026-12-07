@@ -10,7 +10,7 @@ import { PLANS, planById, planAllows, cycleOf, priceFor, cycleMs } from './plans
 import { applyReset, sendReset } from './reset.ts';
 import { cleanupLimits, guard, securityConfig } from './security.ts';
 import { searchAddress, lookupCep } from './address.ts';
-import { accountId, checkPassword, clearCookie, hashPassword, sessionCookie, validCpf, validEmail } from './auth.ts';
+import { PENDING_VERIFY, accountId, checkPassword, clearCookie, clearPendingVerifyCookie, hashPassword, pendingVerifyCookie, sessionCookie, validCpf, validEmail } from './auth.ts';
 import { safeEqual, signCallback, subscribeCard, subscribePix, type Address } from './applyfy.ts';
 import { draft, answerQuestion, type ItemFacts } from './ai.ts';
 import { operations, syncCatalog } from './operations.ts';
@@ -148,7 +148,7 @@ const worker = {
         await attachReferral(env, req, id);
         if (needVerify) {
           const sent = await sendVerification(env, id, email, name);
-          return json({ ok: true, verify: true, email, sent: sent === 'sent' }, 200, { 'cache-control': 'no-store' });
+          return json({ ok: true, verify: true, email, sent: sent === 'sent' }, 200, { 'cache-control': 'no-store', 'set-cookie': await pendingVerifyCookie(env, id) });
         }
         await notify(env, id, 'welcome');
         const headers = new Headers({ 'content-type': 'application/json', 'cache-control': 'no-store' });
@@ -173,6 +173,20 @@ const worker = {
         h.append('set-cookie', await sessionCookie(env, acct));
         await notify(env, acct, 'welcome');
         return new Response(null, { status: 302, headers: h });
+      }
+      if (p === '/api/verify-status' && req.method === 'GET') {
+        const nc = { 'cache-control': 'no-store' };
+        const raw = await readCookie(env.SESSION_SECRET, getCookie(req, PENDING_VERIFY));
+        const acct = raw?.startsWith('pv:') ? raw.slice(3) : null;
+        if (!acct || !(await verifyReady(env))) return json({ verified: false }, 200, nc);
+        const a = await env.DB.prepare('SELECT email,email_verified FROM accounts WHERE id=?').bind(acct).first<{ email: string; email_verified: number }>();
+        if (!a || a.email_verified !== 1) return json({ verified: false }, 200, nc);
+        if (await isBannedEmail(env, a.email)) return json({ verified: false }, 200, nc);
+        await trackDevice(env, req, acct);
+        const h = new Headers({ 'content-type': 'application/json', 'cache-control': 'no-store' });
+        h.append('set-cookie', await sessionCookie(env, acct));
+        h.append('set-cookie', clearPendingVerifyCookie());
+        return new Response(JSON.stringify({ verified: true }), { headers: h });
       }
       if (p === '/api/resend-verification' && req.method === 'POST') {
         const b = (await req.json().catch(() => ({}))) as Record<string, string>;

@@ -24,6 +24,10 @@ export const COOKIE = 'sd_acct';
 const attrs = 'Path=/; HttpOnly; Secure; SameSite=Lax';
 export async function sessionCookie(env: Env, accountId: string) { return `${COOKIE}=${await makeCookie(env.SESSION_SECRET, accountId)}; ${attrs}; Max-Age=2592000`; }
 export const clearCookie = () => `${COOKIE}=; ${attrs}; Max-Age=0`;
+/** Cookie curto que liga este navegador a um cadastro ainda sem e-mail confirmado. Não dá acesso sozinho: só troca por sessão depois que o e-mail for confirmado. */
+export const PENDING_VERIFY = 'sd_pv';
+export async function pendingVerifyCookie(env: Env, accountId: string) { return `${PENDING_VERIFY}=${await makeCookie(env.SESSION_SECRET, `pv:${accountId}`, 86400)}; ${attrs}; Max-Age=86400`; }
+export const clearPendingVerifyCookie = () => `${PENDING_VERIFY}=; ${attrs}; Max-Age=0`;
 export async function accountId(req: Request, env: Env): Promise<string | null> { return readCookie(env.SESSION_SECRET, getCookie(req, COOKIE)); }
 
 export function validCpf(raw: string): boolean {

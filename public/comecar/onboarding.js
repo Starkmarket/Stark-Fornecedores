@@ -83,7 +83,20 @@
  }
  function rVerify(email,sent){
   save();
-  el.innerHTML='<div class="verify"><div class="verify-ic" aria-hidden="true">✉</div><h1>Confirme seu e-mail.</h1><p class="sub">'+(sent?'Enviamos um link de confirmação para <b>'+esc(email)+'</b>. Abra o e-mail e toque em “Confirmar e-mail” para continuar.':'Sua conta foi criada, mas não conseguimos enviar o e-mail agora. Toque em reenviar para tentar de novo.')+'</p><div class="cta2"><button class="btn" id="rs" type="button">Reenviar e-mail</button><a class="back" href="/entrar/">Já confirmei · Entrar</a></div><p class="verify-note" id="vn">Não achou? Olhe também o spam. O link vale por 24 horas.</p></div>';
+  el.innerHTML='<div class="verify"><div class="verify-ic" aria-hidden="true">✉</div><h1>Confirme seu e-mail.</h1><p class="sub">'+(sent?'Enviamos um link de confirmação para <b>'+esc(email)+'</b>. Abra o e-mail e toque em “Confirmar e-mail” para continuar.':'Sua conta foi criada, mas não conseguimos enviar o e-mail agora. Toque em reenviar para tentar de novo.')+'</p><div class="cta2"><button class="btn" id="ok" type="button">Já confirmei</button><button class="back" id="rs" type="button">Reenviar e-mail</button></div><p class="verify-note" id="vn">Não achou? Olhe também o spam. O link vale por 24 horas.</p></div>';
+  var vt=0,busy=false;
+  function chk(manual){
+   if(busy)return;busy=true;var ok=$('#ok');if(manual&&ok){ok.disabled=true;ok.textContent='Verificando…'}
+   fetch('/api/verify-status',{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.ok?r.json():{verified:false}}).catch(function(){return{verified:false}}).then(function(d){
+    busy=false;
+    if(!$('#ok')){clearInterval(vt);return}
+    if(d&&d.verified){clearInterval(vt);document.removeEventListener('visibilitychange',vis);S.logged=true;S.needQuiz=false;save();go(8);return}
+    if(manual){var n=$('#vn');if(n)n.textContent='Ainda não vimos a confirmação. Abra o link no e-mail e toque em “Já confirmei” de novo. Se confirmou em outro aparelho, '+'entre com seu e-mail e senha.';ok.disabled=false;ok.textContent='Já confirmei'}
+   });
+  }
+  function vis(){if(!document.hidden)chk(false)}
+  clearInterval(vt);vt=setInterval(function(){if(!document.hidden)chk(false)},4000);document.addEventListener('visibilitychange',vis);
+  $('#ok').onclick=function(){chk(true)};
   $('#rs').onclick=function(){var b=this;b.disabled=true;api('/api/resend-verification',{email:email}).then(function(){$('#vn').textContent='Se o e-mail existir e ainda não foi confirmado, enviamos um novo link. Aguarde 1 minuto para pedir outro.'}).catch(function(x){$('#vn').textContent=x.message}).then(function(){setTimeout(function(){b.disabled=false},30000)})};
  }
  function rPlan(){
