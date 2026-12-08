@@ -133,9 +133,9 @@
 
   /* ---------- estilo ---------- */
   var css = '' +
-    '.lz-btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 10px;border-radius:999px;border:1px solid var(--line2,#d4d4d2);background:var(--s1,#fff);color:var(--text,#0a0a0a);font:600 13px/1 Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap;flex:none;transition:transform .12s,border-color .2s}' +
+    '.lz-btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 10px;border-radius:999px;border:1px solid var(--line2,#d4d4d2);background:var(--s1,#fff);color:var(--text,#0a0a0a);font:600 13px/1 Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap;flex:none;transition:transform .12s,border-color .2s}' +
     '.lz-btn:hover{border-color:var(--text,#0a0a0a)}.lz-btn:active{transform:scale(.97)}' +
-    '.lz-btn i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--text,#0a0a0a);color:var(--s1,#fff)}' +
+    '.lz-btn i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--text,#0a0a0a);color:var(--s1,#fff)}' +
     '.lz-btn svg{width:9px;height:9px;margin-left:1px}' +
     '.lz-row{display:flex;justify-content:flex-end;margin:0 0 12px}' +
     '@media(max-width:700px){.main .mp-top .lz-btn,.main .ph .lz-btn{order:3}}' +
@@ -192,6 +192,11 @@
     '@media(max-width:700px){.lz-ov{align-items:end;padding:0}.lz-box{border-radius:20px 20px 0 0;max-height:94dvh;width:100%;padding-bottom:env(safe-area-inset-bottom)}.lz-st{aspect-ratio:4/3.9;margin:12px 14px 0;font-size:12.5px}.lz-segs,.lz-hd,.lz-cap,.lz-ct{padding-left:16px;padding-right:16px}.lz-win{inset:8px;padding:12px;gap:10px}.m-g3{gap:6px}.m-k b{font-size:15px}.m-bars{height:64px}.lz-cap{min-height:96px}.lz-cap h3{font-size:18px}}' +
     '@media(prefers-reduced-motion:reduce){.lz-ov,.lz-box,.lz-win,.lz-win>*,.m-bars u,.m-ty,.lz-cap>*{animation:none!important}.m-ty{width:auto}.lz-cur{display:none}}';
 
+  function addCss() {
+    if (document.getElementById('lz-css')) return;
+    var st = document.createElement('style'); st.id = 'lz-css'; st.textContent = css; document.head.appendChild(st);
+  }
+
   /* ---------- player ---------- */
   var cur = null, root = null, lastFocus = null;
 
@@ -205,8 +210,7 @@
 
   function open(k, at) {
     if (!L[k] || root) return;
-    var st = document.getElementById('lz-css');
-    if (!st) { st = document.createElement('style'); st.id = 'lz-css'; st.textContent = css; document.head.appendChild(st); }
+    addCss();
     var lesson = L[k], steps = lesson.steps, n = steps.length, i = 0, t = 0, playing = true, raf = 0, last = 0, phase = 0;
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
     lastFocus = document.activeElement;
@@ -308,6 +312,7 @@
   var PLAYSVG = '<i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg></i>';
   function inject() {
     var m = document.getElementById('m'); if (!m) return;
+    addCss();
     var k = key();
     var ex = m.querySelector('.lz-btn');
     if (!L[k]) { if (ex) { var r0 = ex.closest('.lz-row'); (r0 || ex).remove(); } return; }
@@ -317,8 +322,9 @@
     b.type = 'button'; b.className = 'lz-btn'; b.dataset.k = k; b.innerHTML = PLAYSVG + 'Tutorial';
     b.setAttribute('aria-label', 'Abrir tutorial em vídeo de ' + L[k].name);
     b.onclick = function () { open(k); };
-    var top = m.querySelector('.mp-top') || m.querySelector('.ph');
-    if (top) top.appendChild(b);
+    var ctl = m.querySelector('.sd-ctl'), top = m.querySelector('.mp-top') || m.querySelector('.ph');
+    if (ctl) ctl.insertBefore(b, ctl.firstChild);
+    else if (top) top.appendChild(b);
     else { var row = document.createElement('div'); row.className = 'lz-row'; row.appendChild(b); m.insertBefore(row, m.firstChild); }
   }
   var pend = 0;
