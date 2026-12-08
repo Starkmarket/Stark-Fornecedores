@@ -42,7 +42,7 @@
     '.tr-card p{margin:0;font-size:14.5px;line-height:1.55;color:var(--t2,#525252)}' +
     '.tr-bar{height:3px;border-radius:2px;background:var(--line,#e5e5e3);margin:14px 0 12px;overflow:hidden}' +
     '.tr-bar i{display:block;height:100%;width:0;background:var(--text,#0a0a0a);border-radius:2px;transition:width .38s cubic-bezier(.2,.8,.2,1)}' +
-    '.tr-act{display:flex;gap:8px;justify-content:flex-end}' +
+    '.tr-act{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.tr-vid{margin-right:auto}' +
     '.tr-b{height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--line2,#d4d4d2);background:transparent;color:var(--text,#0a0a0a);font:600 14px Inter,system-ui,sans-serif;cursor:pointer;transition:transform .12s,background .15s}' +
     '.tr-b:active{transform:scale(.97)}' +
     '.tr-b.p{background:#0a0a0a;border-color:#0a0a0a;color:#fff}' +
@@ -167,6 +167,7 @@
     card.querySelector('p').textContent = fin ? fin.d : desc;
     card.querySelector('.tr-bar i').style.width = ((i + 1) / STEPS.length * 100) + '%';
     card.querySelector('.tr-prev').hidden = i === 0 || !!fin;
+    card.querySelector('.tr-vid').hidden = !(s.k && window.starkLessons && window.starkLessons.has(s.k));
     card.classList.toggle('final', !!fin);
     var tr = card.querySelector('.tr-tr'); tr.hidden = !(fin && fin.trust); if (fin && fin.trust) tr.textContent = fin.trust;
     var cta = card.querySelector('.tr-cta'); cta.hidden = !fin;
@@ -236,7 +237,7 @@
       '<div class="tr-ok" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><span class="tr-chip"></span><h3></h3><p></p><div class="tr-auto"><i></i></div><div class="tr-bar"><i></i></div>' +
       '<button type="button" class="tr-cta" hidden></button>' +
       '<p class="tr-tr" hidden></p>' +
-      '<div class="tr-act"><button type="button" class="tr-b tr-prev">Voltar</button><button type="button" class="tr-b p tr-next"></button></div></div>' +
+      '<div class="tr-act"><button type="button" class="tr-b tr-vid" hidden>▶ Ver em vídeo</button><button type="button" class="tr-b tr-prev">Voltar</button><button type="button" class="tr-b p tr-next"></button></div></div>' +
       '<div class="tr-conf"><h3>Falta pouco para você começar</h3><p class="tr-cp"></p><div class="tr-act"><button type="button" class="tr-b tr-out">Pular mesmo assim</button><button type="button" class="tr-b p tr-stay">Continuar tutorial</button></div></div></div>';
     document.body.appendChild(root);
     cur = root.querySelector('.tr-cur'); ov = root.querySelector('.tr-ov'); spot = root.querySelector('.tr-spot'); card = root.querySelector('.tr-card');
@@ -250,6 +251,7 @@
     card.querySelector('.tr-out').onclick = function () { end(); };
     card.querySelector('.tr-pause').onclick = function () { var p = card.classList.toggle('paused'); this.textContent = p ? 'Continuar' : 'Pausar'; };
     card.querySelector('.tr-auto i').addEventListener('animationend', function () { if (running && !card.classList.contains('conf') && i < STEPS.length - 1) next(); });
+    card.querySelector('.tr-vid').onclick = function () { var k = STEPS[i].k; end(); setTimeout(function () { if (window.starkLessons) window.starkLessons.open(k); }, 260); };
     card.querySelector('.tr-prev').onclick = function () { if (i > 0) show(i - 1); };
     card.querySelector('.tr-next').onclick = next;
     running = true;
