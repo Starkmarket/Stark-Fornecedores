@@ -134,6 +134,6 @@ footer{background:#0A0A0A}
 
 /* botões principais: azul pulsando */
 @keyframes sk-pulse{0%{box-shadow:0 0 0 0 rgba(37,99,235,.55),0 10px 32px rgba(37,99,235,.45)}70%{box-shadow:0 0 0 16px rgba(37,99,235,0),0 10px 32px rgba(37,99,235,.45)}100%{box-shadow:0 0 0 0 rgba(37,99,235,0),0 10px 32px rgba(37,99,235,.45)}}
-#buy,#final .cta .btn,.vsl .vauth .va-up{animation:sk-pulse 2s ease-out infinite}
-#buy:hover,#final .cta .btn:hover,.vsl .vauth .va-up:hover{animation-play-state:paused}
-@media(prefers-reduced-motion:reduce){#buy,#final .cta .btn,.vsl .vauth .va-up{animation:none}}
+#buy{animation:sk-pulse 2s ease-out infinite}
+#buy:hover{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){#buy{animation:none}}

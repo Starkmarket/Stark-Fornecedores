@@ -1,7 +1,7 @@
 /* Meta Pixel (STARK DROP) + UTMify. UTMify pixel: preencher UTMIFY_PIXEL_ID abaixo. */
 (function () {
   var PIXEL_ID = '1124373093927962';
-  var UTMIFY_PIXEL_ID = '6b0631dc709f076d9e3a81ec'; // pixel STARK no painel UTMify
+  var UTMIFY_PIXEL_ID = '6b1878b6a0cf846eeb7a16e5'; // pixel UTMify da landing
   function load(src, attrs) { var s = document.createElement('script'); s.async = true; s.src = src; for (var k in (attrs || {})) s.setAttribute(k, attrs[k]); document.head.appendChild(s); }
 
   /* Meta Pixel */
