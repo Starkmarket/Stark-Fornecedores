@@ -718,3 +718,7 @@ html:root:root .acs:hover .acr2,html:root:root .acs:focus-within .acr2,html:root
 html:root:root .acs .acr2>*{opacity:1!important}
 html:root:root .acs::before{display:block!important;content:""!important;position:absolute!important;left:0!important;right:0!important;bottom:100%!important;height:76px!important;pointer-events:none!important}
 html:root:root .acs:hover::before,html:root:root .acs:focus-within::before{pointer-events:auto!important}
+
+/* barra lateral fechada: engrenagem acima do perfil */
+html.sbc #side .acb{flex-direction:column-reverse;align-items:center;justify-content:flex-end;height:auto;gap:8px}
+html.sbc #side .acb a.acg{display:flex!important}
