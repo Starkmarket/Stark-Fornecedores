@@ -179,3 +179,9 @@ img.sw{animation:pnsw .6s both}@keyframes pnsw{from{opacity:0;transform:translat
 .chan-l img{height:34px;width:auto;max-width:150px;object-fit:contain;opacity:.92;transition:opacity .2s,transform .2s}.chan-l li:hover img{opacity:1;transform:translateY(-2px)}
 .chan-l small{font-size:12px;color:var(--t3)}.chan-l small.on{color:var(--blue2)}
 @media(max-width:560px){.chan-l{gap:20px 28px}.chan-l img{height:26px;max-width:110px}}
+
+.lp-mock{display:flex;flex-direction:column;gap:8px;padding:14px;height:auto;min-height:190px;background:#fff;color:#0b1b3a;font-size:12px;overflow:hidden}
+.lp-mock b{font-size:13px;font-weight:600}.lp-mock small{color:#5b667a;font-size:11px;line-height:1.4}
+.lp-mock .mk-f{display:block;border:1px solid #d9e0ea;border-radius:6px;padding:8px 10px;font-size:12px;color:#0b1b3a;background:#fff}
+.lp-mock .mk-r{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lp-mock .mk-b{display:block;text-align:center;background:#2563eb;color:#fff;border-radius:6px;padding:9px 10px;font-weight:600;font-size:12px;margin-top:2px}
