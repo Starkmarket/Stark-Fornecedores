@@ -6,12 +6,15 @@
   var CHK = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   var CH = '<svg class="lg-c" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
 
+  var LG = [['pt', 'PT', 'Português (Brasil)', BR], ['en', 'EN', 'English', US], ['es', 'ES', 'Español', ES]];
+  function cur() { return (window.starkI18n && window.starkI18n.lang) || 'pt'; }
   function html() {
-    return '<button type="button" class="lg-b" id="lgb" aria-haspopup="true" aria-expanded="false" aria-label="Idioma: Português"><i class="lg-f">' + BR + '</i><span>PT</span>' + CH + '</button>' +
-      '<div class="lg-p" id="lgp" role="menu" aria-label="Idioma" hidden>' +
-      '<button type="button" class="lg-i on" role="menuitemradio" aria-checked="true"><i class="lg-f">' + BR + '</i><span>Português (Brasil)</span>' + CHK + '</button>' +
-      '<button type="button" class="lg-i" role="menuitemradio" aria-checked="false" data-soon="1"><i class="lg-f">' + US + '</i><span>English</span><em>Em breve</em></button>' +
-      '<button type="button" class="lg-i" role="menuitemradio" aria-checked="false" data-soon="1"><i class="lg-f">' + ES + '</i><span>Español</span><em>Em breve</em></button></div>';
+    var c = cur(), it = LG.filter(function (x) { return x[0] === c; })[0] || LG[0];
+    return '<button type="button" class="lg-b" id="lgb" aria-haspopup="true" aria-expanded="false" aria-label="Idioma: ' + it[2] + '"><i class="lg-f">' + it[3] + '</i><span>' + it[1] + '</span>' + CH + '</button>' +
+      '<div class="lg-p" id="lgp" role="menu" aria-label="Idioma" hidden>' + LG.map(function (x) {
+        var on = x[0] === c;
+        return '<button type="button" class="lg-i' + (on ? ' on' : '') + '" role="menuitemradio" aria-checked="' + on + '" data-l="' + x[0] + '"><i class="lg-f">' + x[3] + '</i><span>' + x[2] + '</span>' + (on ? CHK : '') + '</button>';
+      }).join('') + '</div>';
   }
   function bind() {
     document.querySelectorAll('body>#lgp').forEach(function (x) { x.remove(); });
@@ -24,8 +27,8 @@
     };
     p.onclick = function (e) {
       e.stopPropagation(); var it = e.target.closest('.lg-i'); if (!it) return;
-      if (it.getAttribute('data-soon')) { var em = it.querySelector('em'); if (em) { em.textContent = 'Estamos traduzindo'; setTimeout(function () { em.textContent = 'Em breve'; }, 1800); } return; }
-      close();
+      var l = it.getAttribute('data-l'); close();
+      if (l !== cur() && window.starkI18n) window.starkI18n.set(l);
     };
     if (!window.__lgDoc) { window.__lgDoc = 1; document.addEventListener('click', function () { var x = document.getElementById('lgp'); if (x) x.hidden = true; var y = document.getElementById('lgb'); if (y) y.setAttribute('aria-expanded', 'false'); }); document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var x = document.getElementById('lgp'); if (x) x.hidden = true; } }); }
   }

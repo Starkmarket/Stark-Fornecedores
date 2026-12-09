@@ -73,7 +73,7 @@
     '@keyframes trcta{0%,100%{box-shadow:0 8px 22px rgba(22,163,74,.35)}50%{box-shadow:0 8px 30px rgba(22,163,74,.6)}}' +
     'html[data-th=dark] .tr-chip{color:#4ade80;background:rgba(74,222,128,.14)}' +
     '.tr-ok{display:none}' +
-    '.tr-card.final .tr-ok{display:grid;place-items:center;width:56px;height:56px;margin:2px auto 12px;border-radius:50%;background:rgba(22,163,74,.14);color:#16a34a;animation:trpop .55s cubic-bezier(.2,1.4,.4,1) both}' +
+    '.tr-card.final .tr-ok{display:grid;place-items:center;width:56px;height:56px;margin:2px auto 12px;border-radius:50%;background:rgba(22,163,74,.14);color:#16a34a;animation:trpop .55s cubic-bezier(.22,1,.36,1) both}' +
     '.tr-card.final .tr-ok path{stroke-dasharray:30;stroke-dashoffset:30;animation:trdraw .45s ease-out .3s forwards}' +
     '@keyframes trpop{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}@keyframes trdraw{to{stroke-dashoffset:0}}' +
     '.tr-card.final{text-align:center;padding-top:16px}.tr-card.final .tr-top{justify-content:center;margin-bottom:6px}' +
