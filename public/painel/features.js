@@ -91,7 +91,7 @@ window.starkFeatures = function (app) {
       try { await api('/api/import', { item_id: b.dataset.import, markup_pct: margin }); done[b.dataset.import] = 1; toast('Produto montado com fotos, título e descrição. Revise em Meus produtos.'); draw(); }
       catch (e) { toast(e.message); b.disabled = false; b.textContent = 'Montar produto'; }
     };
-    api('/api/me').then(function (d) { var n = d && d.account && d.account.niche; run(n || NICHES[0]); }).catch(function () { run(NICHES[0]); });
+    api('/api/me').then(function (d) { var sb = d && d.subscription, ps = sb && sb.active ? sb.plan : '', u = d && d.account && d.account.usage, hd = m.querySelector('.mp-top'); if (hd && u && window.starkLimit) hd.insertAdjacentHTML('afterend', window.starkLimit(u.products, u.max_products, ps)); var n = d && d.account && d.account.niche; run(n || NICHES[0]); }).catch(function () { run(NICHES[0]); });
   };
   V.monitor = function (m) {
     m.innerHTML = head('Preços e estoque') + intro('O monitor consulta o fornecedor em lotes a cada 5 minutos. Ative o estoque automático para enviar a quantidade disponível ao seu anúncio publicado. Seu preço de venda permanece sob seu controle.') + '<div class="list" id="monitor-list">Carregando…</div>';

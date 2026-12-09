@@ -253,7 +253,8 @@ const worker = {
           { const A = a as Record<string, unknown>; const own = await ownerOf(env, acct);
             A.store_name = a0.name;
             if (own !== acct) { const o = await env.DB.prepare('SELECT name,email,document FROM accounts WHERE id=?').bind(own).first<{ name: string; email: string; document: string }>(); if (o) { A.name = o.name; A.email = o.email; A.document = o.document; } }
-            A.stores = (await listStores(env, own)).map((x) => ({ id: x.id, name: x.name, active: x.id === acct, main: x.id === own })); A.max_stores = MAX_STORES; }
+            A.stores = (await listStores(env, own)).map((x) => ({ id: x.id, name: x.name, active: x.id === acct, main: x.id === own })); A.max_stores = MAX_STORES;
+            { const pl = planById(s?.plan ?? ''); const n = (await env.DB.prepare('SELECT COUNT(*) n FROM catalog WHERE merchant_id=?').bind(acct).first<{ n: number }>().catch(() => null))?.n ?? 0; A.usage = { products: n, max_products: pl?.max_products ?? null }; } }
           return json({ account: a, subscription: s ? { plan: s.plan, cycle: s.cycle ?? 'month', method: s.method, status: s.status, paid_until: s.paid_until, renewal_url: s.renewal_url, active: isActive(s) } : null, ml: ml ? { nickname: ml.nickname } : null, shopee: await shopeeConn(env, acct).then((c) => (c ? { name: c.shop_name } : null)), shopee_available: shopeeConfigured(env), apps: await appIds(env, acct), announcement: await announcement(env) });
         }
 
