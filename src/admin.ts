@@ -355,6 +355,17 @@ export async function adminApi(req: Request, env: AdminEnv, p: string): Promise<
     return json({ ok: true });
   }
 
+  if (route === '/services' && m === 'GET') {
+    const rows = await many(env, "SELECT s.id,s.service,s.amount_cents,s.status,s.contact,s.note,s.created_at,s.paid_at,s.delivered_at,a.name,a.email,a.phone FROM service_orders s LEFT JOIN accounts a ON a.id=s.account_id WHERE s.status!='pending' ORDER BY (s.status='paid') DESC, s.created_at DESC LIMIT 100").catch(() => []);
+    return json({ items: rows });
+  }
+  const sd = route.match(/^\/services\/([a-f0-9-]{36})\/deliver$/);
+  if (sd && m === 'POST') {
+    const r = await env.DB.prepare("UPDATE service_orders SET status='delivered', delivered_at=? WHERE id=? AND status='paid'").bind(now, sd[1]).run();
+    if (!r.meta.changes) return json({ error: 'Pedido não encontrado ou já entregue' }, 409);
+    await audit(env, req, 'service_delivered', sd[1], {});
+    return json({ ok: true });
+  }
   if (route === '/withdrawals' && m === 'GET') {
     const rows = await many(env, "SELECT w.id,w.amount_cents,w.pix_key,w.status,w.created_at,w.paid_at,a.name,a.email FROM referral_withdrawals w LEFT JOIN accounts a ON a.id=w.account_id ORDER BY (w.status='requested') DESC, w.created_at DESC LIMIT 100").catch(() => []);
     return json({ items: rows });

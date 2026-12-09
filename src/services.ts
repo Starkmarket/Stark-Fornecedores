@@ -9,7 +9,18 @@ export const SERVICES = [
 ] as const;
 export type ServiceId = (typeof SERVICES)[number]['id'];
 
-type E = Env & { APPLYFY_PUBLIC_KEY?: string; APPLYFY_SECRET_KEY?: string };
+type E = Env & { APPLYFY_PUBLIC_KEY?: string; APPLYFY_SECRET_KEY?: string; APPLYFY_BASE?: string; ADMIN_EMAIL?: string; RESEND_API_KEY?: string; EMAIL_FROM?: string };
+const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+/** Avisa a equipe por e-mail. Nunca lança erro. */
+async function tellTeam(env: E, subject: string, lines: string[]): Promise<void> {
+  try {
+    const to = env.ADMIN_EMAIL?.trim(); if (!to || !env.RESEND_API_KEY) return;
+    await fetch('https://api.resend.com/emails', { method: 'POST', headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ from: env.EMAIL_FROM || 'Stark <nao-responda@starkdrop.online>', to: [to], subject, text: lines.join('\n'), html: `<div style="font-family:Inter,Arial,sans-serif;font-size:14px;line-height:1.6">${lines.map(esc).join('<br>')}</div>` }) });
+  } catch { /* sem e-mail configurado */ }
+}
+async function who(env: E, id: string) { const a = await env.DB.prepare('SELECT name,email,phone FROM accounts WHERE id=?').bind(id).first<{ name: string; email: string; phone: string }>().catch(() => null); return a ? `${a.name} · ${a.email} · ${a.phone}` : id; }
 const json = (d: unknown, status = 200) => new Response(JSON.stringify(d), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const hex = (b: ArrayBuffer) => Array.from(new Uint8Array(b), (x) => x.toString(16).padStart(2, '0')).join('');
 
@@ -22,7 +33,7 @@ export async function signService(env: E, orderId: string) {
 async function createPix(env: E, a: { identifier: string; amount: number; name: string; client: { name: string; email: string; phone: string; document: string }; callbackUrl: string }) {
   const pub = env.APPLYFY_PUBLIC_KEY?.trim(), sec = env.APPLYFY_SECRET_KEY?.trim();
   if (!pub || !sec) throw new Error('Pagamento indisponível no momento');
-  const res = await fetch('https://app.applyfy.com.br/api/v1/gateway/pix/receive', {
+  const res = await fetch(`${env.APPLYFY_BASE || 'https://app.applyfy.com.br/api/v1/gateway'}/pix/receive`, {
     method: 'POST', headers: { 'content-type': 'application/json', 'x-public-key': pub, 'x-secret-key': sec },
     body: JSON.stringify({ identifier: a.identifier, amount: a.amount, client: { ...a.client, phone: a.client.phone.replace(/\D/g, ''), document: a.client.document.replace(/\D/g, '') },
       products: [{ id: a.identifier, name: a.name.slice(0, 120), quantity: 1, price: a.amount }], metadata: { provider: 'StarkFornecedores', orderId: a.identifier }, callbackUrl: a.callbackUrl, isStrictWebhookToken: true }),
@@ -67,6 +78,7 @@ export async function servicesApi(req: Request, env: E, p: string, acct: string,
       const contact = String(b.contact ?? '').trim().slice(0, 80), note = String(b.note ?? '').trim().slice(0, 600);
       if (contact.length < 8) return json({ error: 'Informe um WhatsApp ou e-mail para contato' }, 400);
       const r = await env.DB.prepare("UPDATE service_orders SET contact=?, note=? WHERE id=? AND account_id=? AND status IN ('paid','delivered')").bind(contact, note, b.id ?? '', owner).run();
+      if (r.meta.changes) { const o = await env.DB.prepare('SELECT service FROM service_orders WHERE id=?').bind(b.id ?? '').first<{ service: string }>(); await tellTeam(env, 'Stark · contato do cliente', [`Serviço: ${SERVICES.find((x) => x.id === o?.service)?.name ?? o?.service}`, `Cliente: ${await who(env, owner)}`, `Contato informado: ${contact}`, `Recado: ${note || '—'}`]); }
       return r.meta.changes ? json({ ok: true }) : json({ error: 'Pedido não encontrado ou ainda não pago' }, 404);
     }
   } catch (e) {
@@ -87,5 +99,6 @@ export async function serviceWebhook(env: E, orderId: string, sig: string, body:
   if (tx && o.tx_id && tx !== o.tx_id) return;
   const raw = body.transaction?.originalAmount ?? body.amount ?? body.transaction?.amount;
   if (typeof raw === 'number' && Number.isFinite(raw) && Math.round(raw * 100) + 5 < o.amount_cents) return;
-  await env.DB.prepare("UPDATE service_orders SET status='paid', paid_at=? WHERE id=? AND status='pending'").bind(Date.now(), orderId).run();
+  const up = await env.DB.prepare("UPDATE service_orders SET status='paid', paid_at=? WHERE id=? AND status='pending'").bind(Date.now(), orderId).run();
+  if (up.meta.changes) { const o2 = await env.DB.prepare('SELECT account_id,service,amount_cents FROM service_orders WHERE id=?').bind(orderId).first<{ account_id: string; service: string; amount_cents: number }>(); if (o2) await tellTeam(env, `Stark · serviço pago: ${SERVICES.find((x) => x.id === o2.service)?.name ?? o2.service}`, [`Valor: R$ ${(o2.amount_cents / 100).toFixed(2).replace('.', ',')}`, `Cliente: ${await who(env, o2.account_id)}`, 'Entregue pelo admin em Serviços.']); }
 }

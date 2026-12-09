@@ -16,7 +16,7 @@
   };
   var GROUPS = [
     ['Geral', [['visao', 'Visão geral', 'home']]],
-    ['Clientes', [['usuarios', 'Usuários', 'users'], ['assinaturas', 'Assinaturas', 'card'], ['saques', 'Saques', 'cash'], ['ml', 'Integrações', 'ml']]],
+    ['Clientes', [['usuarios', 'Usuários', 'users'], ['assinaturas', 'Assinaturas', 'card'], ['saques', 'Saques', 'cash'], ['servicos', 'Serviços', 'card'], ['ml', 'Integrações', 'ml']]],
     ['Plataforma', [['plataforma', 'Controles', 'mega'], ['sistema', 'Sistema', 'sys']]],
     ['Segurança', [['seguranca', 'Acesso', 'lock'], ['auditoria', 'Auditoria', 'log']]]
   ];
@@ -253,6 +253,20 @@
     load();
   }
 
+  /* ---------- serviços ---------- */
+  function vServicos(mn) {
+    var SN = { setup: 'Configuração completa', winners: 'Lista de produtos vencedores', consult: 'Consultoria de 30 min' };
+    mn.innerHTML = head('Serviços', 'Serviços avulsos pagos pelos clientes. Marque como entregue ao concluir.') + '<div class="tw"><div class="scr"><table><thead><tr><th>Cliente</th><th>Serviço</th><th>Contato e recado</th><th>Status</th><th></th></tr></thead><tbody id="tb"><tr><td colspan="5" class="empty">Carregando...</td></tr></tbody></table></div></div>';
+    function load() {
+      api('/services').then(function (r) {
+        var tb = mn.querySelector('#tb'); if (!tb) return;
+        tb.innerHTML = r.items.length ? r.items.map(function (w) { var dn = w.status === 'delivered'; return '<tr><td><b>' + esc(w.name || '—') + '</b><small>' + esc(w.email || '') + '</small><small>' + esc(w.phone || '') + '</small></td><td>' + esc(SN[w.service] || w.service) + '<small class="mono">' + brl(w.amount_cents) + '</small></td><td>' + (w.contact ? '<b>' + esc(w.contact) + '</b><small>' + esc(w.note || '') + '</small>' : '<small>Cliente ainda não informou</small>') + '</td><td><span class="chip ' + (dn ? 'ok' : 'warn') + '">' + (dn ? 'Entregue' : 'Pago') + '</span><small>' + dt(w.delivered_at || w.paid_at || w.created_at) + '</small></td><td>' + (dn ? '' : '<button class="btn sm" data-d="' + w.id + '">Marcar entregue</button>') + '</td></tr>'; }).join('') : '<tr><td colspan="5" class="empty">Nenhum serviço pago ainda.</td></tr>';
+      }).catch(function (e) { if (e.message !== 'sessão') toast(e.message); });
+    }
+    mn.onclick = function (e) { var d = e.target.closest('[data-d]'); if (d) confirmBox('Marcar como entregue?', 'O cliente passa a ver o serviço como entregue.', 'Marcar entregue', false, function () { return api('/services/' + d.dataset.d + '/deliver', {}).then(function () { toast('Serviço entregue'); load(); }); }); };
+    load();
+  }
+
   /* ---------- mercado livre ---------- */
   function vML(mn) {
     var TT = 'Integrações', SUB = 'Canais de venda, login Google e apps conectados pelos clientes.';
@@ -337,7 +351,7 @@
     load();
   }
 
-  var VIEWS = { visao: vVisao, usuarios: vUsuarios, assinaturas: vAssinaturas, saques: vSaques, ml: vML, plataforma: vPlataforma, sistema: vSistema, seguranca: vSeguranca, auditoria: vAuditoria };
+  var VIEWS = { visao: vVisao, usuarios: vUsuarios, assinaturas: vAssinaturas, saques: vSaques, servicos: vServicos, ml: vML, plataforma: vPlataforma, sistema: vSistema, seguranca: vSeguranca, auditoria: vAuditoria };
   function route() { if (!csrf) return; var s = shell(); VIEWS[s.view](s.mn); window.scrollTo(0, 0); }
   function boot() {
     return fetch('/api/stk/session', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : { auth: false }; }).then(function (j) {
