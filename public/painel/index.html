@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="/painel/operations.css">
 <link rel="stylesheet" href="/painel/theme.css">
 <link rel="stylesheet" href="/stripe-ui.css?v=1">
-<link rel="stylesheet" href="/painel/mono.css?v=103">
+<link rel="stylesheet" href="/painel/mono.css?v=104">
 <link rel="stylesheet" href="/painel/dark.css?v=62">
 <style>
 body{font-family:"Inter Tight",Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -145,7 +145,7 @@ function _api(p,b,m){var o={};if(b!==undefined||m){o.method=m||'POST';o.headers=
 
 window.starkLimit=function(n,max,plan){
   if(!max||n==null)return '';var pc=n/max;if(pc<.8)return '';
-  var NX={start:['Pro','150 produtos'],pro:['Escala','produtos ilimitados']},nx=NX[plan];if(!nx)return '';
+  var NX={start:['Pro','150 produtos e até 3 lojas'],pro:['Escala','produtos ilimitados e até 6 lojas']},nx=NX[plan];if(!nx)return '';
   var full=n>=max;
   return '<div class="lm'+(full?' full':'')+'" role="status"><div class="lm-t"><b>'+(full?'Limite de produtos atingido':'Seu catálogo está quase cheio')+'</b><span>'+(full?'Você usa '+n+' de '+max+' produtos. Para adicionar mais, suba para o '+nx[0]+' ('+nx[1]+').':'Você usa '+n+' de '+max+' produtos. Suba para o '+nx[0]+' antes de acabar o espaço.')+'</span><div class="lm-b" aria-hidden="true"><i style="width:'+Math.min(100,Math.round(pc*100))+'%"></i></div></div><a class="btn lm-a" href="#planos">Ver o plano '+nx[0]+'</a></div>'};
 window.starkRef=function(){
@@ -438,14 +438,14 @@ window.starkRef=function(){
     +cfRow('Formato de data','Dia/mês/ano (dd/mm/aaaa) e relógio de 24 horas.','',''));
  };
  VIEWS['configuracoes-loja']=function(m){
-  var ac=(me&&me.account)||{},st=ac.stores||[],max=ac.max_stores||5,cur=st.filter(function(x){return x.active})[0]||{name:ac.store_name||ac.name||'Minha loja'};
+  var ac=(me&&me.account)||{},st=ac.stores||[],max=ac.max_stores||1,cur=st.filter(function(x){return x.active})[0]||{name:ac.store_name||ac.name||'Minha loja'};
   var rows=st.map(function(x){return cfRow(esc(x.name),x.main?'Loja principal da conta.':'Loja adicional. Produtos, pedidos e conexões próprios.',x.active?'<span class="badge ok">Ativa</span>':'',x.active?'':'<button class="btn btn--ghost btn--sm" type="button" data-sw="'+esc(x.id)+'">Usar esta loja</button>')}).join('');
   m.innerHTML=cfBack('Minha loja','Nome, lojas da conta e como elas se relacionam com o seu plano.')
    +cfGrp('Loja ativa','É a loja que você está vendo no painel agora.',
      cfRow('Nome da loja',esc(cur.name),'','<button class="btn btn--ghost btn--sm" type="button" id="stn">Editar</button>','<div class="ac-f" id="stnf" hidden><form class="ac-form" id="stnfm"><label>Nome da loja<input name="name" maxlength="40" value="'+esc(cur.name)+'" required></label><div class="ac-fb"><button class="btn btn--sm">Salvar</button><button class="btn btn--ghost btn--sm" type="button" id="stnc">Cancelar</button></div></form></div>'))
-   +cfGrp('Suas lojas','Até '+max+' lojas na mesma conta. Cada loja tem o próprio Mercado Livre, catálogo e pedidos. O plano é um só, o da conta principal.',
+   +cfGrp('Suas lojas','Seu plano permite '+max+(max===1?' loja':' lojas')+' na conta. Cada loja tem o próprio Mercado Livre, catálogo e pedidos. O plano é um só, o da conta principal.',
      rows
-    +(st.length<max?cfRow('Nova loja','Crie outra loja para separar canais, nichos ou clientes.','','<button class="btn btn--sm" type="button" id="stc">Criar loja</button>','<div class="ac-f" id="stcf" hidden><form class="ac-form" id="stcfm"><label>Nome da nova loja<input name="name" maxlength="40" placeholder="Ex.: Casa e Cozinha" required></label><div class="ac-fb"><button class="btn btn--sm">Criar</button><button class="btn btn--ghost btn--sm" type="button" id="stcc">Cancelar</button></div></form></div>'):cfRow('Limite atingido','Você já tem '+max+' lojas nesta conta.','<span class="badge warn">'+st.length+'/'+max+'</span>','')));
+    +(st.length<max?cfRow('Nova loja','Crie outra loja para separar canais, nichos ou clientes.','','<button class="btn btn--sm" type="button" id="stc">Criar loja</button>','<div class="ac-f" id="stcf" hidden><form class="ac-form" id="stcfm"><label>Nome da nova loja<input name="name" maxlength="40" placeholder="Ex.: Casa e Cozinha" required></label><div class="ac-fb"><button class="btn btn--sm">Criar</button><button class="btn btn--ghost btn--sm" type="button" id="stcc">Cancelar</button></div></form></div>'):cfRow('Limite do plano atingido','Seu plano permite '+max+(max===1?' loja':' lojas')+'.'+(me&&me.subscription&&me.subscription.plan!=='escala'?' Suba de plano para criar mais.':''),'<span class="badge warn">'+st.length+'/'+max+'</span>',(me&&me.subscription&&me.subscription.plan!=='escala'?'<a class="btn btn--sm" href="#planos">Ver planos</a>':''))));
   function post(u,b){return fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Não foi possível salvar');return j})})}
   $('#stn').onclick=function(){var f=$('#stnf');f.hidden=!f.hidden;if(!f.hidden)f.querySelector('input').focus()};$('#stnc').onclick=function(){$('#stnf').hidden=true};
   $('#stnfm').onsubmit=function(e){e.preventDefault();var b=e.target.querySelector('.btn');b.disabled=true;post('/api/stores/rename',{name:e.target.name.value}).then(function(){toast('Nome atualizado');setTimeout(function(){location.reload()},500)}).catch(function(x){toast(x.message);b.disabled=false})};

@@ -1843,3 +1843,5 @@ html:root .main .mp-top>div:first-child{flex:0 1 auto}
 .lm.full{border-color:#2F6FED}.lm.full .lm-b i{background:#2459C7}
 .lm-a{flex:none;height:40px;padding:0 16px;border-radius:10px;font-size:13.5px;text-decoration:none}
 @media(max-width:560px){.lm{flex-direction:column;align-items:stretch;gap:12px}.lm-a{justify-content:center;text-align:center}}
+.ws-fu{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 8px 10px;padding:10px 12px;border:1px solid var(--line2,var(--line));border-radius:10px;text-decoration:none;color:var(--text);transition:border-color .18s,background-color .18s}
+.ws-fu:hover{border-color:#2F6FED;background:var(--soft)}.ws-fu b{flex:none;font-size:12.5px;color:#2F6FED}

@@ -1,6 +1,7 @@
 import type { Env } from './ml.ts';
+import { storeLimit } from './plans.ts';
 
-export const MAX_STORES = 5;
+export const MAX_STORES = 6;
 type Row = { id: string; name: string };
 
 /** Conta principal (dona da assinatura). Se a coluna ainda não existe ou não há pai, é a própria conta. */
@@ -32,7 +33,9 @@ export async function storesApi(env: Env, req: Request, p: string, acct: string,
     const name = clean(b.name);
     if (name.length < 2) return J({ error: 'Dê um nome para a loja (mínimo 2 letras)' }, 400);
     const list = await listStores(env, owner);
-    if (list.length >= MAX_STORES) return J({ error: `Limite de ${MAX_STORES} lojas por conta` }, 409);
+    const sub = await env.DB.prepare('SELECT plan FROM subscriptions WHERE account_id=?').bind(owner).first<{ plan: string }>().catch(() => null);
+    const lim = Math.min(MAX_STORES, storeLimit(sub?.plan));
+    if (list.length >= lim) return J({ error: `Seu plano permite ${lim} ${lim === 1 ? 'loja' : 'lojas'}. Faça upgrade para criar mais.`, upgrade: true }, 409);
     if (list.some((s) => s.name.toLowerCase() === name.toLowerCase())) return J({ error: 'Você já tem uma loja com esse nome' }, 409);
     const o = await env.DB.prepare('SELECT niche,quiz,auto_answer FROM accounts WHERE id=?').bind(owner).first<{ niche: string; quiz: string | null; auto_answer: number }>();
     const id = crypto.randomUUID();

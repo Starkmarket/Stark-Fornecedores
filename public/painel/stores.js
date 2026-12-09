@@ -30,7 +30,7 @@
   function html(me, x) {
     x = x || '';
     if (!me || !me.account) return '';
-    var c = cur(me), st = (me.account.stores || []), p = plan(me), max = me.account.max_stores || 5, full = st.length >= max;
+    var c = cur(me), st = (me.account.stores || []), p = plan(me), max = me.account.max_stores || 1, full = st.length >= max;
     var sub = esc(p.name) + ' · ' + st.length + (st.length === 1 ? ' loja' : ' lojas');
     var list = st.map(function (s) {
       return '<button type="button" class="ws-it' + (s.active ? ' on' : '') + '" data-id="' + esc(s.id) + '">' + av(s.name, 'xs') + '<span>' + esc(s.name) + '</span>' + (s.active ? CHK : '') + '</button>';
@@ -48,7 +48,7 @@
       p.lines.map(function (l) { return '<p class="ws-bl"><u></u>' + esc(l) + '</p>'; }).join('') + '</div>' +
       '<div class="ws-sp"></div>' +
       '<div class="ws-lb">Suas lojas</div><div class="ws-ls">' + list + '</div>' +
-      (full ? '<div class="ws-fl">Limite de ' + max + ' lojas atingido</div>' :
+      (full ? (NEXT[(me.subscription || {}).plan] ? '<a class="ws-fl ws-fu" href="#planos"><span>Limite de ' + max + (max === 1 ? ' loja' : ' lojas') + ' no seu plano</span><b>Ter mais lojas</b></a>' : '<div class="ws-fl">Limite de ' + max + ' lojas atingido</div>') :
         '<button type="button" class="ws-nw" id="wsn' + x + '">' + PLUS + 'Nova loja</button>' +
         '<form class="ws-nf" id="wsf' + x + '" hidden><input maxlength="40" placeholder="Nome da nova loja" autocomplete="off" aria-label="Nome da nova loja"><button type="submit">Criar</button><p role="alert"></p></form>') +
       '</div><div class="ws-ft"><span>' + BOLT + esc(p.foot) + '</span>' + (p.btn ? '<a href="#planos" class="ws-up">' + p.btn + '</a>' : '') + '</div></div></div>';
