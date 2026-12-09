@@ -215,7 +215,7 @@
     document.removeEventListener('keydown', onKey); window.removeEventListener('resize', place);
     root.classList.add('out'); root.style.opacity = '0'; root.style.transition = 'opacity .2s';
     setTimeout(function () { root.remove(); }, 220);
-    if (done !== false) mark();
+    if (done !== false) { mark(); setTimeout(function () { document.dispatchEvent(new Event('stark-tour-end')); }, 600); }
     if (back && STEPS.some(function (s) { return s.k && '#' + s.k === location.hash; })) location.hash = back || '#inicio';
   }
 

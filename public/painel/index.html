@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="/painel/operations.css">
 <link rel="stylesheet" href="/painel/theme.css">
 <link rel="stylesheet" href="/stripe-ui.css?v=1">
-<link rel="stylesheet" href="/painel/mono.css?v=105">
+<link rel="stylesheet" href="/painel/mono.css?v=107">
 <link rel="stylesheet" href="/painel/dark.css?v=62">
 <style>
 body{font-family:"Inter Tight",Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -55,7 +55,7 @@ html[data-th=dark] .rs-sum{background:#222221;border-color:#353533}html[data-th=
  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
  var brl=function(n){return Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})};
  var IC={home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',box:'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10',truck:'M2 6h11v10H2zM13 9h4l4 3v4h-8zM6 18.5a1.5 1.5 0 100-.01M17 18.5a1.5 1.5 0 100-.01',chat:'M4 5h16v11H9l-5 4z',user:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-4 4-6 8-6s7 2 8 6'};
- var AREAS=[['inicio','Início','home'],['fornecedores','Produtos em alta','box'],['meus','Meus fornecedores','users'],['integracoes','Integrações','plug'],['produtos','Meus produtos','box'],['monitor','Preços e estoque','chart'],['pedidos','Rastreamento','truck'],['atendimento','Atendimento','chat'],['avaliacoes','Avaliações','star'],['servicos','Serviços','bolt'],['indique','Indique e ganhe','gift'],['configuracoes','Configurações','gear'],['planos','Planos','chart'],['conta','Minha conta','user']];
+ var AREAS=[['inicio','Início','home'],['fornecedores','Produtos em alta','box'],['meus','Meus fornecedores','users'],['integracoes','Integrações','plug'],['produtos','Meus produtos','box'],['monitor','Preços e estoque','chart'],['pedidos','Rastreamento','truck'],['atendimento','Atendimento','chat'],['avaliacoes','Avaliações','star'],['indique','Indique e ganhe','gift'],['configuracoes','Configurações','gear'],['planos','Planos','chart'],['conta','Minha conta','user']];
  Object.assign(IC,{bolt:'M13 2L4 14h7l-1 8 9-12h-7z',gift:'M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 110-5C11 2 12 7 12 7zm0 0h4.5a2.5 2.5 0 100-5C13 2 12 7 12 7z',copy:'M9 9h11v11H9zM5 15V4h11',gear:'M4 7h9m4 0h3M4 17h3m4 0h9M15 5v4M9 15v4',lock:'M7 11V8a5 5 0 0110 0v3M6 11h12v9H6z',mail:'M4 6h16v12H4zM4 7l8 6 8-6',arrow:'M5 12h14m-6-6l6 6-6 6',users:'M16 20v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1M9.5 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM21 20v-1a4 4 0 00-3-3.9M16 4.2a3.5 3.5 0 010 6.6',plug:'M9 3v5M15 3v5M6 8h12v4a6 6 0 01-12 0zM12 18v3',calc:'M5 3h14v18H5zM8 7h8M8 12h2M14 12h2M8 16h2M14 16h2',chart:'M4 3v17h17M8 15v-4M13 15V7M18 15V5',star:'m12 3 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',note:'M5 3h14v18H5zM8 8h8M8 12h8M8 16h5'});
  var me=null,timer=null,toastT;
  function toast(t){var e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){e.classList.remove('on')},3200)}
@@ -76,7 +76,7 @@ function _api(p,b,m){var o={};if(b!==undefined||m){o.method=m||'POST';o.headers=
   return _api(p,b,m)}
 
  function svg(k){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+IC[k]+'"/></svg>'}
- var GROUPS=[['Operação',['inicio','fornecedores','produtos','monitor','pedidos','atendimento','avaliacoes']],['Ferramentas',['meus','integracoes','servicos']],['Conta',['indique','planos','conta']]];
+ var GROUPS=[['Operação',['inicio','fornecedores','produtos','monitor','pedidos','atendimento','avaliacoes']],['Ferramentas',['meus','integracoes']],['Conta',['indique','planos','conta']]];
  function ini(n){return (String(n||'?').trim().charAt(0)||'?').toUpperCase()}
  function appsGrp(cur){var l=window.starkApps?window.starkApps.connected(me):[];if(!l.length)return '';return '<div class="grp"><span>Apps</span>'+l.map(function(a){var k='integracoes-'+a.id;return '<a href="#'+k+'" class="'+(k===cur?'on':'')+'"><i class="sb-ap" style="background:'+a.bg+'"><img src="'+a.img+'" alt=""'+(a.dom?' data-d="'+a.dom+'"':'')+'></i>'+esc(a.name)+'</a>'}).join('')+'</div>'}
  window.starkSide=function(d){if(!d)return;if(me){me.apps=d.apps||[];me.ml=d.ml||null;me.shopee=d.shopee||null}var hs=(location.hash||'').slice(1);var ids=window.starkApps?window.starkApps.connected(me).map(function(x){return 'integracoes-'+x.id}):[];if(hs.indexOf('integracoes-')===0)window.__cur=ids.indexOf(hs)>-1?hs:'integracoes';navs(window.__cur||'inicio')};
@@ -454,39 +454,52 @@ window.starkRef=function(){
   m.addEventListener('click',function(e){var b=e.target.closest('[data-sw]');if(!b)return;b.disabled=true;post('/api/stores/switch',{id:b.dataset.sw}).then(function(){location.hash='#inicio';location.reload()}).catch(function(x){toast(x.message);b.disabled=false})});
  };
 
- /* ---------- Serviços (contratados depois do plano, pagos por Pix no painel) ---------- */
- var SVI={setup:'M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z',winners:'M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3',consult:'M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z'};
- var SVN={setup:'Configuração completa',winners:'Lista de produtos vencedores',consult:'Consultoria de 30 minutos'};
- function svIc(k){return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+SVI[k]+'"/></svg>'}
- function svPix(m,s,res,done){
-  var o=document.createElement('div');o.className='iv-ov';o.id='svm';
-  o.innerHTML='<div class="iv-md sv-md" role="dialog" aria-modal="true" aria-label="Pagar com Pix"><button class="iv-x" type="button" aria-label="Fechar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="sv-hd iv-r" style="--i:0"><span class="iv-ic">'+svIc(s.id)+'</span><div><h2>'+esc(s.name)+'</h2><p class="iv-p">Pague com Pix. Libera na hora, sem sair do painel.</p></div></div><div class="sv-tt iv-r" style="--i:1"><span>Total</span><b>'+brl(s.price_cents/100)+'</b></div><div class="iv-box iv-r" style="--i:2"><div class="iv-lk"><input id="svc" readonly value="'+esc(res.pix)+'" aria-label="Pix copia e cola"><button type="button" class="iv-cp" id="svb" aria-label="Copiar código" title="Copiar código"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg></button></div><ol class="sv-st"><li>Abra o app do seu banco e escolha Pix copia e cola.</li><li>Cole o código e confirme o pagamento.</li><li>Esta tela confirma sozinha em alguns segundos.</li></ol></div><p class="iv-ft iv-r sv-w" style="--i:3" id="svs"><span class="sv-dot"></span>Aguardando o pagamento</p></div>';
-  document.body.appendChild(o);var t=null,gone=false;
-  function close(){if(gone)return;gone=true;clearInterval(t);document.removeEventListener('keydown',esc2);o.classList.add('out');setTimeout(function(){o.remove()},200)}function esc2(e){if(e.key==='Escape')close()}
-  document.addEventListener('keydown',esc2);o.onclick=function(e){if(e.target===o)close()};o.querySelector('.iv-x').onclick=close;
-  o.querySelector('#svb').onclick=function(){var i=o.querySelector('#svc');function ok(){toast('Código copiado')}if(navigator.clipboard)navigator.clipboard.writeText(res.pix).then(ok).catch(function(){i.select();document.execCommand('copy');ok()});else{i.select();document.execCommand('copy');ok()}};
-  var n=0;t=setInterval(function(){if(++n>360){clearInterval(t);return}api('/api/services/status?id='+encodeURIComponent(res.order.id)).then(function(d){if(d.order&&d.order.status!=='pending'){clearInterval(t);var st=o.querySelector('#svs');if(st){st.className='iv-ft sv-w ok';st.innerHTML='Pagamento confirmado'}setTimeout(function(){close();done(d.order)},900)}}).catch(function(){})},4000)
- }
- VIEWS.servicos=function(m){
-  m.innerHTML='<div class="mp-top"><div><h1 class="mp-h">Serviços</h1><p class="mp-sub">Deixe a Stark fazer o trabalho pesado. Pagamento único por Pix, sem mensalidade.</p></div></div><div id="svb2"><div class="empty">Carregando...</div></div>';
-  function draw(d){
-   var ord=d.orders||[],paid=ord.filter(function(o){return o.status!=='pending'});
-   var cards='<div class="sv-g">'+d.services.map(function(s,i){return '<article class="sv-c" style="--i:'+i+'"><span class="sv-i">'+svIc(s.id)+'</span><h3>'+esc(s.name)+'</h3><p>'+esc(s.tagline)+'</p><ul>'+s.items.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul><div class="sv-f"><b>'+brl(s.price_cents/100)+'<small> pagamento único</small></b><button type="button" class="btn" data-s="'+s.id+'">Contratar</button></div></article>'}).join('')+'</div>';
-   var hist=paid.length?'<h2 class="sv-h2">Seus serviços</h2><div class="sv-ls">'+paid.map(function(o){var dn=o.status==='delivered',br=!o.contact;return '<div class="sv-r"><div><b>'+esc(SVN[o.service]||o.service)+'</b><small>'+new Date(o.paid_at||o.created_at).toLocaleDateString('pt-BR')+' · '+brl(o.amount_cents/100)+'</small></div><span class="badge '+(dn?'ok':'warn')+'">'+(dn?'Entregue':br?'Falta seu contato':'Em andamento')+'</span>'+(br?'<form class="sv-bf" data-id="'+esc(o.id)+'"><input name="c" class="f" placeholder="Seu WhatsApp ou e-mail" maxlength="80" required><input name="n" class="f" placeholder="Algo que devemos saber? (opcional)" maxlength="600"><button class="btn btn--sm">Enviar</button></form>':'')+'</div>'}).join('')+'</div>':'';
-   m.querySelector('#svb2').innerHTML=cards+hist;
-   m.querySelectorAll('[data-s]').forEach(function(b){b.onclick=function(){b.disabled=true;var s=d.services.filter(function(x){return x.id===b.dataset.s})[0];api('/api/services/buy',{service:s.id}).then(function(r){b.disabled=false;svPix(m,s,r,function(){load()})}).catch(function(e){b.disabled=false;if(e.message==='assinatura'||e.message==='login')return;toast(e.message)})}});
-   m.querySelectorAll('.sv-bf').forEach(function(f){f.onsubmit=function(e){e.preventDefault();var b=f.querySelector('.btn');b.disabled=true;api('/api/services/brief',{id:f.dataset.id,contact:f.c.value,note:f.n.value}).then(function(){toast('Recebido. A equipe entra em contato');load()}).catch(function(x){toast(x.message);b.disabled=false})}})}
-  function load(){api('/api/services').then(draw).catch(function(e){if(e.message!=='login'&&e.message!=='assinatura')m.querySelector('#svb2').innerHTML='<div class="empty">'+esc(e.message)+'</div>'})}
-  load()
- };
- /* Oferta única logo depois de assinar */
- window.starkSvcOffer=function(){
-  try{var acc=me&&me.account&&me.account.id||me&&me.account&&me.account.email||'x',k='stark-svc-offer:'+acc;if(localStorage.getItem(k)||!me||!me.subscription||!me.subscription.active||me.preview)return;localStorage.setItem(k,'1')}catch(e){return}
-  var o=document.createElement('div');o.className='iv-ov';
-  var SV=[['setup','Configuração completa','A Stark deixa tudo pronto','R$ 97,90'],['winners','Lista de produtos vencedores','Fornecedor e margem já escolhidos','R$ 119,90'],['consult','Consultoria de 30 minutos','Conversa individual com a equipe','R$ 297,90']];
-  o.innerHTML='<div class="iv-md sv-md" role="dialog" aria-modal="true" aria-label="Acelere sua loja"><button class="iv-x" type="button" aria-label="Fechar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="sv-hd iv-r" style="--i:0"><span class="iv-ic">'+svIc('setup')+'</span><div><h2>Seu plano está ativo</h2><p class="iv-p">Quer vender mais rápido? A Stark pode fazer isso com você.</p></div></div><div class="sv-of iv-r" style="--i:1">'+SV.map(function(x){return '<a href="#servicos"><span>'+svIc(x[0])+'</span><div><b>'+x[1]+'</b><small>'+x[2]+'</small></div><em>'+x[3]+'</em></a>'}).join('')+'</div><a class="iv-cta iv-r" style="--i:2" href="#servicos">Ver serviços</a><button type="button" class="sv-no iv-r" style="--i:3">Agora não</button></div>';
-  document.body.appendChild(o);var g=false;function close(){if(g)return;g=true;document.removeEventListener('keydown',e2);o.classList.add('out');setTimeout(function(){o.remove()},200)}function e2(e){if(e.key==='Escape')close()}
-  document.addEventListener('keydown',e2);o.onclick=function(e){if(e.target===o||e.target.closest('a'))close()};o.querySelector('.iv-x').onclick=close;o.querySelector('.sv-no').onclick=close
+
+ /* ---------- Oferta de serviços (janela única, só com plano ativo, depois do tutorial) ---------- */
+ var SVD=[
+  {id:'setup',n:'Configuração completa',p:9790,t:'A Stark deixa a loja pronta para vender',i:'M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z',
+   sc:'<div class="sv-sc"><div class="sv-ln" style="--d:0"><i></i><span>Mercado Livre conectado</span></div><div class="sv-ln" style="--d:1"><i></i><span>12 produtos cadastrados</span></div><div class="sv-ln" style="--d:2"><i></i><span>Preço e margem definidos</span></div><div class="sv-pb"><b></b></div></div>'},
+  {id:'winners',n:'Lista de produtos vencedores',p:11990,t:'Produtos em alta com fornecedor já escolhido',i:'M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3',
+   sc:'<div class="sv-sc"><div class="sv-pr" style="--d:0"><u></u><span>Garrafa térmica</span><em>Margem 48%</em></div><div class="sv-pr" style="--d:1"><u></u><span>Fone bluetooth</span><em>Margem 41%</em></div><div class="sv-pr" style="--d:2"><u></u><span>Organizador</span><em>Margem 55%</em></div></div>'},
+  {id:'consult',n:'Consultoria de 30 minutos',p:29790,t:'Conversa individual com quem entende da operação',i:'M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z',
+   sc:'<div class="sv-sc sv-ch"><div class="sv-bb a" style="--d:0">Meus anúncios não vendem. O que mudo?</div><div class="sv-bb b" style="--d:1.2">Vamos rever preço, título e fotos juntos.</div><div class="sv-bb b" style="--d:2.4">Plano de ação pronto em 30 min.</div></div>'}
+ ];
+ function svIc(d,z){return '<svg viewBox="0 0 24 24" width="'+(z||20)+'" height="'+(z||20)+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'}
+ var SVX='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+ window.starkSvcOffer=function(force){
+  var acc=me&&me.account&&(me.account.id||me.account.email)||'x',k='stark-svc-offer:'+acc,cnt=0;
+  try{cnt=Number(localStorage.getItem(k))||0}catch(e){}
+  if(!me||!me.subscription||!me.subscription.active||me.preview||document.getElementById('svo'))return;
+  if(!force&&cnt>=2)return;
+  var email=me.account&&me.account.email,toured=true;try{toured=localStorage.getItem('stark-tour-v1:'+email)==='1'}catch(e){}
+  if(!force&&!toured){if(!window.__svW){window.__svW=1;document.addEventListener('stark-tour-end',function(){setTimeout(function(){window.starkSvcOffer()},700)},{once:true})}return}
+  api('/api/services').then(function(d){if(!force&&(d.orders||[]).some(function(o){return o.status!=='pending'}))return;show()}).catch(function(){});
+  function show(){
+   try{localStorage.setItem(k,String(cnt+1))}catch(e){}
+   var sel={setup:1,winners:0,consult:0},o=document.createElement('div');o.className='iv-ov sv-ov';o.id='svo';
+   o.innerHTML='<div class="iv-md sv-md" role="dialog" aria-modal="true" aria-label="Serviços da Stark"><button class="iv-x" type="button" aria-label="Fechar">'+SVX+'</button><div id="svb"></div></div>';
+   document.body.appendChild(o);var box=o.querySelector('#svb'),gone=false,tm=null;
+   function close(){if(gone)return;gone=true;clearInterval(tm);document.removeEventListener('keydown',e2);o.classList.add('out');setTimeout(function(){o.remove()},200)}function e2(e){if(e.key==='Escape')close()}
+   document.addEventListener('keydown',e2);o.onclick=function(e){if(e.target===o)close()};o.querySelector('.iv-x').onclick=close;
+   function total(){return SVD.reduce(function(t,x){return t+(sel[x.id]?x.p:0)},0)}
+   function pick(){
+    box.innerHTML='<div class="sv-top iv-r" style="--i:0"><span class="sv-ok">Plano ativo</span><h2>Comece vendendo mais rápido</h2><p>A Stark faz com você. Escolha um, dois ou os três. Pagamento único por Pix, sem mensalidade.</p></div><div class="sv-cs">'+SVD.map(function(x,i){return '<label class="sv-cd iv-r'+(sel[x.id]?' on':'')+'" style="--i:'+(i+1)+'"><input type="checkbox" data-id="'+x.id+'"'+(sel[x.id]?' checked':'')+'>'+x.sc+'<div class="sv-ch2"><span class="sv-ib">'+svIc(x.i)+'</span><div class="sv-tx"><b>'+x.n+'</b><small>'+x.t+'</small></div><div class="sv-pc"><b>'+brl(x.p/100)+'</b><i class="sv-bx"></i></div></div></label>'}).join('')+'</div><div class="sv-ft iv-r" style="--i:4"><div class="sv-sm"><span id="svn"></span><b id="svt"></b></div><button type="button" class="iv-cta sv-go" id="svg"></button><button type="button" class="sv-no" id="svx">Agora não</button><p class="iv-ft">Libera na hora depois do Pix. A equipe entra em contato pelo WhatsApp ou e-mail que você informar.</p></div>';
+    function upd(){var n=SVD.filter(function(x){return sel[x.id]}).length,t=total();box.querySelector('#svn').textContent=n?(n===1?'1 serviço':n+' serviços'):'Nenhum serviço escolhido';box.querySelector('#svt').textContent=n?brl(t/100):'—';var g=box.querySelector('#svg');g.disabled=!n;g.innerHTML=n?'Pagar '+brl(t/100)+' com Pix':'Escolha um serviço';box.querySelectorAll('.sv-cd').forEach(function(c){c.classList.toggle('on',!!sel[c.querySelector('input').dataset.id])})}
+    box.querySelectorAll('.sv-cd input').forEach(function(i){i.onchange=function(){sel[i.dataset.id]=i.checked?1:0;upd()}});
+    box.querySelector('#svx').onclick=close;
+    box.querySelector('#svg').onclick=function(){var g=this;if(g.disabled)return;g.disabled=true;g.textContent='Gerando Pix...';api('/api/services/buy',{services:SVD.filter(function(x){return sel[x.id]}).map(function(x){return x.id})}).then(pay).catch(function(e){g.disabled=false;upd();toast(e.message)})};
+    upd()}
+   function pay(res){
+    var ids=String(res.order.service).split(',');
+    box.innerHTML='<div class="sv-top"><button type="button" class="sv-bk" id="svk">‹ Voltar</button><h2>Pague com Pix</h2><p>'+ids.map(function(i){return SVD.filter(function(x){return x.id===i})[0].n}).join(' + ')+'</p></div><div class="sv-tt"><span>Total</span><b>'+brl(res.order.amount_cents/100)+'</b></div><div class="iv-box"><div class="iv-lk"><input id="svc" readonly value="'+esc(res.pix)+'" aria-label="Pix copia e cola"><button type="button" class="iv-cp" id="svp" aria-label="Copiar código" title="Copiar código"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg></button></div><button type="button" class="iv-cta" id="svq">Copiar código Pix</button><ol class="sv-st"><li>Abra o app do seu banco e escolha Pix copia e cola.</li><li>Cole o código e confirme o pagamento.</li><li>Esta tela confirma sozinha em alguns segundos.</li></ol></div><p class="iv-ft sv-w" id="svs"><span class="sv-dot"></span>Aguardando o pagamento</p>';
+    function cp(){var i=box.querySelector('#svc');function ok(){toast('Código copiado')}if(navigator.clipboard)navigator.clipboard.writeText(res.pix).then(ok).catch(function(){i.select();document.execCommand('copy');ok()});else{i.select();document.execCommand('copy');ok()}}
+    box.querySelector('#svp').onclick=cp;box.querySelector('#svq').onclick=cp;box.querySelector('#svk').onclick=function(){clearInterval(tm);pick()};
+    var n=0;clearInterval(tm);tm=setInterval(function(){if(++n>360){clearInterval(tm);return}api('/api/services/status?id='+encodeURIComponent(res.order.id)).then(function(d){if(d.order&&d.order.status!=='pending'){clearInterval(tm);var st=box.querySelector('#svs');if(st){st.className='iv-ft sv-w ok';st.innerHTML='Pagamento confirmado'}setTimeout(function(){done(res.order.id)},900)}}).catch(function(){})},4000)}
+   function done(id){
+    box.innerHTML='<div class="sv-top iv-r" style="--i:0"><span class="sv-ck"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h2>Pagamento confirmado</h2><p>Para a equipe começar, diga como falar com você.</p></div><form class="sv-fm iv-r" style="--i:1" id="svf"><label>WhatsApp ou e-mail<input class="f" name="c" maxlength="80" placeholder="(11) 99999-9999" required></label><label>Algo que devemos saber? <em>(opcional)</em><textarea class="f" name="n" rows="3" maxlength="600" placeholder="Seu nicho, produtos que já vende, dúvidas"></textarea></label><button class="iv-cta" type="submit">Enviar para a equipe</button><button type="button" class="sv-no" id="svl">Responder depois</button></form>';
+    box.querySelector('#svl').onclick=close;
+    box.querySelector('#svf').onsubmit=function(e){e.preventDefault();var b=e.target.querySelector('.iv-cta');b.disabled=true;api('/api/services/brief',{id:id,contact:e.target.c.value,note:e.target.n.value}).then(function(){toast('Recebido. A equipe entra em contato');close()}).catch(function(x){toast(x.message);b.disabled=false})}}
+   pick()}
  };
 
  VIEWS.indique=function(m){

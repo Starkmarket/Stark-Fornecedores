@@ -9,6 +9,7 @@ export const SERVICES = [
 ] as const;
 export type ServiceId = (typeof SERVICES)[number]['id'];
 
+const svcName = (v?: string) => String(v ?? '').split(',').map((k) => SERVICES.find((x) => x.id === k)?.name ?? k).join(' + ');
 type E = Env & { APPLYFY_PUBLIC_KEY?: string; APPLYFY_SECRET_KEY?: string; APPLYFY_BASE?: string; ADMIN_EMAIL?: string; RESEND_API_KEY?: string; EMAIL_FROM?: string };
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
@@ -57,8 +58,11 @@ export async function servicesApi(req: Request, env: E, p: string, acct: string,
     }
     if (p === '/api/services/buy' && req.method === 'POST') {
       if (!paying) return json({ error: 'Assine um plano para contratar serviços.', code: 'subscription' }, 402);
-      const b = (await req.json().catch(() => ({}))) as { service?: string };
-      const s = SERVICES.find((x) => x.id === b.service); if (!s) return json({ error: 'Serviço inválido' }, 400);
+      const b = (await req.json().catch(() => ({}))) as { service?: string; services?: string[] };
+      const ids = Array.from(new Set((Array.isArray(b.services) ? b.services : [b.service]).map(String))).filter((x) => SERVICES.some((s2) => s2.id === x)).sort();
+      if (!ids.length) return json({ error: 'Escolha pelo menos um serviço' }, 400);
+      const picked = SERVICES.filter((x) => ids.includes(x.id));
+      const s = { id: ids.join(','), name: picked.map((x) => x.name).join(' + '), price_cents: picked.reduce((t, x) => t + x.price_cents, 0) };
       const open = await env.DB.prepare("SELECT * FROM service_orders WHERE account_id=? AND service=? AND status='pending' AND created_at>? ORDER BY created_at DESC LIMIT 1").bind(owner, s.id, Date.now() - 30 * 60_000).first<Record<string, unknown>>();
       if (open?.pix_code) return json({ order: pub(open), pix: open.pix_code });
       const a = await env.DB.prepare('SELECT name,email,phone,document FROM accounts WHERE id=?').bind(owner).first<{ name: string; email: string; phone: string; document: string }>();
@@ -78,7 +82,7 @@ export async function servicesApi(req: Request, env: E, p: string, acct: string,
       const contact = String(b.contact ?? '').trim().slice(0, 80), note = String(b.note ?? '').trim().slice(0, 600);
       if (contact.length < 8) return json({ error: 'Informe um WhatsApp ou e-mail para contato' }, 400);
       const r = await env.DB.prepare("UPDATE service_orders SET contact=?, note=? WHERE id=? AND account_id=? AND status IN ('paid','delivered')").bind(contact, note, b.id ?? '', owner).run();
-      if (r.meta.changes) { const o = await env.DB.prepare('SELECT service FROM service_orders WHERE id=?').bind(b.id ?? '').first<{ service: string }>(); await tellTeam(env, 'Stark · contato do cliente', [`Serviço: ${SERVICES.find((x) => x.id === o?.service)?.name ?? o?.service}`, `Cliente: ${await who(env, owner)}`, `Contato informado: ${contact}`, `Recado: ${note || '—'}`]); }
+      if (r.meta.changes) { const o = await env.DB.prepare('SELECT service FROM service_orders WHERE id=?').bind(b.id ?? '').first<{ service: string }>(); await tellTeam(env, 'Stark · contato do cliente', [`Serviço: ${svcName(o?.service)}`, `Cliente: ${await who(env, owner)}`, `Contato informado: ${contact}`, `Recado: ${note || '—'}`]); }
       return r.meta.changes ? json({ ok: true }) : json({ error: 'Pedido não encontrado ou ainda não pago' }, 404);
     }
   } catch (e) {
@@ -100,5 +104,5 @@ export async function serviceWebhook(env: E, orderId: string, sig: string, body:
   const raw = body.transaction?.originalAmount ?? body.amount ?? body.transaction?.amount;
   if (typeof raw === 'number' && Number.isFinite(raw) && Math.round(raw * 100) + 5 < o.amount_cents) return;
   const up = await env.DB.prepare("UPDATE service_orders SET status='paid', paid_at=? WHERE id=? AND status='pending'").bind(Date.now(), orderId).run();
-  if (up.meta.changes) { const o2 = await env.DB.prepare('SELECT account_id,service,amount_cents FROM service_orders WHERE id=?').bind(orderId).first<{ account_id: string; service: string; amount_cents: number }>(); if (o2) await tellTeam(env, `Stark · serviço pago: ${SERVICES.find((x) => x.id === o2.service)?.name ?? o2.service}`, [`Valor: R$ ${(o2.amount_cents / 100).toFixed(2).replace('.', ',')}`, `Cliente: ${await who(env, o2.account_id)}`, 'Entregue pelo admin em Serviços.']); }
+  if (up.meta.changes) { const o2 = await env.DB.prepare('SELECT account_id,service,amount_cents FROM service_orders WHERE id=?').bind(orderId).first<{ account_id: string; service: string; amount_cents: number }>(); if (o2) await tellTeam(env, `Stark · serviço pago: ${svcName(o2.service)}`, [`Valor: R$ ${(o2.amount_cents / 100).toFixed(2).replace('.', ',')}`, `Cliente: ${await who(env, o2.account_id)}`, 'Entregue pelo admin em Serviços.']); }
 }
