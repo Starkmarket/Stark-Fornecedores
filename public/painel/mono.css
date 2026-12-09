@@ -1814,3 +1814,17 @@ html:root .iv-st div{border:1px solid var(--line);background:var(--s1);padding:9
 .iv-cta svg{transition:transform .22s cubic-bezier(.22,1,.36,1)}.iv-cta:hover svg{transform:translateX(3px)}
 html:root .iv-ft{margin:12px 0 0;font-size:12px;line-height:1.5;text-align:center;color:var(--t2)}
 @media(max-width:480px){html:root .iv-md{padding:20px 16px 16px}html:root .iv-hd{gap:12px}html:root .iv-md h2{font-size:17px}}
+
+/* Ícones de apps: só o ícone, sem moldura branca */
+html:root .ip-lg[style*="background:#fff"],html:root .main .ip-lg[style*="background:#fff"],html:root .ip-pg .ip-lg[style*="background:#fff"]{background:transparent!important;border:0!important;border-radius:0}
+html:root .ip-lg[style*="background:#fff"] img{padding:0!important;width:100%;height:100%;object-fit:contain;border-radius:10px;image-rendering:auto}
+html:root .ip-pg .ip-lg{border:0!important;border-radius:10px;overflow:hidden}
+html:root .ip-pg .ip-lg:not([style*="background:#fff"]) img{padding:22%}
+
+/* Rastreamento: sem cartões de resumo, estado vazio no padrão Checkout */
+#sm{display:none!important}
+.rt-em{display:flex;flex-direction:column;align-items:center;text-align:center;padding:56px 20px;border:1px solid var(--line);border-radius:12px;background:var(--s1);animation:ckin .42s cubic-bezier(.22,1,.36,1) both}
+.rt-em span{display:grid;place-items:center;width:48px;height:48px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--text)}
+.rt-em b{margin-top:14px;font-size:15px;font-weight:600}
+.rt-em p{margin:4px 0 0;max-width:320px;font-size:13.5px;line-height:1.5;color:var(--t2)}
+#cnt,.pf-bar #cnt,.ip-tabs #cnt{white-space:nowrap}
