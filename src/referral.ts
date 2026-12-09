@@ -26,13 +26,31 @@ export async function codeFor(env: Env, acct: string): Promise<{ code: string; p
   throw new Error('código de indicação indisponível');
 }
 
+async function ipHash(req: Request): Promise<string | null> {
+  const ip = req.headers.get('cf-connecting-ip');
+  if (!ip) return null;
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`stark-ref:${ip}`));
+  return Array.from(new Uint8Array(d), (x) => x.toString(16).padStart(2, '0')).join('').slice(0, 32);
+}
+
+/** Guarda o IP (só o hash) em que a conta apareceu. Nunca lança erro. */
+export async function rememberIp(env: Env, req: Request, acct: string): Promise<void> {
+  try {
+    const h = await ipHash(req);
+    if (h) await env.DB.prepare('INSERT OR IGNORE INTO account_ips(account_id,ip_hash,seen_at) VALUES (?,?,?)').bind(acct, h, Date.now()).run();
+  } catch { /* tabela ainda não migrada */ }
+}
+
 /** Liga a conta nova a quem indicou (cookie sd_ref). Nunca lança erro. */
 export async function attachReferral(env: Env, req: Request, newId: string): Promise<void> {
   try {
     const m = /(?:^|;\s*)sd_ref=([A-Za-z0-9]{6,12})/.exec(req.headers.get('cookie') ?? '');
     if (!m) return;
     const owner = await env.DB.prepare('SELECT account_id id FROM referral_codes WHERE code=?').bind(m[1].toUpperCase()).first<{ id: string }>();
+    await rememberIp(env, req, newId);
     if (!owner || owner.id === newId) return;
+    const h = await ipHash(req);
+    if (h && (await env.DB.prepare('SELECT 1 FROM account_ips WHERE account_id=? AND ip_hash=?').bind(owner.id, h).first())) return; // mesmo IP: não conta
     await env.DB.prepare('INSERT OR IGNORE INTO referrals(referred_id,referrer_id,created_at) VALUES (?,?,?)').bind(newId, owner.id, Date.now()).run();
   } catch { /* tabelas ainda não migradas */ }
 }
@@ -53,6 +71,7 @@ export async function creditCommission(env: Env, referredId: string, planId: str
 export async function referralApi(req: Request, env: Env, acct: string, p: string): Promise<Response | null> {
   if (p === '/api/referral' && req.method === 'GET') {
     try {
+      await rememberIp(env, req, acct);
       const { code, pix_key } = await codeFor(env, acct);
       const q = async (sql: string, ...a: unknown[]) => (await env.DB.prepare(sql).bind(...a).first<{ n: number }>())?.n ?? 0;
       const signups = await q('SELECT COUNT(*) n FROM referrals WHERE referrer_id=?', acct);
