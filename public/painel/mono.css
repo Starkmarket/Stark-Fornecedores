@@ -2016,3 +2016,10 @@ html:root .sv-cd .sv-sc.vd{height:176px;padding:0;gap:0;display:block;background
 @media(prefers-reduced-motion:reduce){.vd-pl b,.vd-tm::after,.vd-s1,.vd-s2,.vd-bt,.vd-b1,.vd-b2,.vd-rw,.vd-pc,.vd-tt,.vd-cr,.vd-wv i,.vd-ty{animation:none!important}.vd-rw,.vd-pc,.vd-tt,.vd-s2,.vd-b2{opacity:1}.vd-s1,.vd-b1,.vd-cr{display:none}.vd-ty{width:100%}}
 html:root .sv-cd .sv-sc.vd{height:156px}
 .vd-tm{bottom:auto;top:30px}
+
+/* Estado bloqueado na prévia */
+.pv-lk{display:flex;flex-direction:column;align-items:center;text-align:center;padding:56px 20px;border:1px solid var(--line);border-radius:12px;background:var(--s1);animation:ckin .42s cubic-bezier(.22,1,.36,1) both}
+.pv-li{display:grid;place-items:center;width:48px;height:48px;border-radius:10px;border:1px solid var(--line);background:var(--soft)}
+.pv-lk b{margin-top:14px;font-size:15px;font-weight:600}
+.pv-lk p{margin:4px 0 18px;max-width:360px;font-size:13.5px;line-height:1.5;color:var(--t2)}
+.pv-lk .btn{height:40px;padding:0 18px;border-radius:10px}

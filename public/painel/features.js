@@ -61,6 +61,7 @@ window.starkFeatures = function (app) {
     }
     async function run(q) {
       q = String(q || '').trim(); if (q.length < 2) return;
+      if (document.body.classList.contains('pv')) { form.elements.q.value = q; results.innerHTML = '<div class="pv-lk"><span class="pv-li"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11V8a5 5 0 0110 0v3M6 11h12v9H6z"/></svg></span><b>Pesquisa indisponível</b><p>A pesquisa de produtos é liberada quando o seu plano estiver ativo. Escolha um plano para buscar os mais vendidos e montar seus produtos.</p><a class="btn" href="#planos">Escolher plano</a></div>'; return; }
       form.elements.q.value = q; supF = ''; skeleton();
       var key = 'pm:' + q.toLowerCase();
       try { var c = sessionStorage.getItem(key); if (c) { var o = JSON.parse(c); if (Date.now() - o.t < 6e5) { data = o.d; draw(); return; } } } catch (e) {}
