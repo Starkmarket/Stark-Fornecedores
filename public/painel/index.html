@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="/painel/operations.css">
 <link rel="stylesheet" href="/painel/theme.css">
 <link rel="stylesheet" href="/stripe-ui.css?v=1">
-<link rel="stylesheet" href="/painel/mono.css?v=107">
+<link rel="stylesheet" href="/painel/mono.css?v=110">
 <link rel="stylesheet" href="/painel/dark.css?v=62">
 <style>
 body{font-family:"Inter Tight",Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -457,11 +457,11 @@ window.starkRef=function(){
 
  /* ---------- Oferta de serviços (janela única, só com plano ativo, depois do tutorial) ---------- */
  var SVD=[
-  {id:'setup',n:'Configuração completa',p:9790,t:'A Stark deixa a loja pronta para vender',i:'M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z',
+  {id:'setup',n:'Configuração completa',p:9790,b:'Mais pedido',L:['Conectamos o Mercado Livre e os apps que você usa','Cadastramos seus primeiros produtos com preço e margem','Você só confere e começa a vender'],t:'A Stark deixa a loja pronta para vender',i:'M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z',
    sc:'<div class="sv-sc"><div class="sv-ln" style="--d:0"><i></i><span>Mercado Livre conectado</span></div><div class="sv-ln" style="--d:1"><i></i><span>12 produtos cadastrados</span></div><div class="sv-ln" style="--d:2"><i></i><span>Preço e margem definidos</span></div><div class="sv-pb"><b></b></div></div>'},
-  {id:'winners',n:'Lista de produtos vencedores',p:11990,t:'Produtos em alta com fornecedor já escolhido',i:'M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3',
+  {id:'winners',n:'Lista de produtos vencedores',p:11990,L:['Curadoria feita para o seu nicho','Fornecedor, custo e margem de cada produto','Entregue em até 2 dias úteis'],t:'Produtos em alta com fornecedor já escolhido',i:'M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3',
    sc:'<div class="sv-sc"><div class="sv-pr" style="--d:0"><u></u><span>Garrafa térmica</span><em>Margem 48%</em></div><div class="sv-pr" style="--d:1"><u></u><span>Fone bluetooth</span><em>Margem 41%</em></div><div class="sv-pr" style="--d:2"><u></u><span>Organizador</span><em>Margem 55%</em></div></div>'},
-  {id:'consult',n:'Consultoria de 30 minutos',p:29790,t:'Conversa individual com quem entende da operação',i:'M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z',
+  {id:'consult',n:'Consultoria de 30 minutos',p:29790,L:['Vídeo ou WhatsApp, no horário combinado','Revisão da sua loja, preços e anúncios','Plano de ação para as próximas vendas'],t:'Conversa individual com quem entende da operação',i:'M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z',
    sc:'<div class="sv-sc sv-ch"><div class="sv-bb a" style="--d:0">Meus anúncios não vendem. O que mudo?</div><div class="sv-bb b" style="--d:1.2">Vamos rever preço, título e fotos juntos.</div><div class="sv-bb b" style="--d:2.4">Plano de ação pronto em 30 min.</div></div>'}
  ];
  function svIc(d,z){return '<svg viewBox="0 0 24 24" width="'+(z||20)+'" height="'+(z||20)+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'}
@@ -483,9 +483,10 @@ window.starkRef=function(){
    document.addEventListener('keydown',e2);o.onclick=function(e){if(e.target===o)close()};o.querySelector('.iv-x').onclick=close;
    function total(){return SVD.reduce(function(t,x){return t+(sel[x.id]?x.p:0)},0)}
    function pick(){
-    box.innerHTML='<div class="sv-top iv-r" style="--i:0"><span class="sv-ok">Plano ativo</span><h2>Comece vendendo mais rápido</h2><p>A Stark faz com você. Escolha um, dois ou os três. Pagamento único por Pix, sem mensalidade.</p></div><div class="sv-cs">'+SVD.map(function(x,i){return '<label class="sv-cd iv-r'+(sel[x.id]?' on':'')+'" style="--i:'+(i+1)+'"><input type="checkbox" data-id="'+x.id+'"'+(sel[x.id]?' checked':'')+'>'+x.sc+'<div class="sv-ch2"><span class="sv-ib">'+svIc(x.i)+'</span><div class="sv-tx"><b>'+x.n+'</b><small>'+x.t+'</small></div><div class="sv-pc"><b>'+brl(x.p/100)+'</b><i class="sv-bx"></i></div></div></label>'}).join('')+'</div><div class="sv-ft iv-r" style="--i:4"><div class="sv-sm"><span id="svn"></span><b id="svt"></b></div><button type="button" class="iv-cta sv-go" id="svg"></button><button type="button" class="sv-no" id="svx">Agora não</button><p class="iv-ft">Libera na hora depois do Pix. A equipe entra em contato pelo WhatsApp ou e-mail que você informar.</p></div>';
-    function upd(){var n=SVD.filter(function(x){return sel[x.id]}).length,t=total();box.querySelector('#svn').textContent=n?(n===1?'1 serviço':n+' serviços'):'Nenhum serviço escolhido';box.querySelector('#svt').textContent=n?brl(t/100):'—';var g=box.querySelector('#svg');g.disabled=!n;g.innerHTML=n?'Pagar '+brl(t/100)+' com Pix':'Escolha um serviço';box.querySelectorAll('.sv-cd').forEach(function(c){c.classList.toggle('on',!!sel[c.querySelector('input').dataset.id])})}
-    box.querySelectorAll('.sv-cd input').forEach(function(i){i.onchange=function(){sel[i.dataset.id]=i.checked?1:0;upd()}});
+    var CK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    box.innerHTML='<div class="sv-top iv-r" style="--i:0"><span class="sv-ok">Plano ativo</span><h2>Comece vendendo mais rápido</h2><p>A Stark faz com você. Escolha um, dois ou os três. Pagamento único por Pix, sem mensalidade.</p></div><div class="sv-cs">'+SVD.map(function(x,i){return '<article class="sv-cd iv-r'+(sel[x.id]?' on':'')+'" data-id="'+x.id+'" style="--i:'+(i+1)+'"><div class="sv-h"><h3>'+x.n+'</h3>'+(x.b?'<span class="sv-bd">'+x.b+'</span>':'')+'</div><p class="sv-fr">'+x.t+'</p>'+x.sc+'<div class="sv-pr2"><b>'+brl(x.p/100)+'</b><span>pagamento único</span></div><button type="button" class="btn sv-pk" data-id="'+x.id+'"></button><div class="sv-ih">Inclui</div><ul>'+x.L.map(function(t){return '<li><span>'+CK+'</span>'+t+'</li>'}).join('')+'</ul></article>'}).join('')+'</div><div class="sv-ft iv-r" style="--i:4"><div class="sv-sm"><div><span id="svn"></span><b id="svt"></b></div><button type="button" class="iv-cta sv-go" id="svg"></button></div><div class="sv-fr2"><button type="button" class="sv-no" id="svx">Agora não</button><p class="iv-ft">Libera na hora depois do Pix. A equipe entra em contato pelo WhatsApp ou e-mail que você informar.</p></div></div>';
+    function upd(){var n=SVD.filter(function(x){return sel[x.id]}).length,t=total();box.querySelector('#svn').textContent=n?(n===1?'1 serviço':n+' serviços'):'Nenhum serviço escolhido';box.querySelector('#svt').textContent=n?brl(t/100):'—';var g=box.querySelector('#svg');g.disabled=!n;g.innerHTML=n?'Pagar '+brl(t/100)+' com Pix':'Escolha um serviço';box.querySelectorAll('.sv-cd').forEach(function(c){var on=!!sel[c.dataset.id];c.classList.toggle('on',on);var b=c.querySelector('.sv-pk');b.innerHTML=on?'Escolhido':'Escolher';b.classList.toggle('btn--ghost',!on)})}
+    box.querySelectorAll('.sv-pk').forEach(function(b){b.onclick=function(){sel[b.dataset.id]=sel[b.dataset.id]?0:1;upd()}});
     box.querySelector('#svx').onclick=close;
     box.querySelector('#svg').onclick=function(){var g=this;if(g.disabled)return;g.disabled=true;g.textContent='Gerando Pix...';api('/api/services/buy',{services:SVD.filter(function(x){return sel[x.id]}).map(function(x){return x.id})}).then(pay).catch(function(e){g.disabled=false;upd();toast(e.message)})};
     upd()}
