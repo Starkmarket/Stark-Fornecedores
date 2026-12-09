@@ -1845,3 +1845,41 @@ html:root .main .mp-top>div:first-child{flex:0 1 auto}
 @media(max-width:560px){.lm{flex-direction:column;align-items:stretch;gap:12px}.lm-a{justify-content:center;text-align:center}}
 .ws-fu{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 8px 10px;padding:10px 12px;border:1px solid var(--line2,var(--line));border-radius:10px;text-decoration:none;color:var(--text);transition:border-color .18s,background-color .18s}
 .ws-fu:hover{border-color:#2F6FED;background:var(--soft)}.ws-fu b{flex:none;font-size:12.5px;color:#2F6FED}
+
+/* ===== Serviços ===== */
+.sv-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.sv-c{display:flex;flex-direction:column;padding:20px;border:1px solid var(--line);border-radius:12px;background:var(--s1);animation:ckin .42s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0)*70ms);transition:border-color .18s,transform .18s cubic-bezier(.22,1,.36,1)}
+.sv-c:hover{border-color:var(--line2);transform:translateY(-2px)}
+.sv-i{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;background:#2F6FED;color:#fff}
+.sv-c h3{margin:16px 0 0;font-size:16px;font-weight:600}
+.sv-c>p{margin:4px 0 0;font-size:13.5px;line-height:1.5;color:var(--t2)}
+.sv-c ul{list-style:none;margin:16px 0 0;padding:16px 0 0;border-top:1px solid var(--line);display:grid;gap:10px;flex:1}
+.sv-c li{position:relative;padding-left:22px;font-size:13.5px;line-height:1.45}
+.sv-c li::before{content:"";position:absolute;left:2px;top:5px;width:10px;height:6px;border-left:2px solid #2F6FED;border-bottom:2px solid #2F6FED;transform:rotate(-45deg)}
+.sv-f{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px;flex-wrap:wrap}
+.sv-f b{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}.sv-f small{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--t2)}
+.sv-f .btn{height:40px;padding:0 18px;border-radius:10px}
+.sv-h2{margin:32px 0 12px;font-size:15px;font-weight:600}
+.sv-ls{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--s1)}
+.sv-r{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px}.sv-r+.sv-r{border-top:1px solid var(--line)}
+.sv-r>div:first-child{flex:1;min-width:180px}.sv-r b{display:block;font-size:14px;font-weight:600}.sv-r small{font-size:12.5px;color:var(--t2)}
+.sv-bf{display:flex;gap:8px;flex-basis:100%;flex-wrap:wrap}.sv-bf .f{flex:1;min-width:180px;height:40px;border-radius:10px}.sv-bf .btn{height:40px}
+html:root .sv-md{max-width:420px}
+.sv-hd{display:flex;align-items:center;gap:14px;padding-right:34px}
+html:root .sv-hd .iv-ic{flex:none;width:44px;height:44px;border-radius:10px;margin:0}
+.sv-hd h2{margin:0;font-size:18px;line-height:1.25}.sv-hd .iv-p{margin:4px 0 0;max-width:none;font-size:13px}
+.sv-tt{display:flex;justify-content:space-between;align-items:baseline;margin-top:18px;padding:12px 14px;border:1px solid var(--line);border-radius:10px}
+.sv-tt span{font-size:13px;color:var(--t2)}.sv-tt b{font-size:20px;font-variant-numeric:tabular-nums}
+.sv-st{margin:12px 0 0;padding-left:18px;text-align:left;font-size:12.5px;line-height:1.55;color:var(--t2);display:grid;gap:3px}
+.sv-w{display:flex;align-items:center;justify-content:center;gap:8px}
+.sv-dot{width:8px;height:8px;border-radius:50%;background:#2F6FED;animation:svp 1.4s ease-in-out infinite}
+@keyframes svp{50%{opacity:.35}}
+.sv-w.ok{color:var(--text);font-weight:600}.sv-w.ok .sv-dot{animation:none}
+.sv-of{margin-top:16px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.sv-of a{display:flex;align-items:center;gap:12px;padding:12px 14px;color:var(--text);text-decoration:none;transition:background-color .18s}
+.sv-of a+a{border-top:1px solid var(--line)}.sv-of a:hover{background:var(--soft)}
+.sv-of span{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--soft)}
+.sv-of div{flex:1;min-width:0}.sv-of b{display:block;font-size:13.5px;font-weight:600}.sv-of small{display:block;font-size:12.5px;color:var(--t2)}
+.sv-of em{flex:none;font-style:normal;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.sv-no{display:block;width:100%;margin-top:6px;height:40px;border:0;background:none;color:var(--t2);font:500 13.5px inherit;cursor:pointer;border-radius:10px}.sv-no:hover{background:var(--soft);color:var(--text)}
+@media(max-width:900px){.sv-g{grid-template-columns:1fr}}
