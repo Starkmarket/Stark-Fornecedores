@@ -348,24 +348,24 @@ const worker = {
           const b = (await req.json().catch(() => ({}))) as { name?: string };
           const name = String(b.name ?? '').trim().replace(/\s+/g, ' ');
           if (name.length < 2 || name.length > 80) return json({ error: 'Informe seu nome (2 a 80 caracteres)' }, 400);
-          await env.DB.prepare('UPDATE accounts SET name=? WHERE id=?').bind(name, acct).run();
+          await env.DB.prepare('UPDATE accounts SET name=? WHERE id=?').bind(name, await ownerOf(env, acct)).run();
           return json({ ok: true, name });
         }
         if (p === '/api/account/password' && req.method === 'POST') {
           const b = (await req.json().catch(() => ({}))) as { current?: string; next?: string };
           const next = String(b.next ?? '');
           if (next.length < 8 || next.length > 128) return json({ error: 'A nova senha precisa de 8 caracteres ou mais' }, 400);
-          const a = await env.DB.prepare('SELECT pass_salt,pass_hash FROM accounts WHERE id=?').bind(acct).first<{ pass_salt: string; pass_hash: string }>();
+          const a = await env.DB.prepare('SELECT pass_salt,pass_hash FROM accounts WHERE id=?').bind(await ownerOf(env, acct)).first<{ pass_salt: string; pass_hash: string }>();
           if (!a || !(await checkPassword(String(b.current ?? ''), a.pass_salt, a.pass_hash))) return json({ error: 'A senha atual está incorreta' }, 400);
           const { salt, hash } = await hashPassword(next);
-          await env.DB.prepare('UPDATE accounts SET pass_salt=?, pass_hash=? WHERE id=?').bind(salt, hash, acct).run();
+          await env.DB.prepare('UPDATE accounts SET pass_salt=?, pass_hash=? WHERE id=?').bind(salt, hash, await ownerOf(env, acct)).run();
           await notify(env, acct, 'password_changed', { ref: String(Date.now()) });
           return json({ ok: true });
         }
         if (p === '/api/account/prefs' && req.method === 'POST') {
           const b = (await req.json().catch(() => ({}))) as { mail_optout?: boolean };
           if (typeof b.mail_optout !== 'boolean') return json({ error: 'Dados inválidos' }, 400);
-          try { await env.DB.prepare('UPDATE accounts SET mail_optout=? WHERE id=?').bind(b.mail_optout ? 1 : 0, acct).run(); } catch { return json({ error: 'Preferência indisponível no momento' }, 503); }
+          try { await env.DB.prepare('UPDATE accounts SET mail_optout=? WHERE id=?').bind(b.mail_optout ? 1 : 0, await ownerOf(env, acct)).run(); } catch { return json({ error: 'Preferência indisponível no momento' }, 503); }
           return json({ ok: true });
         }
         if (p === '/api/ml/disconnect' && req.method === 'POST') {

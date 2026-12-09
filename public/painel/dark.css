@@ -646,7 +646,7 @@ html .bt-btn .bt-i2,html[data-th=dark] .bt-btn .bt-i2{stroke:#fff!important}
 
 /* Cards da lateral: Plano anual em cima do Indique e ganhe, empilhados e sempre visíveis */
 html .acs{height:auto!important;display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
-html .acs .acr2,html .acs .acr{position:relative!important;inset:auto!important;width:auto!important;height:58px!important;min-height:0!important;margin:0!important;transform:none!important;opacity:1!important;visibility:visible!important;display:flex!important;align-items:center;box-sizing:border-box;border-radius:14px!important;transition:border-color .2s,background .2s!important;animation:none!important}
+html .acs .acr2,html .acs .acr{position:relative!important;inset:auto!important;width:auto!important;height:58px!important;min-height:0!important;margin:0!important;transform:none!important;opacity:1!important;visibility:visible!important;display:flex!important;align-items:center;box-sizing:border-box;border-radius:10px!important;transition:border-color .2s,background .2s!important;animation:none!important}
 html .acs .acr2{order:0;gap:10px;padding:0 12px!important;background:#222221!important;border:1px solid #353533!important;text-decoration:none;color:#fff!important;z-index:auto!important}
 html .acs .acr{order:1}
 html .acs .acr2:hover{background:#2A2A28!important;border-color:#4A4A47!important}

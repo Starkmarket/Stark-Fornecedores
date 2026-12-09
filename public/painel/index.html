@@ -9,10 +9,10 @@
 <link rel="stylesheet" href="/painel/operations.css">
 <link rel="stylesheet" href="/painel/theme.css">
 <link rel="stylesheet" href="/stripe-ui.css?v=1">
-<link rel="stylesheet" href="/painel/mono.css?v=80">
+<link rel="stylesheet" href="/painel/mono.css?v=87">
 <link rel="stylesheet" href="/painel/dark.css?v=62">
 <style>
-body{font-family:Inter,"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif}
+body{font-family:"Inter Tight",Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
 .pv-bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;position:sticky;top:0;z-index:30;padding:12px max(16px,env(safe-area-inset-left)) 12px max(16px,env(safe-area-inset-left));color:#fff;font-size:14px;line-height:1.4}
 .pv-bar span{flex:1 1 220px;min-width:0}.pv-bar b{font-weight:600}
 .pv-bar a{padding:9px 18px;font-weight:600;text-decoration:none;white-space:nowrap}
@@ -47,6 +47,7 @@ html[data-th=dark] .rs-sum{background:#222221;border-color:#353533}html[data-th=
 <script src="/painel/bot.js?v=6" defer></script>
 <script src="/painel/lessons.js?v=4" defer></script>
 <script src="/painel/stores.js?v=6"></script>
+<script src="/painel/lang.js?v=2"></script>
 <script src="/painel/tour.js?v=7" defer></script>
 <script>
 (function(){
@@ -82,8 +83,9 @@ function _api(p,b,m){var o={};if(b!==undefined||m){o.method=m||'POST';o.headers=
  function navs(cur){
   var by={};AREAS.forEach(function(a){by[a[0]]=a});
   var acc=me&&me.account;
-  $('#side').innerHTML='<div class="sb-lg"><img src="/stark-logo.png" alt="Stark"><img class="sb-mk" src="/painel/stark-mark.png" alt="" width="28" height="28"><button id="sbt" type="button" class="sb-t2"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/></svg></button></div>'+(window.starkStores?window.starkStores.html(me):'')+'<nav class="sn" aria-label="Áreas">'+GROUPS.map(function(g){return '<div class="grp">'+(g[0]==='Operação'?'':'<span>'+g[0]+'</span>')+g[1].map(function(k){var a=by[k];return '<a href="#'+a[0]+'" class="'+(a[0]===cur?'on':'')+'">'+svg(a[2])+a[1]+'</a>'}).join('')+'</div>'}).join('')+appsGrp(cur)+'</nav>'+(acc?'<div class="acw"><div class="acs"><a class="acr2" href="#planos"><span class="acr2-i"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M9.5 15l2 2 3.5-3.5"/></svg></span><span class="acr-t"><b>Plano anual</b><small>Economize 50%</small></span></a><div class="acr" id="acr" role="button" tabindex="0"><span class="acr-t"><b>Indique e ganhe</b><small>Ganhe 50%</small></span><span class="acr-i">'+svg('gift')+'</span></div></div><div class="acb"><a class="acct" href="#conta"><i>'+esc(ini(acc.name||acc.email))+'</i><span><b>'+esc(acc.name||'Minha conta')+'</b><small>'+esc(acc.email||'')+'</small></span></a><a class="acg" href="#configuracoes" aria-label="Configurações" title="Configurações"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></a></div></div>':'');
+  $('#side').innerHTML='<div class="sb-lg"><img src="/stark-logo.png" alt="Stark"><img class="sb-mk" src="/painel/stark-mark.png" alt="" width="28" height="28"><button id="sbt" type="button" class="sb-t2"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/></svg></button></div>'+(window.starkStores?window.starkStores.html(me):'')+'<nav class="sn" aria-label="Áreas">'+GROUPS.map(function(g){return '<div class="grp">'+(g[0]==='Operação'?'':'<span>'+g[0]+'</span>')+g[1].map(function(k){var a=by[k];return '<a href="#'+a[0]+'" class="'+(a[0]===cur?'on':'')+'">'+svg(a[2])+a[1]+'</a>'}).join('')+'</div>'}).join('')+appsGrp(cur)+'</nav>'+(acc?'<div class="acw"><a class="acset" href="#configuracoes"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg><span>Configurações</span></a><div class="acs"><a class="acr2" href="#planos"><span class="acr2-i"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M9.5 15l2 2 3.5-3.5"/></svg></span><span class="acr-t"><b>Plano anual</b><small>Economize 50%</small></span></a><div class="acr" id="acr" role="button" tabindex="0"><span class="acr-t"><b>Indique e ganhe</b><small>Compartilhe seu link da Stark</small></span><span class="acr-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.5 4.6 2.6 7.3 7.3 8.5-4.7 1.2-6.8 3.9-7.3 8.5-.5-4.6-2.6-7.3-7.3-8.5 4.7-1.2 6.8-3.9 7.3-8.5z" fill="currentColor"/></svg></span></div></div><div class="acb"><a class="acct" href="#conta"><i>'+esc(ini(acc.name||acc.email))+'</i><span><b>'+esc(acc.name||'Minha conta')+'</b><small>'+esc(acc.email||'')+'</small></span></a>'+(window.starkLang?window.starkLang.html():'')+'</div></div>':'');
   if(window.starkStores)window.starkStores.bind(me);
+  if(window.starkLang)window.starkLang.bind();
   var acw=document.querySelector('.acw');
   if(acw&&window.starkTheme){
    var ic=function(d){return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>'};
@@ -202,6 +204,7 @@ function _api(p,b,m){var o={};if(b!==undefined||m){o.method=m||'POST';o.headers=
     (conn?'':'<div class="sd-box sd-conn"><div><b>Conecte seu Mercado Livre</b><p>É por ele que a Stark lê suas vendas e publica seus anúncios. Enquanto isso, os números abaixo ficam zerados.</p></div><a class="btn btn-ml" href="/api/ml/auth">Conectar Mercado Livre</a></div>')+
     '<div class="sd-kp">'+kpi('Volume bruto',brl(tot),pv.length||ptot?dl(tot,ptot):undefined)+kpi('Pedidos pagos',String(cur.length),dl(cur.length,pv.length))+kpi('Ticket médio',brl(avg),pv.length?dl(Math.round(avg),Math.round(pavg)):undefined)+kpi('Lucro bruto estimado',brl(pr),ppr?dl(pr,ppr):undefined)+'</div>'+
     '<div class="sd-row"><section class="sd-box"><div class="sd-sh"><div><h2>Volume de vendas</h2><p>'+r.l+'</p></div><div class="sd-lg"><span><i></i>Período</span><span><i class="d"></i>Anterior</span></div></div>'+chart(s,ps)+'</section>'+
+    '<aside class="sd-box sd-op"><h2>Sua operação</h2><p>Vendas pagas</p><strong>'+brl(tot)+'</strong><a href="#pedidos">Ver pedidos →</a><hr><h3>Comece a vender</h3><a href="#fornecedores">Buscar produtos em alta →</a><a href="#produtos">Gerenciar produtos →</a><a href="'+(conn?'#integracoes':'/api/ml/auth')+'">'+(conn?'Conectar aplicativos':'Conectar Mercado Livre')+' →</a></aside>'+
     '</div>'+
     '<div class="sd-row2"><section class="sd-box"><h2>Andamento dos pedidos</h2><p class="sd-sub">Últimos 30 dias</p><ul class="sd-bars">'+L.map(function(l,i){return '<li><div><span>'+l+'</span><b>'+st[i]+(orders.length?' · '+Math.round(st[i]/n0*1000)/10+'%':'')+'</b></div><i><u style="width:'+Math.round(st[i]/n0*100)+'%"></u></i></li>'}).join('')+'</ul></section>'+
     '<section class="sd-box"><h2>Para acompanhar</h2><ul class="sd-list">'+[['Pedidos para encaminhar',toFwd,'#pedidos'],['Perguntas sem resposta',qs.length,'#atendimento'],['Produtos importados',cat.length,'#produtos'],['Produtos publicados',pub,'#produtos']].map(function(c){return '<li><a href="'+c[2]+'"><span>'+c[0]+'</span><b>'+c[1]+'</b></a></li>'}).join('')+'</ul></section></div>'+
@@ -385,11 +388,12 @@ function _api(p,b,m){var o={};if(b!==undefined||m){o.method=m||'POST';o.headers=
 
  /* ---------- Conta ---------- */
  VIEWS.configuracoes=function(m){
+  IC.globe=IC.globe||'M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9S14.5 18.5 12 21c-2.5-2.5-3.5-5.5-3.5-9S9.5 5.5 12 3z';IC.store=IC.store||'M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16M10 20v-6h4v6';IC.sun=IC.sun||'M12 16a4 4 0 100-8 4 4 0 000 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4';IC.card=IC.card||'M3 6h18v12H3zM3 10h18M6.5 15h3';IC.help=IC.help||'M12 21a9 9 0 100-18 9 9 0 000 18zM9.5 9.5a2.5 2.5 0 114 2c-1 .7-1.5 1.2-1.5 2.5M12 17h.01';IC.play=IC.play||'M12 21a9 9 0 100-18 9 9 0 000 18zM10 8.5l5.5 3.5-5.5 3.5z';
   var CARDS=[
-   ['Pessoal',[['Perfil','Seu nome, e-mail e dados da conta.','#conta','user','nome'],['Acesso e senha','Altere a senha e encerre o acesso neste aparelho.','#conta','lock','pw'],['Preferências de comunicação','Escolha quais e-mails de operação receber.','#conta','mail','']]],
-   ['Operação',[['Integrações','Mercado Livre e outras plataformas de venda.','#integracoes','plug'],['Meus fornecedores','Fornecedores verificados e os seus cadastros.','#meus','users'],['Preços e estoque','Monitor de custo e sincronização de estoque.','#monitor','chart'],['Atendimento','Perguntas, avaliações e resposta automática.','#atendimento','chat']]],
-   ['Plano',[['Indique e ganhe','Receba 50% de comissão por cada assinante que entrar pelo seu link.','#indique','gift'],['Planos','Compare os planos e escolha o ideal para a sua loja.','#planos','star'],['Assinatura e cobrança','Plano atual, renovação e cancelamento.','#conta','chart','']]],
-   ['Ajuda',[['Suporte pelo WhatsApp','Fale com a Stark para tirar dúvidas ou configurar a operação.','https://wa.me/5511918270427?text=Ol%C3%A1!%20Preciso%20de%20ajuda%20com%20a%20Stark.','chat','']]]
+   ['Pessoal',[['Perfil','Seu nome, e-mail e dados da conta.','#conta','user','nome'],['Acesso e senha','Senha, login com Google e encerrar a sessão neste aparelho.','#conta','lock','pw'],['Preferências de comunicação','Escolha quais e-mails de operação receber.','#conta','mail','nt'],['Aparência','Tema claro, escuro ou automático, do jeito que você prefere.','#configuracoes-aparencia','sun']]],
+   ['Loja',[['Minha loja','Nome da loja e as lojas da sua conta. Crie e troque quando quiser.','#configuracoes-loja','store'],['Idioma e moeda','Idioma do painel, moeda e fuso horário.','#configuracoes-idioma','globe'],['Canais de venda','Mercado Livre e Shopee: conectar, reconectar ou desconectar.','#conta','plug','ml'],['Integrações','Shopify, Nuvemshop, Amazon, marketing e atendimento.','#integracoes','plug'],['Meus fornecedores','Fornecedores verificados e os seus cadastros.','#meus','users'],['Preços e estoque','Monitor de custo e sincronização de estoque.','#monitor','chart'],['Atendimento','Perguntas, avaliações e resposta automática.','#atendimento','chat']]],
+   ['Plano',[['Plano e cobrança','Plano atual, renovação, forma de pagamento e cancelamento.','#conta','card','pl'],['Planos','Compare os planos e escolha o ideal para a sua loja.','#planos','star'],['Indique e ganhe','Receba 50% de comissão por cada assinante que entrar pelo seu link.','#indique','gift']]],
+   ['Ajuda',[['Tutorial da plataforma','Reveja o passo a passo de cada área, em vídeo.','#tutorial','play'],['Suporte pelo WhatsApp','Fale com a Stark para tirar dúvidas ou configurar a operação.','https://wa.me/5511918270427?text=Ol%C3%A1!%20Preciso%20de%20ajuda%20com%20a%20Stark.','help']]]
   ];
   var ac=(me&&me.account)||{};
   m.innerHTML='<div class="cf-top"><div><h1 class="mp-h">Configurações</h1><p class="mp-sub">Sua conta, sua operação e suas integrações, tudo em um lugar.</p></div>'+(ac.email?'<a class="cf-me" href="#conta"><i>'+esc(ini(ac.name||ac.email))+'</i><span><b>'+esc(ac.name||'Minha conta')+'</b><small>'+esc(ac.email)+'</small></span></a>':'')+'</div>'
@@ -402,6 +406,45 @@ function _api(p,b,m){var o={};if(b!==undefined||m){o.method=m||'POST';o.headers=
   draw('');
   $('#cfq').oninput=function(){draw(this.value)};
   $('#cfg').onclick=function(e){var a=e.target.closest('[data-open]');if(a)window.__acOpen=a.dataset.open||''};
+ };
+
+
+ /* ---------- Configurações: páginas internas ---------- */
+ function cfBack(t,d){return '<a class="cf-back" href="#configuracoes"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Configurações</a><div class="cf-top"><div><h1 class="mp-h">'+t+'</h1><p class="mp-sub">'+d+'</p></div></div>'}
+ function cfRow(t,d,badge,act,form){return '<section class="ac-row"><div class="ac-r1"><div class="ac-t"><h2>'+t+(badge||'')+'</h2><p>'+d+'</p></div><div class="ac-a">'+(act||'')+'</div></div>'+(form||'')+'</section>'}
+ function cfGrp(t,d,rows){return '<section class="ac-sec"><div class="ac-sd"><h3>'+t+'</h3><p>'+d+'</p></div><div class="ac-card">'+rows+'</div></section>'}
+ VIEWS['configuracoes-aparencia']=function(m){
+  m.innerHTML=cfBack('Aparência','Escolha como o painel aparece para você neste aparelho.')+'<div id="cfap"></div>';
+  if(window.starkTheme)window.starkTheme.render($('#cfap'));
+ };
+ VIEWS['configuracoes-idioma']=function(m){
+  var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){}
+  var now=new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
+  m.innerHTML=cfBack('Idioma e moeda','Como a plataforma mostra textos, valores e datas.')
+   +cfGrp('Idioma','Idioma do painel e das mensagens da Stark.',
+     cfRow('Português (Brasil)','Idioma atual do painel, dos e-mails e das notificações.','<span class="badge ok">Em uso</span>','')
+    +cfRow('English','Tradução completa do painel.','<span class="badge">Em breve</span>','')
+    +cfRow('Español','Tradução completa do painel.','<span class="badge">Em breve</span>',''))
+   +cfGrp('Região','Formatos usados em valores, datas e horários.',
+     cfRow('Moeda','Real brasileiro (R$). Todos os valores do painel são calculados em reais.','<span class="badge ok">BRL</span>','')
+    +cfRow('Fuso horário',esc(tz||'America/Sao_Paulo')+' · agora são '+now+'.','','')
+    +cfRow('Formato de data','Dia/mês/ano (dd/mm/aaaa) e relógio de 24 horas.','',''));
+ };
+ VIEWS['configuracoes-loja']=function(m){
+  var ac=(me&&me.account)||{},st=ac.stores||[],max=ac.max_stores||5,cur=st.filter(function(x){return x.active})[0]||{name:ac.store_name||ac.name||'Minha loja'};
+  var rows=st.map(function(x){return cfRow(esc(x.name),x.main?'Loja principal da conta.':'Loja adicional. Produtos, pedidos e conexões próprios.',x.active?'<span class="badge ok">Ativa</span>':'',x.active?'':'<button class="btn btn--ghost btn--sm" type="button" data-sw="'+esc(x.id)+'">Usar esta loja</button>')}).join('');
+  m.innerHTML=cfBack('Minha loja','Nome, lojas da conta e como elas se relacionam com o seu plano.')
+   +cfGrp('Loja ativa','É a loja que você está vendo no painel agora.',
+     cfRow('Nome da loja',esc(cur.name),'','<button class="btn btn--ghost btn--sm" type="button" id="stn">Editar</button>','<div class="ac-f" id="stnf" hidden><form class="ac-form" id="stnfm"><label>Nome da loja<input name="name" maxlength="40" value="'+esc(cur.name)+'" required></label><div class="ac-fb"><button class="btn btn--sm">Salvar</button><button class="btn btn--ghost btn--sm" type="button" id="stnc">Cancelar</button></div></form></div>'))
+   +cfGrp('Suas lojas','Até '+max+' lojas na mesma conta. Cada loja tem o próprio Mercado Livre, catálogo e pedidos. O plano é um só, o da conta principal.',
+     rows
+    +(st.length<max?cfRow('Nova loja','Crie outra loja para separar canais, nichos ou clientes.','','<button class="btn btn--sm" type="button" id="stc">Criar loja</button>','<div class="ac-f" id="stcf" hidden><form class="ac-form" id="stcfm"><label>Nome da nova loja<input name="name" maxlength="40" placeholder="Ex.: Casa e Cozinha" required></label><div class="ac-fb"><button class="btn btn--sm">Criar</button><button class="btn btn--ghost btn--sm" type="button" id="stcc">Cancelar</button></div></form></div>'):cfRow('Limite atingido','Você já tem '+max+' lojas nesta conta.','<span class="badge warn">'+st.length+'/'+max+'</span>','')));
+  function post(u,b){return fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Não foi possível salvar');return j})})}
+  $('#stn').onclick=function(){var f=$('#stnf');f.hidden=!f.hidden;if(!f.hidden)f.querySelector('input').focus()};$('#stnc').onclick=function(){$('#stnf').hidden=true};
+  $('#stnfm').onsubmit=function(e){e.preventDefault();var b=e.target.querySelector('.btn');b.disabled=true;post('/api/stores/rename',{name:e.target.name.value}).then(function(){toast('Nome atualizado');setTimeout(function(){location.reload()},500)}).catch(function(x){toast(x.message);b.disabled=false})};
+  var sc=$('#stc');if(sc){sc.onclick=function(){var f=$('#stcf');f.hidden=!f.hidden;if(!f.hidden)f.querySelector('input').focus()};$('#stcc').onclick=function(){$('#stcf').hidden=true};
+   $('#stcfm').onsubmit=function(e){e.preventDefault();var b=e.target.querySelector('.btn');b.disabled=true;post('/api/stores',{name:e.target.name.value}).then(function(){toast('Loja criada');location.hash='#inicio';setTimeout(function(){location.reload()},400)}).catch(function(x){toast(x.message);b.disabled=false})}}
+  m.addEventListener('click',function(e){var b=e.target.closest('[data-sw]');if(!b)return;b.disabled=true;post('/api/stores/switch',{id:b.dataset.sw}).then(function(){location.hash='#inicio';location.reload()}).catch(function(x){toast(x.message);b.disabled=false})});
  };
 
  VIEWS.indique=function(m){
@@ -494,7 +537,7 @@ function _api(p,b,m){var o={};if(b!==undefined||m){o.method=m||'POST';o.headers=
    $('#swm').onclick=function(){var el=this,on=!el.classList.contains('on');api('/api/account/prefs',{mail_optout:!on}).then(function(){el.classList.toggle('on',on);el.setAttribute('aria-checked',on);toast(on?'E-mails de operação ligados':'E-mails de operação desligados')}).catch(function(x){toast(x.message)})};
    var md=$('#mld');if(md)md.onclick=function(){if(!confirm('Desconectar o Mercado Livre? A publicação, o estoque e o rastreamento ficam pausados até reconectar.'))return;md.disabled=true;api('/api/ml/disconnect',{}).then(function(){toast('Mercado Livre desconectado');VIEWS.conta(m)}).catch(function(x){toast(x.message);md.disabled=false})};
    $('#lo').onclick=function(){api('/api/logout',{}).then(function(){location.href='/'}).catch(function(){location.href='/'})}
-   if(window.__acOpen){var k=window.__acOpen;window.__acOpen='';var tb=m.querySelector('[data-tg="'+k+'"]');if(tb)setTimeout(function(){tb.click();tb.closest('.ac-row').scrollIntoView({behavior:'smooth',block:'center'})},60)}
+   if(window.__acOpen){var k=window.__acOpen;window.__acOpen='';var tb=m.querySelector('[data-tg="'+k+'"]');var rw=m.querySelector('#r-'+k);if(tb)setTimeout(function(){tb.click();tb.closest('.ac-row').scrollIntoView({behavior:'smooth',block:'center'})},60);else if(rw)setTimeout(function(){rw.scrollIntoView({behavior:'smooth',block:'center'});rw.classList.add('ac-hl');setTimeout(function(){rw.classList.remove('ac-hl')},1600)},80)}
   }).catch(function(){})
  };
 
