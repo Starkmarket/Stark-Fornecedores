@@ -722,3 +722,8 @@ html:root:root .acs:hover::before,html:root:root .acs:focus-within::before{point
 /* barra lateral fechada: engrenagem acima do perfil */
 html.sbc #side .acb{flex-direction:column-reverse;align-items:center;justify-content:flex-end;height:auto;gap:8px}
 html.sbc #side .acb a.acg{display:flex!important}
+
+/* item selecionado do menu lateral: branco sólido */
+html[data-th=dark]:root:root #side a.on,html[data-th=dark]:root:root .side a.on,html[data-th=dark]:root:root .side .sn a.on,html[data-th=dark]:root:root .side nav a.on,html[data-th=dark]:root:root #tabs a.on{background:#FFFFFF!important;color:#0A0A0A!important;border-color:#FFFFFF!important}
+html[data-th=dark]:root:root #side a.on svg,html[data-th=dark]:root:root #side a.on svg *,html[data-th=dark]:root:root .side a.on svg,html[data-th=dark]:root:root .side a.on svg *,html[data-th=dark]:root:root #tabs a.on svg,html[data-th=dark]:root:root #tabs a.on svg *{stroke:#0A0A0A!important;color:#0A0A0A!important}
+html[data-th=dark]:root:root #side a.on:hover{background:#FFFFFF!important;color:#0A0A0A!important}
