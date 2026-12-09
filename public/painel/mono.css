@@ -1708,3 +1708,14 @@ html:root .main>.sd-top{margin-bottom:0}
 html.sbc .side .acw{flex-direction:column;align-items:center;justify-content:flex-end;gap:6px}
 html.sbc .side .acset{width:40px;height:40px;margin:0}
 html.sbc .side .acb{width:auto;justify-content:center}
+
+/* Indique e ganhe: azul Stark e ícone de presente (sem verde) */
+html:root .iv-i,html:root .iv-ic{background:#2F6FED!important;color:#fff!important}
+html:root .iv-c:hover .iv-i{background:#2459C7!important}
+html:root .iv-c:hover .iv-i svg{transform:scale(1.08)}
+html:root .iv-u{background:var(--s1);border-color:var(--line2)}
+html:root .iv-u:hover{border-color:#2F6FED;background:var(--soft)}
+html:root .iv-ui{background:#2F6FED;color:#fff}
+html[data-th=dark]:root .iv-ui{background:#2F6FED}
+html:root .iv-ut b{color:var(--text)}html:root .iv-ut small{color:#2F6FED;font-weight:600}
+html[data-th=dark]:root .iv-ut small{color:#8FB0FF}
