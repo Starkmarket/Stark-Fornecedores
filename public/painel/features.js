@@ -34,8 +34,8 @@ window.starkFeatures = function (app) {
       '<div class="pf-g"><div class="pf-l">Sua margem de lucro <b id="mgv">30%</b></div><input id="mg" class="pf-rng" type="range" min="10" max="100" step="5" value="30" aria-label="Margem de lucro"></div>' +
       '<div class="pf-ft"><button type="button" class="pf-clr" id="fclr">Limpar filtros</button><button type="button" class="btn btn--sm" id="fok">Ver resultados</button></div></div></div></div></div>' +
       '<div id="results" class="pm-grid" aria-live="polite"></div>';
-    if (document.body.classList.contains('pv')) { m.innerHTML = '<div class="mp-top"><div><h1 class="mp-h">Produtos em alta</h1></div></div><div class="pv-lk"><span class="pv-li"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11V8a5 5 0 0110 0v3M6 11h12v9H6z"/></svg></span><b>Pesquisa indisponível</b><p>Ative seu plano para pesquisar e montar produtos.</p><a class="btn" href="#planos">Ativar plano</a></div>'; return; }
     var form = m.querySelector('form'), results = m.querySelector('#results'), sups = m.querySelector('#sups'), bar = m.querySelector('#bar');
+    if (document.body.classList.contains('pv')) { bar.hidden = false; m.querySelector('#cnt').textContent = ''; }
     var img = function (u) { return String(u || '').replace(/^http:/, 'https:').replace(/-I\.jpg$/, '-O.jpg'); };
     var pot = function (i, s) { var sold = i.sold_quantity || 0; return Math.round(Math.min(100, (Math.log10(sold + 1) / 4.2) * 70 + (s ? s.score : 0) * 0.3)); };
     var potLabel = function (v) { return v >= 75 ? 'Potencial muito alto' : v >= 55 ? 'Potencial alto' : v >= 35 ? 'Potencial médio' : 'Potencial baixo'; };
@@ -62,7 +62,7 @@ window.starkFeatures = function (app) {
     }
     async function run(q) {
       q = String(q || '').trim(); if (q.length < 2) return;
-      if (document.body.classList.contains('pv')) { form.elements.q.value = q; results.innerHTML = '<div class="pv-lk"><span class="pv-li"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11V8a5 5 0 0110 0v3M6 11h12v9H6z"/></svg></span><b>Pesquisa indisponível</b><p>A pesquisa de produtos é liberada quando o seu plano estiver ativo. Escolha um plano para buscar os mais vendidos e montar seus produtos.</p><a class="btn" href="#planos">Escolher plano</a></div>'; return; }
+      if (document.body.classList.contains('pv')) { form.elements.q.value = q; results.innerHTML = '<div class="pv-lk"><span class="pv-li"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11V8a5 5 0 0110 0v3M6 11h12v9H6z"/></svg></span><b>Pesquisa indisponível</b><p>Ative seu plano para pesquisar e montar produtos.</p><a class="btn" href="#planos">Ativar plano</a></div>'; return; }
       form.elements.q.value = q; supF = ''; skeleton();
       var key = 'pm:' + q.toLowerCase();
       try { var c = sessionStorage.getItem(key); if (c) { var o = JSON.parse(c); if (Date.now() - o.t < 6e5) { data = o.d; draw(); return; } } } catch (e) {}
