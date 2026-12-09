@@ -1698,3 +1698,13 @@ html:root .main .pf-seg button:hover{color:var(--text)}
 html:root .main .pf-seg button.on{background:none;color:var(--text);box-shadow:none}
 html:root .main .pf-seg button.on::after{content:"";position:absolute;left:8px;right:8px;bottom:-1px;height:2px;border-radius:2px;background:#2F6FED}
 html:root .main .rs-tools{align-items:center}
+
+/* respiros entre blocos que estavam colados */
+html:root .main .sd-conn{margin:20px 0 12px}
+html:root .main>*+.sd-box,html:root .main>*+.an-bar{margin-top:16px}
+html:root .main .an-bar{margin-bottom:12px}
+html:root .main>.sd-top{margin-bottom:0}
+/* barra recolhida: engrenagem em cima do botão do usuário */
+html.sbc .side .acw{flex-direction:column;align-items:center;justify-content:flex-end;gap:6px}
+html.sbc .side .acset{width:40px;height:40px;margin:0}
+html.sbc .side .acb{width:auto;justify-content:center}
