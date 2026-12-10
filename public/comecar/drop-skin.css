@@ -67,3 +67,8 @@ body.flowpage.planstep:not(.paystep) .fcard>.sub{margin-bottom:26px!important}
 body.flowpage:not(.paystep) .flowtop{position:fixed!important;top:0;left:50%;right:auto!important;transform:translateX(-50%);width:min(1180px,calc(100% - 24px));height:60px!important;z-index:70;border:1px solid var(--dl)!important;border-top:0!important;border-radius:0 0 22px 22px;background:linear-gradient(180deg,rgba(14,20,38,.92),rgba(7,9,16,.95))!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 14px 40px rgba(0,0,0,.45)!important}
 body.flowpage:not(.paystep) .flowtop>div{height:60px!important;padding:0 22px!important;max-width:none!important}
 body.flowpage:not(.paystep) .flowtop a,body.flowpage:not(.paystep) .flowtop button{color:#c3cbe0}
+body.flowpage:not(.paystep) .fcard h1{font-weight:500;letter-spacing:-.055em}
+body.flowpage:not(.paystep) .cta2 .btn,body.flowpage:not(.paystep) #nx,body.flowpage:not(.paystep) .pc2.hl .pc2-b,body.flowpage:not(.paystep) .pc2-b.pri{color:#04112e!important;font-weight:600;border-color:#b5d1ff;background:linear-gradient(180deg,#c4dcff 0%,#7fb0ff 40%,#3d86ff 100%)!important;box-shadow:0 10px 30px rgba(47,123,255,.4),inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 0 rgba(0,40,140,.25)!important}
+body.flowpage:not(.paystep) .cta2 .btn:hover:not(:disabled){background:linear-gradient(180deg,#d2e5ff 0%,#8dbaff 40%,#4a90ff 100%)!important}
+body.flowpage:not(.paystep) .cta2 .btn:disabled{background:linear-gradient(180deg,#c4dcff,#3d86ff)!important}
+body.flowpage:not(.paystep) .cy2 button.on{color:#04112e!important;background:linear-gradient(180deg,#c4dcff,#5b9bff)!important}
