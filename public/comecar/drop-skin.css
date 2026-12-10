@@ -76,3 +76,17 @@ body.flowpage:not(.paystep) .opt img.plg{flex:none;margin-left:auto;width:48px!i
 body.flowpage:not(.paystep) .opt img.plg[src*="shopee"]{background:#EE4D2D}
 body.flowpage:not(.paystep) .opt img.plg[src*="shopify"]{background:#7AB55C}
 body.flowpage:not(.paystep) .opt img.plg[src*="amazon"]{background:#232F3E}
+/* botoes em azul solido */
+body.flowpage:not(.paystep) .cta2 .btn,body.flowpage:not(.paystep) #nx,body.flowpage:not(.paystep) .pc2.hl .pc2-b,body.flowpage:not(.paystep) .pc2-b.pri{color:#fff!important;border-color:#2f7bff!important;background:#2f7bff!important;box-shadow:0 10px 26px rgba(47,123,255,.35)!important}
+body.flowpage:not(.paystep) .cta2 .btn:hover:not(:disabled),body.flowpage:not(.paystep) .pc2.hl .pc2-b:hover{background:#1f6bf0!important;border-color:#1f6bf0!important}
+body.flowpage:not(.paystep) .cta2 .btn:disabled{background:#2f7bff!important}
+body.flowpage:not(.paystep) .cy2 button.on{color:#fff!important;background:#2f7bff!important}
+/* campos escuros em todas as etapas */
+body.flowpage:not(.paystep) .fld input,body.flowpage:not(.paystep) .fld select,body.flowpage:not(.paystep) .fcard input:not([type=checkbox]):not([type=radio]),body.flowpage:not(.paystep) .fcard select{background:#0b1020!important;color:#fff!important;border:1px solid rgba(120,160,255,.34)!important;border-radius:12px!important}
+body.flowpage:not(.paystep) .fcard input::placeholder{color:#6b7794!important}
+body.flowpage:not(.paystep) .fcard input:-webkit-autofill{-webkit-text-fill-color:#fff;box-shadow:0 0 0 100px #0b1020 inset}
+body.flowpage:not(.paystep) .fcard .or,body.flowpage:not(.paystep) .fcard [class*="divider"],body.flowpage:not(.paystep) .fcard [class*="sep"]{color:#7f8aa5!important}
+body.flowpage:not(.paystep) .fcard hr{border-color:rgba(120,160,255,.2)!important}
+body.flowpage:not(.paystep) .account-divider{color:#7f8aa5!important}
+body.flowpage:not(.paystep) .account-divider:before,body.flowpage:not(.paystep) .account-divider:after,body.flowpage:not(.paystep) .account-divider i{background:rgba(120,160,255,.22)!important;border-color:rgba(120,160,255,.22)!important}
+body.flowpage:not(.paystep) .account-divider span{color:#7f8aa5!important;background:transparent!important}
