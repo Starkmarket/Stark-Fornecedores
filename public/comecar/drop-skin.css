@@ -63,3 +63,7 @@ body.flowpage:not(.paystep) .pc2 ul li span{color:#6ea3ff}
 @media(max-width:900px){body.flowpage:not(.paystep) .pc2{--ry:0deg!important}}
 body.flowpage.planstep:not(.paystep) .fcard>h1,body.flowpage.planstep:not(.paystep) .fcard>.sub{width:100%;max-width:none!important;margin-left:auto!important;margin-right:auto!important;text-align:center!important}
 body.flowpage.planstep:not(.paystep) .fcard>.sub{margin-bottom:26px!important}
+/* barra superior acompanha a rolagem */
+body.flowpage:not(.paystep) .flowtop{position:fixed!important;top:0;left:50%;right:auto!important;transform:translateX(-50%);width:min(1180px,calc(100% - 24px));height:60px!important;z-index:70;border:1px solid var(--dl)!important;border-top:0!important;border-radius:0 0 22px 22px;background:linear-gradient(180deg,rgba(14,20,38,.92),rgba(7,9,16,.95))!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 14px 40px rgba(0,0,0,.45)!important}
+body.flowpage:not(.paystep) .flowtop>div{height:60px!important;padding:0 22px!important;max-width:none!important}
+body.flowpage:not(.paystep) .flowtop a,body.flowpage:not(.paystep) .flowtop button{color:#c3cbe0}
