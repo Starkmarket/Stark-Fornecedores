@@ -16,7 +16,7 @@ body.flowpage:not(.paystep) .tile.on,body.flowpage:not(.paystep) .opt.on{border-
 body.flowpage:not(.paystep) .opt small{color:#98a2b8}
 body.flowpage:not(.paystep) .opt .rd{background:transparent;border-color:#5a6685}
 body.flowpage:not(.paystep) .opt.on .rd{border:5px solid #5b9bff}
-body.flowpage:not(.paystep) .opt img{filter:brightness(0) invert(1);opacity:.9}
+
 body.flowpage:not(.paystep) .info,body.flowpage:not(.paystep) .fs,body.flowpage:not(.paystep) .google-confirmed{background:linear-gradient(170deg,#0f1628,#06070d);border:1px solid var(--dl);color:#cdd5e8;border-radius:16px}
 body.flowpage:not(.paystep) .info p,body.flowpage:not(.paystep) .info li,body.flowpage:not(.paystep) .fs span{color:#aab4cc}
 body.flowpage:not(.paystep) .info i,body.flowpage:not(.paystep) .fs b{background:linear-gradient(180deg,#5b9bff,#1450e6);color:#fff}
@@ -72,3 +72,7 @@ body.flowpage:not(.paystep) .cta2 .btn,body.flowpage:not(.paystep) #nx,body.flow
 body.flowpage:not(.paystep) .cta2 .btn:hover:not(:disabled){background:linear-gradient(180deg,#d2e5ff 0%,#8dbaff 40%,#4a90ff 100%)!important}
 body.flowpage:not(.paystep) .cta2 .btn:disabled{background:linear-gradient(180deg,#c4dcff,#3d86ff)!important}
 body.flowpage:not(.paystep) .cy2 button.on{color:#04112e!important;background:linear-gradient(180deg,#c4dcff,#5b9bff)!important}
+body.flowpage:not(.paystep) .opt img.plg{flex:none;margin-left:auto;width:48px!important;height:48px!important;max-width:none;padding:8px;object-fit:contain;border-radius:14px;filter:none!important;opacity:1!important;background:#fff;box-shadow:0 8px 18px rgba(0,0,0,.4)}
+body.flowpage:not(.paystep) .opt img.plg[src*="shopee"]{background:#EE4D2D}
+body.flowpage:not(.paystep) .opt img.plg[src*="shopify"]{background:#7AB55C}
+body.flowpage:not(.paystep) .opt img.plg[src*="amazon"]{background:#232F3E}
