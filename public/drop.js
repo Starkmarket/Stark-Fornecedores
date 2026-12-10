@@ -8,6 +8,15 @@
  /* reveal */
  var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12}):null;
  d.querySelectorAll('.rv').forEach(function(el){io?io.observe(el):el.classList.add('in')});
+ /* animações de rolagem */
+ var spg=d.getElementById('spg'),stc=d.getElementById('stkc'),hero=d.getElementById('inicio'),fin=d.querySelector('.fin'),tk=false;
+ function onS(){tk=false;var h=d.documentElement.scrollHeight-innerHeight;spg.style.transform='scaleX('+(h>0?Math.min(1,scrollY/h):0)+')';
+  var show=hero&&scrollY>hero.offsetHeight*.7&&fin&&fin.getBoundingClientRect().top>innerHeight*.6;stc.classList.toggle('on',!!show)}
+ window.addEventListener('scroll',function(){if(!tk){tk=true;requestAnimationFrame(onS)}},{passive:true});onS();
+ function stag(sel){d.querySelectorAll(sel).forEach(function(el,i){el.classList.add('rv');el.style.setProperty('--d',(i%4)*90+'ms');if(io)io.observe(el)})}
+ stag('.sc');stag('.fb-card');stag('.faq details');
+ var pl=d.getElementById('plans');
+ if(pl&&'MutationObserver' in window)new MutationObserver(function(){pl.querySelectorAll('.pl:not(.rv)').forEach(function(el,i){el.classList.add('rv');el.style.setProperty('--d',i*110+'ms');if(io)io.observe(el)})}).observe(pl,{childList:true});
  /* vsl */
  var v=d.getElementById('v'),vb=d.getElementById('vb'),h=d.querySelector('.hint');
  function hint(){if(h)h.textContent=v.muted?'Toque no vídeo para ouvir':'Toque no vídeo para silenciar'}
@@ -30,7 +39,7 @@
   var esc=function(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
   tr.innerHTML=list.map(function(x){var n=Math.max(1,Math.min(5,x.nota||5));
    return '<article class="fb-card"><span class="st" aria-label="Nota '+n+' de 5">'+'★'.repeat(n)+'</span><p>“'+esc(x.texto)+'”</p><footer>'+(x.foto?'<img class="av" src="'+esc(x.foto)+'" alt="Foto de '+esc(x.nome)+'" width="44" height="44" loading="lazy">':'<span class="av">'+esc((x.nome||'?').charAt(0))+'</span>')+'<div><b>'+esc(x.nome)+'</b><small>'+esc(x.info||'')+'</small></div></footer></article>'}).join('');
-  sec.hidden=false;
+  sec.hidden=false;stag('.fb-card');
   var cards=[].slice.call(tr.children),dots=d.getElementById('fbd'),cur=0,timer;
   dots.innerHTML=cards.map(function(){return '<i></i>'}).join('');
   function mark(){[].forEach.call(dots.children,function(x,n){x.classList.toggle('on',n===cur)})}

@@ -187,3 +187,26 @@ body.dp{margin:0;background:var(--bg);color:var(--tx);font-family:var(--ff);-web
 .faq details[open] summary i:after{transform:rotate(0)}
 .faq details[open] summary{color:#fff}
 .faq p{padding:0 28px 26px;color:#a9b3c9;font-size:15.5px;line-height:1.65;max-width:700px}
+/* animações de rolagem (apenas opacity/transform) */
+.js .rv{transition-delay:var(--d,0ms)}
+.js .hd h2,.js .fin-c h2{opacity:0;transform:translateY(22px) scale(.98);filter:blur(8px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1),filter .8s}
+.js .hd.in h2,.js .fin-c.in h2{opacity:1;transform:none;filter:none}
+.js .hd .pill,.js .hd p{opacity:0;transform:translateY(14px);transition:opacity .7s .12s,transform .7s .12s}
+.js .hd.in .pill,.js .hd.in p{opacity:1;transform:none}
+.js .hd.in p{transition-delay:.25s}
+.js .k3.rv{transform:translateY(46px) rotateY(var(--ry,0deg)) skewY(var(--sk,0deg))}
+.js .k3.rv.in{transform:rotateY(var(--ry,0deg)) skewY(var(--sk,0deg))}
+.js .k3.rv.in:hover{transform:rotateY(0) skewY(0) translateY(-10px)}
+.js .pl.rv{transform:translateY(46px) rotateY(var(--ry,0deg))}
+.js .pl.rv.in{transform:rotateY(var(--ry,0deg))}
+.js .pl.rv.in:hover{transform:rotateY(0) translateY(-10px)}
+.js .sc.rv:nth-child(odd){transform:translateX(-40px)}.js .sc.rv:nth-child(even){transform:translateX(40px)}.js .sc.rv.wide{transform:translateY(40px)}
+.js .sc.rv.in{transform:none}
+.js .sc.rv.in:hover{transform:translateY(-6px)}
+.js .fb-card.rv{transform:translateY(30px)}.js .fb-card.rv.in{transform:none}
+.js .faq details.rv{transform:translateY(18px)}.js .faq details.rv.in{transform:none}
+.spg{position:fixed;top:0;left:0;right:0;height:3px;z-index:60;background:linear-gradient(90deg,#2f7bff,#8fb8ff);transform-origin:0 50%;transform:scaleX(0);box-shadow:0 0 12px rgba(47,123,255,.8);pointer-events:none}
+.stk-cta{display:none}
+@media(max-width:700px){.stk-cta{display:inline-flex;position:fixed;left:16px;right:16px;bottom:max(14px,env(safe-area-inset-bottom));z-index:55;transform:translateY(140%);transition:transform .45s cubic-bezier(.2,.8,.2,1);box-shadow:0 14px 40px rgba(0,0,0,.6),0 10px 30px rgba(47,123,255,.45)}.stk-cta.on{transform:none}}
+.k3 .ic{animation-play-state:paused}.k3.in .ic{animation-play-state:running}
+@media(prefers-reduced-motion:reduce){.js .hd h2,.js .fin-c h2,.js .hd .pill,.js .hd p{opacity:1;transform:none;filter:none}.spg{display:none}}
