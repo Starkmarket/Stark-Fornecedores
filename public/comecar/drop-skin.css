@@ -1,0 +1,63 @@
+/* Visual azul e preto da landing (gradientes, botões 3D, Plus Jakarta Sans) para perguntas e planos */
+body.flowpage:not(.paystep){--dl:rgba(120,160,255,.16);--dl2:rgba(120,160,255,.34);background:#050507!important;color:#f3f6ff;font-family:'Plus Jakarta Sans','Inter',system-ui,sans-serif;position:relative}
+body.flowpage:not(.paystep):before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(60% 45% at 15% 10%,rgba(20,80,230,.45),transparent 70%),radial-gradient(55% 45% at 90% 70%,rgba(29,79,216,.32),transparent 70%),radial-gradient(40% 30% at 40% 105%,rgba(15,59,181,.35),transparent 70%),#050507;animation:dsf 16s ease-in-out infinite alternate}
+@keyframes dsf{to{filter:hue-rotate(8deg) brightness(1.18);transform:scale(1.05)}}
+body.flowpage:not(.paystep) .flowtop a#ja{color:#c3cbe0;opacity:1}
+body.flowpage:not(.paystep) .flowtop a#ja:hover{color:#fff}
+body.flowpage:not(.paystep) .flowtop img{filter:none}
+body.flowpage:not(.paystep) .prog{background:rgba(255,255,255,.08)}
+body.flowpage:not(.paystep) .prog i{background:linear-gradient(90deg,#2f7bff,#8fb8ff);box-shadow:0 0 14px rgba(47,123,255,.7)}
+body.flowpage:not(.paystep) .step{display:inline-block;padding:6px 14px;border:1px solid var(--dl2);border-radius:999px;background:rgba(20,30,60,.7);color:#dbe6ff;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+body.flowpage:not(.paystep) .fcard h1{color:#fff;font-weight:800;letter-spacing:-.045em;font-size:clamp(30px,4.4vw,42px);margin-top:10px}
+body.flowpage:not(.paystep) .fcard .sub{color:#98a2b8}
+body.flowpage:not(.paystep) .tile,body.flowpage:not(.paystep) .opt{background:linear-gradient(170deg,#0f1628,#06070d);border:1px solid var(--dl);border-radius:18px 18px 26px 18px;color:#f3f6ff;box-shadow:0 14px 34px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);font-family:inherit;font-weight:600}
+body.flowpage:not(.paystep) .tile:hover,body.flowpage:not(.paystep) .opt:hover{border-color:#6ea3ff;transform:translateY(-3px);box-shadow:0 20px 44px rgba(47,123,255,.28),inset 0 1px 0 rgba(255,255,255,.12)}
+body.flowpage:not(.paystep) .tile.on,body.flowpage:not(.paystep) .opt.on{border-color:#6ea3ff;background:radial-gradient(120% 90% at 100% 100%,rgba(47,123,255,.4),transparent 60%),linear-gradient(170deg,#12204a,#070a14);box-shadow:0 0 0 1px #6ea3ff,0 20px 44px rgba(47,123,255,.35)}
+body.flowpage:not(.paystep) .opt small{color:#98a2b8}
+body.flowpage:not(.paystep) .opt .rd{background:transparent;border-color:#5a6685}
+body.flowpage:not(.paystep) .opt.on .rd{border:5px solid #5b9bff}
+body.flowpage:not(.paystep) .opt img{filter:brightness(0) invert(1);opacity:.9}
+body.flowpage:not(.paystep) .info,body.flowpage:not(.paystep) .fs,body.flowpage:not(.paystep) .google-confirmed{background:linear-gradient(170deg,#0f1628,#06070d);border:1px solid var(--dl);color:#cdd5e8;border-radius:16px}
+body.flowpage:not(.paystep) .info p,body.flowpage:not(.paystep) .info li,body.flowpage:not(.paystep) .fs span{color:#aab4cc}
+body.flowpage:not(.paystep) .info i,body.flowpage:not(.paystep) .fs b{background:linear-gradient(180deg,#5b9bff,#1450e6);color:#fff}
+body.flowpage:not(.paystep) .fs strong{color:#fff}
+body.flowpage:not(.paystep) .fld label{color:#c3cbe0}
+body.flowpage:not(.paystep) .fld input,body.flowpage:not(.paystep) .fld select{height:48px;background:#0b1020;border:1px solid var(--dl2);border-radius:12px;color:#fff;font-family:inherit}
+body.flowpage:not(.paystep) .fld input:focus{border-color:#6ea3ff;box-shadow:0 0 0 3px rgba(47,123,255,.28)}
+body.flowpage:not(.paystep) .fld input::placeholder{color:#5f6a85}
+body.flowpage:not(.paystep) .fld input[readonly]{background:#0a0d18;color:#8a94ad}
+body.flowpage:not(.paystep) .google-button{background:rgba(255,255,255,.05)!important;color:#fff!important;border:1px solid var(--dl2)!important;border-radius:12px}
+body.flowpage:not(.paystep) .google-button:hover{background:rgba(255,255,255,.1)!important}
+body.flowpage:not(.paystep) .verify-ic{background:linear-gradient(180deg,#5b9bff,#1450e6)}
+body.flowpage:not(.paystep) .account-help,body.flowpage:not(.paystep) .verify-note,body.flowpage:not(.paystep) .onboarding-footnote{color:#7f8aa5}
+body.flowpage:not(.paystep) .err{color:#ff7a8c}
+/* botão principal */
+body.flowpage:not(.paystep) .cta2 .btn,body.flowpage:not(.paystep) #nx{height:52px;min-height:52px!important;border-radius:12px;border:1px solid #7fb0ff;background:linear-gradient(180deg,#5b9bff 0%,#2f7bff 45%,#1450e6 100%)!important;box-shadow:0 10px 30px rgba(47,123,255,.4),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(0,0,40,.25)!important;font-family:inherit;font-weight:700;color:#fff}
+body.flowpage:not(.paystep) .cta2 .btn:hover:not(:disabled){background:linear-gradient(180deg,#6ba5ff 0%,#3a85ff 45%,#1a5af0 100%)!important;transform:translateY(-2px)}
+body.flowpage:not(.paystep) .cta2 .btn:disabled{background:linear-gradient(180deg,#5b9bff,#1450e6)!important;opacity:.35!important}
+body.flowpage:not(.paystep) .cta2 .back{color:#98a2b8!important}
+body.flowpage:not(.paystep) .cta2 .back:hover{color:#fff!important}
+/* planos */
+body.flowpage.planstep:not(.paystep) .fcard h1{text-align:center}
+body.flowpage.planstep:not(.paystep) .fcard .sub,body.flowpage.planstep:not(.paystep) .fcard .step{text-align:center}
+body.flowpage.planstep:not(.paystep) .fcard>.step{display:table;margin-left:auto;margin-right:auto}
+body.flowpage:not(.paystep) .cy2{background:rgba(255,255,255,.05)!important;border:1px solid var(--dl2)!important;border-radius:14px!important;margin-left:auto;margin-right:auto}
+body.flowpage:not(.paystep) .cy2 button{color:#aab4cc!important;font-family:inherit;font-weight:700;border-radius:10px!important;background:none!important;box-shadow:none!important}
+body.flowpage:not(.paystep) .cy2 button.on{color:#fff!important;background:linear-gradient(180deg,#5b9bff,#1450e6)!important;box-shadow:0 8px 20px rgba(47,123,255,.4),inset 0 1px 0 rgba(255,255,255,.4)!important}
+body.flowpage:not(.paystep) .cy2 em{background:rgba(255,255,255,.18)!important;color:#fff!important}
+body.flowpage:not(.paystep) .plans2{perspective:1400px;gap:22px;padding-top:6px}
+body.flowpage:not(.paystep) .pc2{background:radial-gradient(120% 80% at 100% 100%,rgba(47,123,255,.3),transparent 55%),linear-gradient(170deg,#0d1220,#05060b);border:1px solid var(--dl2);border-radius:32px 32px 52px 32px;box-shadow:0 30px 70px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.1);transform:rotateY(var(--ry,0deg))}
+body.flowpage:not(.paystep) .pc2:nth-child(1){--ry:7deg}body.flowpage:not(.paystep) .pc2:nth-child(3){--ry:-7deg}
+body.flowpage:not(.paystep) .pc2:hover{transform:rotateY(0) translateY(-10px);border-color:#6ea3ff;box-shadow:0 40px 90px rgba(47,123,255,.3)}
+body.flowpage:not(.paystep) .pc2.hl{border-color:#6ea3ff;background:radial-gradient(120% 80% at 100% 100%,rgba(47,123,255,.5),transparent 55%),linear-gradient(170deg,#101a35,#06080f);box-shadow:0 36px 90px rgba(47,123,255,.32),inset 0 1px 0 rgba(255,255,255,.18)}
+body.flowpage:not(.paystep) .pc2-h h3{font-weight:800;letter-spacing:-.04em;font-size:24px}
+body.flowpage:not(.paystep) .pc2-bd{background:linear-gradient(180deg,#5b9bff,#1450e6);color:#fff;font-weight:800;text-transform:uppercase;letter-spacing:.04em;font-size:10.5px}
+body.flowpage:not(.paystep) .pc2-tag{color:#9fa9c0}
+body.flowpage:not(.paystep) .pc2-pr b{font-weight:800;letter-spacing:-.06em;font-size:42px}
+body.flowpage:not(.paystep) .pc2-pr span,body.flowpage:not(.paystep) .pc2-fee{color:#8d97b0}
+body.flowpage:not(.paystep) .pc2-b{height:48px;border-radius:12px;border:1px solid var(--dl2);background:rgba(255,255,255,.05);color:#fff;font-family:inherit;font-weight:700}
+body.flowpage:not(.paystep) .pc2-b:hover{background:rgba(255,255,255,.1)}
+body.flowpage:not(.paystep) .pc2-b.pri,body.flowpage:not(.paystep) .pc2.hl .pc2-b{border-color:#7fb0ff;background:linear-gradient(180deg,#5b9bff 0%,#2f7bff 45%,#1450e6 100%);box-shadow:0 10px 30px rgba(47,123,255,.4),inset 0 1px 0 rgba(255,255,255,.45)}
+body.flowpage:not(.paystep) .pc2 ul li{color:#cdd5e8}
+body.flowpage:not(.paystep) .pc2 ul li span{color:#6ea3ff}
+@media(max-width:900px){body.flowpage:not(.paystep) .pc2{--ry:0deg!important}}

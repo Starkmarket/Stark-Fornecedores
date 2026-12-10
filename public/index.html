@@ -3,240 +3,60 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Stark Drop</title>
 <meta name="description" content="Diga o nicho da sua loja. A Stark pesquisa os produtos que mais vendem, cria os anúncios e atende seus clientes no automático.">
-<script>document.documentElement.classList.add("js")</script><meta name="theme-color" content="#0A0A0A"><link rel="icon" href="/favicon.png">
+<script>document.documentElement.classList.add("js")</script><meta name="theme-color" content="#050507"><link rel="icon" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="/ref.js"></script><script src="/guard.js"></script><script src="/track.js?v=2"></script>
-<link rel="stylesheet" href="/styles.css">
-<link rel="stylesheet" href="/landing.css?v=20261208-mock">
-<link rel="stylesheet" href="/light.css?v=4">
-<link rel="stylesheet" href="/workflow.css?v=20261201-stark-blue">
-<link rel="stylesheet" href="/pricing.css?v=3">
-<link rel="stylesheet" href="/suppliers.css?v=1">
-<link rel="stylesheet" href="/stripe-ui.css?v=1"><link rel="stylesheet" href="/integr.css?v=1">
-</head><body>
-
-<section class="vsl" aria-label="Vídeo de apresentação">
- <div class="logo"><img src="/stark-logo.png" alt="Stark" width="70" height="20"></div>
- <div class="vauth" id="vauth" style="visibility:hidden"><a class="va-in" href="/entrar/">Entrar</a><a class="va-up" href="/comecar/">Cadastrar</a></div>
- <div class="vwrap">
-  <p class="vtag">Suas vendas no automático</p>
-  <h1 class="vh">Sua loja vendendo <em>todo dia.</em><br>Sem você procurar produto.</h1>
-  <div class="vbox"><video id="v" src="/vsl.mp4" poster="/vsl-poster.jpg" muted playsinline loop autoplay preload="auto"></video><div class="vbar" aria-hidden="true"><i id="vb"></i></div></div>
-  <p class="vsub">Diga só o <b>nicho</b>. A Stark acha o que mais vende, cria os anúncios e responde seus clientes. <b>Você só acompanha o dinheiro entrar.</b></p>
-  <a class="btn" id="buy" href="/comecar/">Começar a vender <span aria-hidden="true">→</span></a>
-  <span class="hint">Toque no vídeo para ouvir</span>
- </div>
-</section>
-<section class="chan" aria-label="Canais de venda"><div class="wrap">
- <p class="chan-t">Conecte seus canais de venda</p>
- <ul class="chan-l">
-  <li><img src="/integracoes-logos/mercadolivre.png" alt="Mercado Livre" height="34" loading="lazy"></li>
-  <li><img src="/integracoes-logos/shopee.png" alt="Shopee" height="34" loading="lazy"></li>
-  <li><img src="/integracoes-logos/shopify.png" alt="Shopify" height="34" loading="lazy"></li>
-  <li><img src="/integracoes-logos/nuvemshop.png" alt="Nuvemshop" height="34" loading="lazy"></li>
-  <li><img src="/integracoes-logos/amazon.png" alt="Amazon" height="34" loading="lazy"></li>
- </ul>
-</div></section>
-
-
-<main class="landing-content">
-<section class="sec lt" id="faz"><div class="wrap">
- <div class="lp-heading"><div><h2>Da escolha do produto<br><span>ao próximo pedido.</span></h2><p class="lp-intro">Uma rotina mais simples para vender: encontre fornecedores, importe anúncios, calcule sua margem e acompanhe o que acontece na sua loja.</p></div><a class="btn btn--ghost" href="#demo">Conhecer os recursos ↘</a></div>
- <div class="lp-features">
-  <article class="lp-feature featured"><div><span class="num">01 / SEU CATÁLOGO</span><h3>Importação em 1 clique.</h3><p>Traga as fotos originais, o título e a descrição do anúncio para o seu catálogo. Revise, ajuste o preço e publique quando estiver pronto.</p><a href="/comecar/">Encontrar meu nicho ↗</a></div><div class="lp-photo lp-mock" role="img" aria-label="Tela de importação de produtos da Stark"><b>Piloto automático</b><small>Diga o nicho. A Stark importa fotos, título, descrição e preço.</small><span class="mk-f">Casa e cozinha</span><span class="mk-r"><span class="mk-f">10</span><span class="mk-f">30</span></span><span class="mk-b">Buscar e importar</span></div></article>
-  <article class="lp-feature"><span class="num">02 / SUA MARGEM</span><h3>Calculadora mágica</h3><p>Considere o produto, o frete, as taxas e a margem desejada antes de definir seu preço.</p><a href="#demo">Experimentar agora ↗</a></article>
-  <article class="lp-feature"><span class="num">03 / CUSTOS SOB CONTROLE</span><h3>Monitor de preços</h3><p>Veja as mudanças de custo no fornecedor e a última consulta. Você decide quando ajustar o preço de venda.</p></article>
-  <article class="lp-feature"><span class="num">04 / CATÁLOGO ATUALIZADO</span><h3>Estoque automático</h3><p>Ative a sincronização por produto para atualizar seu anúncio com a disponibilidade informada pelo fornecedor.</p></article>
-  <article class="lp-feature"><span class="num">05 / CADA ENTREGA</span><h3>Rastreamento automático</h3><p>Acompanhe status, código e previsão de entrega do Mercado Livre, com atualização enquanto a tela está aberta.</p></article>
- </div>
-</div></section>
-<section class="sec" id="demo" aria-labelledby="workflow-title"><div class="wrap">
- <h2 id="workflow-title">Sua próxima venda<br><span>começa antes do anúncio.</span></h2>
- <p class="workflow-intro">A Stark encontra oportunidades, prepara seus produtos e conecta sua loja ao fornecedor. Todos os dias, sua operação avança.</p>
- <div class="workflow-grid">
-  <article class="workflow-card discovery">
-   <div class="workflow-copy"><span class="workflow-step">01 / ENCONTRE OPORTUNIDADES</span><h3>Os produtos certos.<br>Uma nova seleção, todo dia.</h3><p>Procura e analisa demanda, margem e concorrência para encontrar os produtos com maior potencial de venda.</p></div>
-   <div class="workflow-scene discovery-scene" aria-label="Exemplo de análise diária de produtos">
-    <div class="research-window">
-     <div class="window-heading"><span class="mini-brand">stark<span> / pesquisa</span></span><span class="live-label">Atualizado hoje</span></div>
-     <div class="research-title"><strong>Oportunidades para sua loja</strong><span>Seleção da loja · seleção diária</span></div>
-     <div class="research-columns"><span>Produto</span><span>Potencial</span></div>
-     <div class="research-product"><img src="/shots/products/headphones.jpg" alt="" width="36" height="36" loading="lazy"><div><strong>Headphone Bluetooth</strong><small>Margem estimada de 22%</small></div><span class="mini-spark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b>95<span>/100</span></b></div><div class="research-product"><img src="/shots/products/camera.jpg" alt="" width="36" height="36" loading="lazy"><div><strong>Câmera Mirrorless</strong><small>Margem estimada de 24%</small></div><span class="mini-spark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b>92<span>/100</span></b></div><div class="research-product"><img src="/shots/products/bottle.jpg" alt="" width="36" height="36" loading="lazy"><div><strong>Garrafa Térmica</strong><small>Margem estimada de 20%</small></div><span class="mini-spark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b>88<span>/100</span></b></div>
-     <div class="research-status"><span class="status-dot"></span>Análise de demanda e margem concluída</div>
-    </div>
-    <div class="insight-ticket"><span class="insight-icon" aria-hidden="true">↗</span><div><strong>Seu próximo produto está aqui.</strong><span>Oportunidades renovadas diariamente</span></div></div>
-   </div>
-  </article>
-  <article class="workflow-card publishing">
-   <div class="workflow-copy"><span class="workflow-step">02 / COLOQUE À VENDA</span><h3>Da oportunidade<br>à sua vitrine.</h3><p>Cria o produto, conecta ao fornecedor e publica na sua loja. Tudo pronto para receber pedidos.</p></div>
-   <div class="workflow-scene publishing-scene" aria-label="Exemplo de criação e publicação de anúncio">
-    <div class="listing-window"><div class="window-heading"><strong>Novo produto</strong><span class="published-label">Publicado</span></div><div class="listing-product"><img src="/shots/products/headphones.jpg" alt="Fone Bluetooth" width="64" height="64" loading="lazy"><strong>Headphone Bluetooth</strong><span>Sem fios. Para todos os dias.</span></div><div class="listing-price"><small>Preço de venda</small><strong>R$ 129,90</strong></div><ul class="publish-checks"><li><i aria-hidden="true">✓</i>Título, fotos e descrição</li><li><i aria-hidden="true">✓</i>Fornecedor conectado</li><li><i aria-hidden="true">✓</i>Anúncio no Mercado Livre</li></ul></div>
-    <div class="sale-ticket"><span class="sale-icon" aria-hidden="true">✓</span><div><strong>Pronto para começar a vender</strong><span>Seu produto já está no ar</span></div></div>
-   </div>
-  </article>
-  <article class="workflow-card service">
-   <div class="workflow-copy"><span class="workflow-step">03 / CUIDE DE CADA CLIENTE</span><h3>Mais respostas.<br>Menos tarefas.</h3><p>Prepara respostas para perguntas e avaliações. Você revisa e confirma, sem começar do zero.</p></div>
-   <div class="workflow-scene service-scene" aria-label="Exemplo de sugestões de resposta a perguntas e avaliações">
-    <div class="service-window"><div class="window-heading"><strong>Atendimento</strong><span class="service-count">2 conversas</span></div><div class="message"><span class="message-label">Pergunta do cliente</span><p>Tem na cor preta?</p></div><div class="message stark-reply"><span class="message-label">Sugestão da Stark</span><p>Sim! Selecione a cor preta nas opções do anúncio.</p><small>Pronta para sua revisão <span aria-hidden="true">✓</span></small></div><div class="review-message"><span class="review-stars" aria-label="5 estrelas">★★★★★</span><p>Chegou rápido, recomendo!</p></div><div class="message stark-reply review-reply"><span class="message-label">Sugestão da Stark</span><p>Obrigado pela compra! Que bom que você gostou.</p></div></div>
-   </div>
-  </article>
- </div>
- <p class="workflow-note">Demonstração ilustrativa. Produtos, preços, margens e pontuações são exemplos, não garantias de venda.</p>
+<link rel="stylesheet" href="/drop.css?v=20261210">
+</head><body class="dp">
+<div class="bgfx" aria-hidden="true"><i></i><i></i><i></i></div>
+<header class="tb" id="tb"><div class="tb-in">
+ <a href="#inicio" aria-label="Stark Drop"><img src="/stark-logo.png" alt="Stark" width="86" height="26"></a>
+ <nav aria-label="Seções"><a href="#beneficios">Benefícios</a><a href="#como">Como funciona</a><a href="#planos">Planos</a><a href="#feedbacks">Avaliações</a></nav>
+ <div class="tb-r"><span id="vauth"><a class="lg" href="/entrar/">Entrar</a></span><a class="bt sm" data-go href="/comecar/">Quero começar</a></div>
+</div></header>
+<main>
+<section class="hero" id="inicio"><div class="w">
+ <span class="pill"><b><img src="/mercado-livre-icon.png" alt=""><img src="/integracoes-logos/shopee-icon.png" alt="" style="background:#EE4D2D"></b>Fornecedores e produtos em um só lugar</span>
+ <h1>Sua loja vendendo <em>todo dia.</em><br>Sem você procurar produto.</h1>
+ <div class="vcard"><div class="vbox"><video id="v" src="/vsl.mp4" poster="/vsl-poster.jpg" muted playsinline loop autoplay preload="auto"></video><div class="vbar" aria-hidden="true"><i id="vb"></i></div></div></div> <span class="hint">Toque no vídeo para ouvir</span>
+ <p class="sub">Diga só o <b>nicho</b>. A Stark acha o que mais vende, cria os anúncios e responde seus clientes. <b>Você só acompanha o dinheiro entrar.</b></p>
+ <div class="cta"><a class="bt gh" href="https://instagram.com/starkdropi" target="_blank" rel="noopener">Entrar em contato</a><a class="bt" data-go href="/comecar/">Quero começar <span aria-hidden="true">→</span></a></div>
  </div></section>
-
-<section class="sec panel lt" id="operacao"><div class="wrap">
- <h2>Do anúncio ao pedido, <span>tudo em um painel.</span></h2>
- <div class="op">
-  <article class="oc"><header><span class="st">Preço e estoque do fornecedor</span></header><p class="cap">Acompanhe a variação de custo e a quantidade informada.</p>
-   <div class="ui">
-    <div class="mrow"><div><strong>Fone Bluetooth TWS</strong><small>há 2 min</small></div><div class="mm"><span>Custo <b>R$ 41,20</b></span><span>Estoque <b>48</b></span></div></div>
-    <div class="mrow"><div><strong>Garrafa Térmica 1L</strong><small>há 4 min</small></div><div class="mm"><span>Custo <b>R$ 28,50</b> <i class="up">+R$ 2,00</i></span><span>Estoque <b>120</b></span></div></div>
-    <div class="mrow"><div><strong>Mini Processador</strong><small>há 6 min</small></div><div class="mm"><span>Custo <b>R$ 63,00</b> <i class="dn">-R$ 1,50</i></span><span>Estoque <b>15</b></span></div></div>
-   </div></article>
-  <article class="oc"><header><span class="st">Sugestões de resposta</span></header><p class="cap">Revise o texto antes de responder seus clientes.</p>
-   <div class="ui">
-    <div class="bub q"><small>Pergunta do cliente</small>Tem na cor preta? Quanto tempo leva para chegar?</div>
-    <div class="bub a"><small>Sugestão da Stark</small>Olá! Temos na cor preta. O prazo de entrega aparece no anúncio, de acordo com o seu CEP.</div>
-    <div class="btns"><i>Editar</i><b>Enviar resposta</b></div>
-   </div></article>
-  <article class="oc"><header><span class="st">Pedidos e rastreamento</span></header><p class="cap">Veja o status de cada entrega do Mercado Livre.</p>
-   <div class="ui">
-    <div class="ord"><div><strong>Pedido #2041</strong><small>Fone TWS · R$ 129,90</small></div><span class="chip">A caminho</span></div>
-    <ol class="trk"><li class="d">Pago</li><li class="d">Enviado</li><li class="n">A caminho</li><li>Entregue</li></ol>
-    <div class="ord"><div><strong>Pedido #2038</strong><small>Garrafa 1L · R$ 89,90</small></div><span class="chip ok">Entregue</span></div>
-    <div class="ord"><div><strong>Pedido #2035</strong><small>Mini Processador · R$ 159,90</small></div><span class="chip ok">Entregue</span></div>
-   </div></article>
+<section class="plat" aria-label="Plataformas"><div class="w"><p>Plataformas de venda</p></div>
+ <div class="mq"><div class="mq-t"><div class="mq-i"><span><img src="/mercado-livre-icon.png" alt="" loading="lazy"></span><div>Mercado Livre<small>Conectado</small></div></div><div class="mq-i"><span style="background:#EE4D2D"><img src="/integracoes-logos/shopee-icon.png" alt="" loading="lazy"></span><div>Shopee<small>Em breve</small></div></div><div class="mq-i"><span style="background:#7AB55C"><img src="/integracoes-logos/shopify-icon.png" alt="" loading="lazy"></span><div>Shopify<small>Em breve</small></div></div><div class="mq-i"><span style="background:#0050C3"><img src="/integracoes-logos/nuvemshop-icon.png" alt="" loading="lazy"></span><div>Nuvemshop<small>Em breve</small></div></div><div class="mq-i"><span style="background:#232F3E"><img src="/integracoes-logos/amazon-icon.png" alt="" loading="lazy"></span><div>Amazon<small>Em breve</small></div></div><div class="mq-i"><span><img src="/mercado-livre-icon.png" alt="" loading="lazy"></span><div>Mercado Livre<small>Conectado</small></div></div><div class="mq-i"><span style="background:#EE4D2D"><img src="/integracoes-logos/shopee-icon.png" alt="" loading="lazy"></span><div>Shopee<small>Em breve</small></div></div><div class="mq-i"><span style="background:#7AB55C"><img src="/integracoes-logos/shopify-icon.png" alt="" loading="lazy"></span><div>Shopify<small>Em breve</small></div></div><div class="mq-i"><span style="background:#0050C3"><img src="/integracoes-logos/nuvemshop-icon.png" alt="" loading="lazy"></span><div>Nuvemshop<small>Em breve</small></div></div><div class="mq-i"><span style="background:#232F3E"><img src="/integracoes-logos/amazon-icon.png" alt="" loading="lazy"></span><div>Amazon<small>Em breve</small></div></div><div class="mq-i"><span><img src="/mercado-livre-icon.png" alt="" loading="lazy"></span><div>Mercado Livre<small>Conectado</small></div></div><div class="mq-i"><span style="background:#EE4D2D"><img src="/integracoes-logos/shopee-icon.png" alt="" loading="lazy"></span><div>Shopee<small>Em breve</small></div></div><div class="mq-i"><span style="background:#7AB55C"><img src="/integracoes-logos/shopify-icon.png" alt="" loading="lazy"></span><div>Shopify<small>Em breve</small></div></div><div class="mq-i"><span style="background:#0050C3"><img src="/integracoes-logos/nuvemshop-icon.png" alt="" loading="lazy"></span><div>Nuvemshop<small>Em breve</small></div></div><div class="mq-i"><span style="background:#232F3E"><img src="/integracoes-logos/amazon-icon.png" alt="" loading="lazy"></span><div>Amazon<small>Em breve</small></div></div><div class="mq-i"><span><img src="/mercado-livre-icon.png" alt="" loading="lazy"></span><div>Mercado Livre<small>Conectado</small></div></div><div class="mq-i"><span style="background:#EE4D2D"><img src="/integracoes-logos/shopee-icon.png" alt="" loading="lazy"></span><div>Shopee<small>Em breve</small></div></div><div class="mq-i"><span style="background:#7AB55C"><img src="/integracoes-logos/shopify-icon.png" alt="" loading="lazy"></span><div>Shopify<small>Em breve</small></div></div><div class="mq-i"><span style="background:#0050C3"><img src="/integracoes-logos/nuvemshop-icon.png" alt="" loading="lazy"></span><div>Nuvemshop<small>Em breve</small></div></div><div class="mq-i"><span style="background:#232F3E"><img src="/integracoes-logos/amazon-icon.png" alt="" loading="lazy"></span><div>Amazon<small>Em breve</small></div></div></div></div></section>
+<section class="sec" id="beneficios"><div class="w">
+ <div class="hd rv"><span class="pill">Menos busca, mais ação</span><h2>Tudo o que você precisa para encontrar e <em>começar a vender</em></h2><p>Uma base prática para reduzir a tentativa e erro e vender com mais segurança.</p></div>
+ <div class="c3">
+  <article class="k3 rv"><svg class="ic" viewBox="0 0 150 150"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a4a78"/><stop offset="1" stop-color="#0a0e1c"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fb8ff"/><stop offset="1" stop-color="#1450e6"/></linearGradient></defs><rect x="14" y="52" width="86" height="80" rx="22" fill="url(#g1)" stroke="#4d78e8" stroke-width="2" transform="rotate(-16 57 92)"/><rect x="40" y="26" width="92" height="88" rx="24" fill="url(#g1)" stroke="#6ea3ff" stroke-width="2.5"/><path d="M62 72l20 20 34-40" fill="none" stroke="url(#g2)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Fornecedores<br>em um só lugar</h3><p>Encontre fornecedores, compare nota e preço e escolha com mais segurança.</p><a class="ar" href="#como" aria-label="Ver como funciona">→</a></article>
+  <article class="k3 rv" style="transition-delay:.08s"><svg class="ic" viewBox="0 0 150 150"><defs><linearGradient id="b1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6ea3ff"/><stop offset="1" stop-color="#1239b8"/></linearGradient><linearGradient id="b2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8d4ff"/><stop offset="1" stop-color="#4b86ff"/></linearGradient><linearGradient id="b3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2557d6"/><stop offset="1" stop-color="#0a1f66"/></linearGradient></defs><path d="M75 20l52 26v58l-52 28-52-28V46z" fill="url(#b1)"/><path d="M75 20l52 26-52 26-52-26z" fill="url(#b2)"/><path d="M75 72v60l52-28V46z" fill="url(#b3)"/><path d="M50 33l52 26" stroke="#0a0e1c" stroke-width="12" stroke-linecap="round" opacity=".85"/><rect x="84" y="94" width="26" height="18" rx="3" fill="#dbe8ff" opacity=".9" transform="skewY(-26) translate(0 40)"/></svg><h3>Produtos para<br>você vender</h3><p>Importe fotos, título e descrição do anúncio em 1 clique e ajuste o seu preço.</p><a class="ar" href="#como" aria-label="Ver como funciona">→</a></article>
+  <article class="k3 rv" style="transition-delay:.16s"><svg class="ic" viewBox="0 0 150 150"><defs><linearGradient id="h1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a4a78"/><stop offset="1" stop-color="#05060c"/></linearGradient><linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fb8ff"/><stop offset="1" stop-color="#1450e6"/></linearGradient></defs><path d="M30 86V70a45 45 0 0190 0v16" fill="none" stroke="url(#h2)" stroke-width="11" stroke-linecap="round"/><rect x="18" y="78" width="34" height="52" rx="16" fill="url(#h1)" stroke="#6ea3ff" stroke-width="3"/><rect x="98" y="78" width="34" height="52" rx="16" fill="url(#h1)" stroke="#6ea3ff" stroke-width="3"/><rect x="26" y="92" width="10" height="24" rx="5" fill="url(#h2)"/><rect x="114" y="92" width="10" height="24" rx="5" fill="url(#h2)"/><path d="M118 130c0 14-20 14-44 14" fill="none" stroke="#6ea3ff" stroke-width="5" stroke-linecap="round"/><circle cx="72" cy="144" r="6" fill="#dbe8ff"/></svg><h3>Tudo em um<br>painel só</h3><p>Acompanhe preço, estoque e pedidos do Mercado Livre sem planilhas.</p><a class="ar" href="#como" aria-label="Ver como funciona">→</a></article>
  </div>
- <p class="op-f">A Stark organiza o pedido e mostra os dados para a compra. Você finaliza a compra com o fornecedor.</p>
 </div></section>
-
-<section class="sec lt" id="feedbacks" hidden><div class="wrap">
- <h2 class="rv" style="--i:1">Avaliações reais <span>de quem usa a Stark.</span></h2>
+<section class="sec" id="como"><div class="w">
+ <div class="hd rv"><span class="pill">Como funciona</span><h2>Três passos entre você e a sua <em>próxima venda.</em></h2><p>Do acesso à publicação, tudo em um fluxo simples e rápido.</p></div>
+ <div class="st">
+  <article class="sc rv"><div><span class="nb">01</span><h3>Conecte sua loja</h3><p>Vincule sua conta do Mercado Livre à plataforma.</p></div>
+   <div class="mk tg"><div><img src="/mercado-livre-icon.png" alt="">Mercado Livre<i class="on"></i></div><div><img src="/integracoes-logos/shopee-icon.png" alt="" style="background:#EE4D2D">Shopee <small style="color:#7f8aa5;font-weight:500">em breve</small><i></i></div><div><img src="/integracoes-logos/amazon-icon.png" alt="" style="background:#232F3E">Amazon <small style="color:#7f8aa5;font-weight:500">em breve</small><i></i></div></div></article>
+  <article class="sc rv" style="transition-delay:.08s"><div><span class="nb">02</span><h3>Escolha os produtos</h3><p>Selecione itens do catálogo do fornecedor e importe em 1 clique.</p></div>
+   <div class="mk stk"><span></span><span></span><span><svg viewBox="0 0 100 100"><rect x="34" y="4" width="32" height="24" rx="6" fill="#0b1020"/><rect x="34" y="72" width="32" height="24" rx="6" fill="#0b1020"/><rect x="22" y="22" width="56" height="56" rx="16" fill="#0b1020"/><rect x="28" y="28" width="44" height="44" rx="11" fill="#2f7bff"/><path d="M50 38v13l9 6" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></span></div></article>
+  <article class="sc wide rv"><div><span class="nb">03</span><h3>Publique com sua margem</h3><p>Defina o preço e veja o lucro antes de publicar.</p></div>
+   <div class="mk calc"><div class="l"><b>Preço de venda</b><strong id="pv">R$ 129,90</strong><input id="rg" type="range" min="60" max="260" step="0.1" value="129.9" aria-label="Preço de venda"></div><div class="r">Lucro estimado<strong id="lv">R$ 67,92</strong><small>Exemplo ilustrativo: custo R$ 41,20 e taxas de 16%.</small></div></div></article>
+ </div>
+</div></section>
+<section class="sec" id="planos"><div class="w">
+ <div class="hd rv"><span class="pill">Planos</span><h2>Seu próximo passo.<br><em>O plano certo para sua loja.</em></h2><p>Comece pequeno e suba de plano quando sua loja crescer.</p></div>
+ <div class="plans" id="plans" aria-live="polite"><p class="note">Carregando planos…</p></div>
+ <div class="paym" aria-label="Formas de pagamento aceitas"><span>Pague com</span><span class="bd" title="Pix"><img src="/payments/pix.png" alt="Pix" loading="lazy"></span><span class="bd" title="Visa"><img src="/payments/visa.png" alt="Visa" loading="lazy"></span><span class="bd" title="Mastercard"><img src="/payments/mastercard.png" alt="Mastercard" loading="lazy"></span><span class="bd" title="Elo"><img src="/payments/elo.png" alt="Elo" loading="lazy"></span><span class="bd" title="Hipercard"><img src="/payments/hipercard.png" alt="Hipercard" loading="lazy"></span><span class="paym-n">Pix com renovação por link ou cartão com renovação automática mensal.</span></div>
+</div></section>
+<section class="sec" id="feedbacks" hidden><div class="w">
+ <div class="hd rv"><span class="pill">Feedbacks</span><h2>Avaliações reais <em>de quem usa a Stark.</em></h2></div>
  <div class="fb" id="fb"><div class="fb-track" id="fbt" tabindex="0" aria-label="Depoimentos de vendedores"></div>
   <div class="fb-nav"><button type="button" id="fbp" aria-label="Anterior">←</button><div class="fb-dots" id="fbd"></div><button type="button" id="fbn" aria-label="Próximo">→</button></div></div>
 </div></section>
-
-<section class="sec" id="fornecedores" aria-labelledby="supplier-title"><div class="wrap">
- <div class="supplier-heading"><h2 id="supplier-title">Um bom fornecedor.<br><span>Uma conexão que simplifica tudo.</span></h2><p>A Stark encontra fornecedores no Mercado Livre e vincula o produto ao seu catálogo. Da origem ao pedido, você acompanha tudo no mesmo lugar.</p></div>
- <div class="supplier-stage" role="group" aria-label="Exemplo de conexão entre fornecedor, Stark e sua loja">
-  <article class="supplier-sheet supplier-source">
-   <div class="supplier-sheet-top"><img src="/integracoes-logos/mercadolivre.png" alt="Mercado Livre" width="100" height="26" loading="lazy"><span>Anúncio de origem</span></div>
-   <div class="supplier-product"><img src="/shots/products/headphones.jpg" alt="Headphone preto do fornecedor" width="96" height="96" loading="lazy"><div><small>Produto do fornecedor</small><h3>Headphone Bluetooth</h3><p>Cor: preto · Sem fio</p></div></div>
-   <div class="supplier-reputation"><div><strong>MercadoLíder Platinum</strong><span>Exemplo</span></div><div class="supplier-rating" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><p>Reputação analisada pela Stark</p></div>
-   <dl class="supplier-metrics"><div><dt>Avaliações positivas</dt><dd>98%</dd></div><div><dt>Vendas concluídas</dt><dd>+1.000</dd></div></dl>
-   <div class="supplier-sheet-foot">Fornecedor dentro dos critérios de seleção</div>
-  </article>
-  <div class="supplier-bridge">
-   <div class="supplier-transfer" aria-hidden="true"><i></i></div>
-   <div class="supplier-hub"><img src="/stark-logo.png" alt="Stark" width="76" height="22" loading="lazy"><span>Conexão do produto</span></div>
-   <p>Fotos e descrição<br>Custo e disponibilidade</p>
-   <div class="supplier-transfer supplier-transfer-out" aria-hidden="true"><i></i></div>
-   <span class="supplier-connected">Produto vinculado</span>
-  </div>
-  <article class="supplier-sheet supplier-destination">
-   <div class="supplier-sheet-top"><strong>Sua loja</strong><span class="supplier-status">No catálogo</span></div>
-   <div class="supplier-product"><img src="/shots/products/headphones.jpg" alt="Mesmo headphone no catálogo da loja" width="96" height="96" loading="lazy"><div><small>Pronto para sua revisão</small><h3>Headphone Bluetooth</h3><p>Fotos e descrição importadas</p></div></div>
-   <dl class="supplier-data"><div><dt>Origem do produto</dt><dd>Fornecedor vinculado</dd></div><div><dt>Custo do fornecedor</dt><dd>Acompanhado no painel</dd></div><div><dt>Sincronização de estoque</dt><dd>Você ativa por produto</dd></div></dl>
-   <div class="supplier-sheet-foot">Você define o preço e publica na sua loja</div>
-  </article>
-  <div class="supplier-order"><div><strong>Vendeu? O próximo passo já está organizado.</strong><span>Pedido, dados de entrega e link do fornecedor reunidos no painel.</span></div><ol aria-label="Etapas após a venda"><li>Pedido recebido</li><li>Você faz a compra</li><li>Acompanha o envio</li></ol></div>
- </div>
- <ol class="supplier-explainer">
-  <li><span>01</span><div><h3>Uma seleção com critérios.</h3><p>Fornecedores Gold ou Platinum, com pelo menos 500 vendas e 95% de avaliações positivas.</p></div></li>
-  <li><span>02</span><div><h3>O mesmo produto, conectado.</h3><p>Importe o anúncio e acompanhe o custo de origem. Ative a sincronização de estoque quando quiser.</p></div></li>
-  <li><span>03</span><div><h3>Do pedido à entrega.</h3><p>A Stark organiza os dados. Você finaliza a compra com o fornecedor e acompanha o rastreamento no painel.</p></div></li>
- </ol>
- <p class="supplier-disclosure">Demonstração ilustrativa, com dados de exemplo. Você também pode cadastrar os fornecedores com quem já trabalha. A Stark é independente do Mercado Livre.</p>
-</div></section>
-
-<section class="int" id="integracoes" aria-labelledby="int-t"><div class="wrap">
- <h2 id="int-t"><b>Comece do seu jeito.</b> Conecte o Mercado Livre, importe produtos de fornecedores e acompanhe pedidos, preços e estoque em um só painel.</h2>
- <div class="int-g">
-  <article class="int-c"><div class="int-v v1" aria-hidden="true">
-    <div class="ch"><div class="b w">Tem na cor preta? Quanto tempo leva?</div><div class="b d">Sugestão da Stark: temos na cor preta. O prazo aparece no anúncio, de acordo com o CEP.</div><div class="lk">Enviar resposta</div></div>
-    <div class="pc"><small>Fone Bluetooth TWS</small><strong>R$ 129,90</strong><div class="cs"><span>Custo</span><b>R$ 41,20</b></div><div class="cs"><span>Estoque</span><b>48</b></div><div class="imp">Importar anúncio</div></div>
-   </div>
-   <h3><b>Não é programador?</b> Importe o anúncio, ajuste o preço e publique em poucos cliques, sem escrever código.</h3><a href="/comecar/">Começar agora <i>›</i></a></article>
-  <article class="int-c"><div class="int-v v2"><ul><li class="dk"><img src="/integracoes-logos/mercadolivre.png" alt="Mercado Livre" loading="lazy"><em class="on">Conectado</em></li><li class="dk"><img src="/integracoes-logos/shopee.png" alt="Shopee" loading="lazy"><em>Em breve</em></li><li class="dk"><img src="/integracoes-logos/shopify.png" alt="Shopify" loading="lazy"><em>Em breve</em></li><li class="dk"><img src="/integracoes-logos/nuvemshop.png" alt="Nuvemshop" loading="lazy"><em>Em breve</em></li><li class="dk"><img src="/integracoes-logos/amazon.png" alt="Amazon" loading="lazy"><em>Em breve</em></li><li><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.3l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5Z"/><path fill="#FBBC05" d="M10.5 28.6A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.9-4.6l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.7l7.9-6.1Z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.1C6.5 42.6 14.6 48 24 48Z"/></svg><em class="on">Login</em></li><li><img src="/payments/pix.png" alt="Pix" loading="lazy"><em class="on">Pagamento</em></li><li><img src="/payments/visa.png" alt="Visa" loading="lazy"></li><li><img src="/payments/mastercard.png" alt="Mastercard" loading="lazy"></li><li><img src="/payments/elo.png" alt="Elo" loading="lazy"></li><li><img src="/payments/hipercard.png" alt="Hipercard" loading="lazy"></li></ul></div>
-   <h3><b>Canais e pagamentos integrados.</b> Hoje a Stark conecta ao Mercado Livre. Os outros canais estão a caminho.</h3><a href="#faq">Tirar dúvidas <i>›</i></a></article>
-  <article class="int-c"><div class="int-v v3" aria-hidden="true"><pre><span class="n">1</span> conectar<span class="p">(</span><span class="s">'mercadolivre'</span><span class="p">)</span>
-<span class="n">2</span> importar<span class="p">(</span><span class="s">'fornecedor'</span><span class="p">)</span>
-<span class="n">3</span> sincronizar<span class="p">(</span><span class="s">'estoque'</span><span class="p">)</span>
-<span class="n">4</span> rastrear<span class="p">(</span><span class="s">'pedidos'</span><span class="p">)</span></pre>
-    <div class="bar"><b>AUTOMÁTICO</b><span>painel stark</span><span>4/4</span></div>
-    <pre class="out">$ stark sync
-&gt; Preço e estoque atualizados
-&gt; Pedido #2041 · a caminho</pre></div>
-   <h3><b>Tudo em um painel.</b> Preço, estoque e entrega do Mercado Livre acompanhados sem planilhas.</h3><a href="#operacao">Ver o painel <i>›</i></a></article>
- </div>
-</div></section>
-<section class="sec panel" id="planos"><div class="wrap">
- <h2 class="rv" style="--i:1">Seu próximo passo.<br><span>O plano certo para sua loja.</span></h2>
- <p class="lp-intro">Comece pequeno e suba de plano quando sua loja crescer. O Pro é o mais escolhido por quem quer vender todo dia.</p>
- <div class="plans" id="plans" aria-live="polite"><p class="note">Carregando planos…</p></div>
- <div class="paym" aria-label="Formas de pagamento aceitas"><span class="paym-t">Pague com</span><span class="bd" title="Pix"><img src="/payments/pix.png" alt="Pix" loading="lazy"></span><span class="bd" title="Visa"><img src="/payments/visa.png" alt="Visa" loading="lazy"></span><span class="bd" title="Mastercard"><img src="/payments/mastercard.png" alt="Mastercard" loading="lazy"></span><span class="bd" title="Elo"><img src="/payments/elo.png" alt="Elo" loading="lazy"></span><span class="bd" title="Hipercard"><img src="/payments/hipercard.png" alt="Hipercard" loading="lazy"></span><span class="paym-n">Pix com renovação por link ou cartão com renovação automática mensal.</span></div>
-</div></section>
-
-<section class="sec lt faq2" id="faq"><div class="wrap">
- <h2 class="rv">Perguntas frequentes</h2><p class="fq-s">Respostas rápidas sobre como a Stark funciona. Não achou a sua? Fale com a gente depois de criar a conta.</p>
- <div class="fq-g rv"><details><summary>Preciso ter estoque próprio?</summary><p>Não. Ao publicar o produto, a Stark conecta o fornecedor a ele e encontra o fornecedor mais próximo do comprador, para a entrega ser mais rápida. Você não compra nem guarda nada.</p></details><details><summary>A Stark compra no fornecedor por mim?</summary><p>Não. A Stark organiza o pedido e mostra os dados para a compra: endereço do cliente, link do fornecedor e status. Você finaliza a compra com o fornecedor.</p></details><details><summary>Os rascunhos contam no limite?</summary><p>Sim. Produtos importados, mesmo antes de publicar, contam no limite de produtos do seu plano.</p></details><details><summary>A Stark é afiliada ao Mercado Livre?</summary><p>Não. A Stark é independente. Você conecta a sua conta pela integração oficial do Mercado Livre, e as marcas pertencem aos respectivos donos.</p></details><details><summary>Quais canais de venda a Stark conecta?</summary><p>Hoje, o Mercado Livre. Shopee, Shopify, Nuvemshop e Amazon aparecem como próximos canais e ainda não estão disponíveis.</p></details><details><summary>Como funciona o rastreamento?</summary><p>Você acompanha status, código e previsão de entrega do Mercado Livre no painel, com atualização enquanto a tela está aberta.</p></details><details><summary>Como pago a assinatura?</summary><p>Pelo Pix ou cartão de crédito, direto na criação da conta. Os planos são Start (R$ 49,90), Pro (R$ 97,90) e Escala (R$ 197,90).</p></details><details><summary>O preço do fornecedor muda sozinho no meu anúncio?</summary><p>Não. A Stark mostra a variação de custo e a última consulta. Você decide quando ajustar o preço de venda.</p></details></div>
-</div></section>
-
-<section class="sec final" id="final" style="border-bottom:0"><div class="wrap">
- <p class="eyebrow rv">SUA LOJA, SEU RITMO</p>
- <h2 class="rv">Imagine acordar e ver <span>vendas na sua loja.</span></h2>
- <p class="final-lead rv">Sem passar a noite procurando fornecedor. Sem ficar preso respondendo cliente. Você decide o que vender e a Stark cuida do resto, todos os dias.</p>
- <ul class="dream rv" aria-label="O que muda na sua rotina">
-  <li><span class="dr-ic" aria-hidden="true">☀</span><strong>Manhã livre</strong><small>Produtos encontrados, anúncios publicados e respostas prontas antes de você começar o dia.</small></li>
-  <li><span class="dr-ic" aria-hidden="true">↗</span><strong>Loja crescendo</strong><small>Aprove mais produtos e seu catálogo cresce sem crescer o seu trabalho.</small></li>
-  <li><span class="dr-ic" aria-hidden="true">♡</span><strong>Tempo para o que importa</strong><small>Mais espaço para sua família, seus estudos ou o próximo passo do seu negócio.</small></li>
- </ul>
- <div class="cta rv" style="--i:1"><a class="btn btn--block" href="/comecar/">Quero começar minha loja <span aria-hidden="true">→</span></a></div>
- <p class="final-note">Crie sua conta em poucos minutos e confira o plano antes de pagar.<br>Resultados variam conforme nicho, produto e dedicação.</p>
-</div></section>
+<section class="fin"><div class="w rv"><h2>Pronto para vender sem estoque?</h2><a class="bt" data-go href="/comecar/">Quero começar <span aria-hidden="true">→</span></a></div></section>
 </main>
-
-<footer class="site-foot"><div class="wrap">
- <div class="sf-top">
-  <div class="sf-brand"><img src="/stark-logo.png" alt="Stark" width="80" height="24"><p>Encontre produtos, conecte fornecedores e venda no Mercado Livre com a operação no automático.</p>
-   <div class="sf-ch" aria-label="Canais"><img src="/integracoes-logos/mercadolivre.png" alt="Mercado Livre"><img src="/integracoes-logos/shopee.png" alt="Shopee"><img src="/integracoes-logos/shopify.png" alt="Shopify"><img src="/integracoes-logos/nuvemshop.png" alt="Nuvemshop"><img src="/integracoes-logos/amazon.png" alt="Amazon"></div></div>
-  <nav class="sf-col" aria-label="Plataforma"><h3>Plataforma</h3><a href="#demo">Como funciona</a><a href="#fornecedores">Fornecedores</a><a href="#operacao">Operação</a><a href="#planos">Planos</a></nav>
-  <nav class="sf-col" aria-label="Conta"><h3>Conta</h3><a href="/comecar/">Criar conta</a><a href="/entrar/">Entrar</a><a href="/painel/">Painel</a></nav>
-  <nav class="sf-col" aria-label="Ajuda"><h3>Ajuda</h3><a href="#faq">Perguntas frequentes</a><a href="#feedbacks">Avaliações</a><a href="https://instagram.com/starkdropi" target="_blank" rel="noopener">Instagram @starkdropi</a></nav>
- </div>
- <div class="sf-bot"><span>© 2026 Stark Drop. Todos os direitos reservados.</span><span>A Stark não é afiliada ao Mercado Livre. Marcas pertencem aos respectivos donos.</span></div>
-</div></footer>
-<script>
-(function(){
- var v=document.getElementById('v');
- function tog(){v.muted=!v.muted;if(v.paused)v.play().catch(function(){});v.setAttribute('aria-label',v.muted?'Vídeo sem som. Toque para ativar o som':'Vídeo com som. Toque para silenciar');var h=document.querySelector('.vsl .hint');if(h)h.textContent=v.muted?'Toque no vídeo para ouvir':'Toque no vídeo para silenciar'}
- v.style.cursor='pointer';v.onclick=tog;
- function hint(){var h=document.querySelector('.vsl .hint');if(h)h.textContent=v.muted?'Toque no vídeo para ouvir':'Toque no vídeo para silenciar'}
- function arm(){var ev=['pointerdown','touchstart','keydown'];function go(e){if(e&&e.target&&v.contains&&e.target===v)return;v.muted=false;v.volume=1;v.play().then(hint).catch(function(){});off()}function off(){ev.forEach(function(n){document.removeEventListener(n,go,true)})}ev.forEach(function(n){document.addEventListener(n,go,true)})}
- v.muted=false;v.volume=1;
- var pp=v.play();
- if(pp&&pp.then){pp.then(hint).catch(function(){v.muted=true;v.play().catch(function(){});hint();arm()})}else{hint()}
-var vb=document.getElementById('vb');v.addEventListener('timeupdate',function(){if(v.duration)vb.style.width=(v.currentTime/v.duration*100)+'%'});
- var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.15}):null;
- document.querySelectorAll('.rv').forEach(function(el){io?io.observe(el):el.classList.add('in')});
- 
-
-
-})();
-</script>
-<script src="/landing.js?v=20261201-clean"></script>
+<footer class="ft"><div class="w"><img src="/stark-logo.png" alt="Stark" width="72" height="22"><span>© 2026 Stark Drop. Resultados variam conforme nicho, produto e dedicação. A Stark não é afiliada ao Mercado Livre.</span><span><a href="/termos/">Termos</a> · <a href="/privacidade/">Privacidade</a> · <a href="https://instagram.com/starkdropi" target="_blank" rel="noopener">@starkdropi</a></span></div></footer>
 <script src="/pricing.js?v=1"></script>
-<script src="/wa.js?v=5" defer></script>
-<script>
-(function(){var v=document.getElementById('vauth');if(!v)return;function show(){v.style.visibility='visible'}
-setTimeout(show,1200);
-fetch('/api/session',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).then(function(d){
- if(d&&d.account){var on=d.subscription&&d.subscription.active&&d.account.quiz_done;
-  var qd=!!d.account.quiz_done,lb=on?'Meu painel':qd?'Escolher plano':'Continuar cadastro';
-  v.innerHTML='<a class="va-in" href="'+(on?'/painel/':'/comecar/')+'">'+lb+'</a>';
-  var bb=document.getElementById('buy');if(bb){bb.href=on?'/painel/':'/comecar/';bb.innerHTML=(on?'Abrir meu painel':qd?'Escolher meu plano':'Continuar meu cadastro')+' <span aria-hidden="true">→</span>'}
-  if(on){var s=document.getElementById('planos');if(s)s.remove();document.querySelectorAll('a[href="#planos"]').forEach(function(a){var li=a.closest('li');(li||a).remove()})}}
-}).catch(function(){}).then(show)})();
-</script>
+<script src="/drop.js?v=20261210"></script>
 </body></html>
