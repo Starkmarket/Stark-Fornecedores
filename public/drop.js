@@ -3,7 +3,7 @@
  var d=document;
  /* barra superior */
  var tb=d.getElementById('tb');
- function sc(){tb.classList.toggle('sc',window.scrollY>40)}
+ function sc(){tb.classList.toggle('tbs',window.scrollY>40)}
  sc();window.addEventListener('scroll',sc,{passive:true});
  /* reveal */
  var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12}):null;
