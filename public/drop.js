@@ -34,9 +34,9 @@
   var cards=[].slice.call(tr.children),dots=d.getElementById('fbd'),cur=0,timer;
   dots.innerHTML=cards.map(function(){return '<i></i>'}).join('');
   function mark(){[].forEach.call(dots.children,function(x,n){x.classList.toggle('on',n===cur)})}
-  function show(i){cur=(i+cards.length)%cards.length;tr.scrollTo({left:cards[cur].offsetLeft-tr.offsetLeft,behavior:'smooth'});mark()}
+  function show(i){cur=(i+cards.length)%cards.length;tr.scrollLeft=cards[cur].offsetLeft-tr.offsetLeft;mark()}
   tr.addEventListener('scroll',function(){var w=cards[0].offsetWidth+20;cur=Math.min(cards.length-1,Math.round(tr.scrollLeft/w));mark()});
-  function reset(){clearInterval(timer);if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;timer=setInterval(function(){show(cur+1)},5500)}
+  function reset(){clearInterval(timer);if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;timer=setInterval(function(){if(!d.hidden&&sec.getBoundingClientRect().top<innerHeight&&sec.getBoundingClientRect().bottom>0)show(cur+1)},5500)}
   d.getElementById('fbp').onclick=function(){show(cur-1);reset()};d.getElementById('fbn').onclick=function(){show(cur+1);reset()};
   mark();reset();
   ['pointerdown','mouseenter','focusin'].forEach(function(e){tr.addEventListener(e,function(){clearInterval(timer)})});
