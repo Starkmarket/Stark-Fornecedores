@@ -30,3 +30,15 @@ html[data-th=dark] .sd .dp-b,html[data-th=dark] .sd .rf-b{border-color:#333331;b
 .sd .btn-ml{border-radius:12px}
 .sd-list li+li{border-color:var(--line)}
 @media(max-width:700px){.sd-k{min-height:112px;padding:20px 18px!important}.sd .sd-box{padding:20px;border-radius:18px}}
+/* reforco: moldura arredondada da area principal e cards */
+@media(min-width:900px){
+ html .app{background:#090909!important}
+ html:not([data-th=dark]) .app{background:#E3EAF7!important}
+ html .app>.main{background:#121211!important;border:1px solid #2b2b29!important;border-radius:30px!important;margin:12px 12px 12px 0!important;min-height:calc(100vh - 24px)!important;box-shadow:0 30px 80px rgba(0,0,0,.5)!important;overflow:hidden}
+ html:not([data-th=dark]) .app>.main{background:#F6F8FD!important;border-color:#D3DDF0!important;box-shadow:0 20px 60px rgba(30,64,140,.12)!important}
+}
+html[data-th=dark] .sd .sd-box,html[data-th=dark] .sd-box.sd-k{background:#1b1b1a!important;border:1px solid #262624!important;border-radius:22px!important}
+html:not([data-th=dark]) .sd .sd-box{background:#fff!important;border:1px solid #D3DDF0!important;border-radius:22px!important}
+html[data-th=dark] .sd .sd-conn{background:#1b1b1a!important}
+html .sd .dp-b,html .sd .rf-b,html .sd .sd-ctl button{border-radius:12px!important;border:1px solid #333331!important;background:#1b1b1a!important;color:#fff!important}
+html:not([data-th=dark]) .sd .dp-b,html:not([data-th=dark]) .sd .rf-b{background:#fff!important;color:#0B1B3A!important;border-color:#CBD6EA!important}
