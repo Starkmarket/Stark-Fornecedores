@@ -296,3 +296,5 @@ body.flowpage{justify-content:flex-start}
 .verify .cta2 .back{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-height:46px;padding:0 16px;border-radius:6px;background:#fff;color:#0B1B3A;border:1px solid #AFC0DE;font:600 15px/1 Inter,system-ui,sans-serif;box-shadow:0 1px 1px rgba(11,27,58,.06);text-decoration:none;transition:border-color .15s}
 .verify .cta2 .back:hover{border-color:#0B1B3A}
 .verify .cta2 .btn{min-height:46px;box-sizing:border-box}
+/* e-mail do checkout: sempre legivel no celular (iOS/Android escurecem campos readonly) */
+body.flowpage .co2 #ce,body.flowpage .co2 input.solo[readonly]{color:#0a0a0a!important;-webkit-text-fill-color:#0a0a0a!important;opacity:1!important;background:#f1f4fa!important;border:1px solid #d4d4d4!important;font-size:16px!important;font-weight:500;height:46px;text-overflow:ellipsis}
