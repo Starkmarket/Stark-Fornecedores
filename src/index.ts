@@ -23,6 +23,7 @@ import { appsRoute, appIds } from './apps.ts';
 import { fetchProduct, extKey, parsePrice } from './extimport.ts';
 import { shopeeAuthUrl, shopeeConfigured, shopeeConn, shopeeConnect } from './shopee.ts';
 import { MAX_STORES, listStores, ownerOf, storesApi } from './stores.ts';
+import { capiPurchase, firstPurchaseId, saveFbCtx } from './capi.ts';
 import { adminApi, adminPage, announcement, isBanned, isBannedEmail, maintenance, signupsOpen } from './admin.ts';
 
 const json = (data: unknown, status = 200, headers: HeadersInit = {}) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', ...headers } });
@@ -79,6 +80,7 @@ async function applyWebhook(env: Env, acct: string, body: any) { // eslint-disab
   const ctx = { plan: sub.plan, method: sub.method }; const cyc = cycleOf(sub.cycle);
   if (ev === 'SUBSCRIPTION_STARTED' || ev === 'SUBSCRIPTION_RENEWED') {
     const until = next ?? Date.now() + cycleMs(cyc); await set('active', until); await creditCommission(env, acct, sub.plan, cyc);
+    await capiPurchase(env, acct, sub.plan, cyc, ev === 'SUBSCRIPTION_STARTED' ? firstPurchaseId(acct) : `ren_${acct}_${until}`);
     return void (await notify(env, acct, ev === 'SUBSCRIPTION_STARTED' ? 'paid' : 'renewed', { ...ctx, paidUntil: until }));
   }
   if (ev === 'SUBSCRIPTION_RENEWAL_PENDING') {
@@ -90,7 +92,7 @@ async function applyWebhook(env: Env, acct: string, body: any) { // eslint-disab
   if (ev === 'SUBSCRIPTION_CANCELED') { await set('canceled', next); return void (await notify(env, acct, 'canceled', { ...ctx, paidUntil: next ?? sub.paid_until })); }
   if (ev === 'TRANSACTION_FAILED' || ev === 'TRANSACTION_REFUSED') return void (await notify(env, acct, 'payment_failed', { ...ctx, paidUntil: Date.now() }));
   if (ev === 'TRANSACTION_PAID' && body?.transaction?.status === 'COMPLETED' && sub.status === 'pending') {
-    const until = Date.now() + cycleMs(cyc); await set('active', until); await creditCommission(env, acct, sub.plan, cyc); await notify(env, acct, 'paid', { ...ctx, paidUntil: until });
+    const until = Date.now() + cycleMs(cyc); await set('active', until); await creditCommission(env, acct, sub.plan, cyc); await capiPurchase(env, acct, sub.plan, cyc, firstPurchaseId(acct)); await notify(env, acct, 'paid', { ...ctx, paidUntil: until });
   }
 }
 
@@ -266,7 +268,7 @@ const worker = {
 
         if (p === '/api/subscribe' && req.method === 'POST') {
           const billId = await ownerOf(env, acct); // assinatura é da conta principal; todas as lojas usam a mesma
-          const b = (await req.json()) as { plan?: string; cycle?: string; method?: string; document?: string; card?: { number: string; owner: string; expiresAt: string; cvv: string }; address?: Address };
+          const b = (await req.json()) as { plan?: string; cycle?: string; method?: string; fbp?: string; fbc?: string; document?: string; card?: { number: string; owner: string; expiresAt: string; cvv: string }; address?: Address };
           const plan = planById(String(b.plan)); if (!plan) return json({ error: 'Plano inválido' }, 400);
           const a = await env.DB.prepare('SELECT name,email,phone,document FROM accounts WHERE id=?').bind(billId).first<{ name: string; email: string; phone: string; document: string }>();
           if (!a) return json({ error: 'Conta não encontrada' }, 404);
@@ -301,8 +303,9 @@ const worker = {
             ON CONFLICT(account_id) DO UPDATE SET plan=excluded.plan, method=excluded.method, status=excluded.status, applyfy_subscription_id=excluded.applyfy_subscription_id, applyfy_transaction_id=excluded.applyfy_transaction_id, webhook_token=excluded.webhook_token, paid_until=excluded.paid_until, renewal_url=NULL, updated_at=excluded.updated_at`)
             .bind(billId, plan.id, b.method, approved ? 'active' : 'pending', r.subscriptionId, r.transactionId, r.webhookToken, approved ? (r.nextChargeAt ?? Date.now() + cycleMs(cycle)) : null, Date.now()).run();
           }
-          if (approved) await notify(env, billId, 'paid', { plan: plan.id, method: b.method, paidUntil: r.nextChargeAt ?? Date.now() + cycleMs(cycle) });
-          return json({ status: approved ? 'active' : 'pending', pix: r.pixCode ? { code: r.pixCode, expires_at: r.pixExpiresAt } : null, need_three_ds: r.needThreeDs });
+          await saveFbCtx(env, billId, { fbp: b.fbp, fbc: b.fbc, ip: req.headers.get('cf-connecting-ip') ?? '', ua: req.headers.get('user-agent') ?? '' });
+          if (approved) { await capiPurchase(env, billId, plan.id, cycle, firstPurchaseId(billId)); await notify(env, billId, 'paid', { plan: plan.id, method: b.method, paidUntil: r.nextChargeAt ?? Date.now() + cycleMs(cycle) }); }
+          return json({ eid: firstPurchaseId(billId), status: approved ? 'active' : 'pending', pix: r.pixCode ? { code: r.pixCode, expires_at: r.pixExpiresAt } : null, need_three_ds: r.needThreeDs });
         }
         if ((p === '/api/shopee/auth' || p === '/api/shopee/callback') && !isActive(await getSub(env, acct))) return json({ error: 'Assinatura inativa. Escolha um plano para continuar.', code: 'subscription' }, 402);
         if (p === '/api/shopee/auth') {
@@ -320,7 +323,7 @@ const worker = {
           await env.DB.prepare('DELETE FROM shopee_connections WHERE account_id=?').bind(acct).run().catch(() => null);
           return json({ ok: true });
         }
-        if (p === '/api/subscription/status') { const s = await getSub(env, acct); return json({ active: isActive(s), status: s?.status ?? 'none' }); }
+        if (p === '/api/subscription/status') { const s = await getSub(env, acct); return json({ active: isActive(s), status: s?.status ?? 'none', eid: firstPurchaseId(await ownerOf(env, acct)) }); }
 
         if ((p === '/api/ml/auth' || p === '/api/ml/callback') && !isActive(await getSub(env, acct))) return json({ error: 'Assinatura inativa. Escolha um plano para continuar.', code: 'subscription' }, 402);
         if (p === '/api/ml/auth') {

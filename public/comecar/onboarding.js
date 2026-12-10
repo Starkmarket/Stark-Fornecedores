@@ -78,7 +78,7 @@
   $('#t').oninput=function(){this.value=mask(this.value,'tel')};$('#d').oninput=function(){this.value=mask(this.value,'cpf')};
   var google=$('#google');if(google)google.onclick=function(){save();location.href='/api/auth/google/start'};
   $('#nx').type='submit';$('#bk').onclick=function(){go(6)};
-  $('#account-form').onsubmit=function(event){event.preventDefault();var b=$('#nx');if(b.disabled)return;b.disabled=true;err('');b.textContent='Criando sua conta…';api('/api/signup',{hp:($('#hp')||{}).value||'',cf:window.starkBot?starkBot.token():'',google:!!profile,name:$('#n').value,email:$('#e').value,phone:$('#t').value,cpf:$('#d').value,password:profile?'':$('#p').value,niche:S.niche,quiz:{channel:S.ml,ml:S.ml,pick:S.pick,publish:S.publish,care:S.care,goal:S.goal}}).then(function(d){if(d&&d.verify){rVerify(d.email,d.sent);return}S.logged=true;go(8)}).catch(function(x){err(x.message);if(window.starkBot)starkBot.reset();b.disabled=false;b.textContent='Criar conta e ver planos'})};
+  $('#account-form').onsubmit=function(event){event.preventDefault();var b=$('#nx');if(b.disabled)return;b.disabled=true;err('');b.textContent='Criando sua conta…';api('/api/signup',{hp:($('#hp')||{}).value||'',cf:window.starkBot?starkBot.token():'',google:!!profile,name:$('#n').value,email:$('#e').value,phone:$('#t').value,cpf:$('#d').value,password:profile?'':$('#p').value,niche:S.niche,quiz:{channel:S.ml,ml:S.ml,pick:S.pick,publish:S.publish,care:S.care,goal:S.goal}}).then(function(d){if(window.stkTrack)stkTrack('CompleteRegistration',{content_name:'conta',status:true},null,true);if(d&&d.verify){rVerify(d.email,d.sent);return}S.logged=true;go(8)}).catch(function(x){err(x.message);if(window.starkBot)starkBot.reset();b.disabled=false;b.textContent='Criar conta e ver planos'})};
   var reason=new URLSearchParams(location.search).get('google_error');if(reason){err(({existing:'Este e-mail já tem uma conta. Use “Já tenho conta” e entre com sua senha.',canceled:'Conexão cancelada. Você pode tentar novamente ou usar seu e-mail.',expired:'A conexão expirou. Tente novamente.',unavailable:'O Google ainda não foi ativado. Continue com seu e-mail.'})[reason]||'Não foi possível confirmar o Google. Tente novamente ou use seu e-mail.')}
  }
  function rVerify(email,sent){
@@ -133,7 +133,7 @@
   if(!document.getElementById('co')||el.id!=='cor')coShell(p);
   var pm=function(m,ic,label,extra){var on=S.method===m;return '<div class="pm'+(on?' on':'')+'"><button class="pmh tab" data-m="'+m+'" type="button" role="radio" aria-checked="'+on+'"><span class="rd"></span>'+ic+'<span class="pml"><b>'+label+'</b></span>'+(extra||'')+'</button>'+(on?'<div class="pmb" id="pf"></div>':'')+'</div>'};
   var addr=addrHtml();
-  el.innerHTML='<div class="co2-h">Dados de contato</div><div class="co2-f"><label class="co2-l2" for="ce">E-mail</label><input id="ce" class="solo" type="email" value="'+esc(S.email||'')+'" readonly autocomplete="email"></div><div class="co2-h">Forma de pagamento</div><div class="pms" role="radiogroup" aria-label="Forma de pagamento">'+pm('pix',IC_PIX,'Pix','')+pm('card',ICI,'Cartão','<span class="brands hb">'+CHIPS+'</span>')+'</div><div class="co2-h bill">Dados de faturamento</div><div class="bbox"><input id="co" autocomplete="cc-name" placeholder="Nome completo" value="'+esc(S.name||'')+'"><select id="cpa" aria-label="País" disabled><option>Brasil</option></select>'+addr+'</div><div class="aerr" id="aer" role="alert"></div><div class="cta2"><button class="btn" id="nx" type="button">Assinar</button></div><div class="err" id="er" role="alert"></div>'+legal(p);var ce0=document.getElementById('ce');if(ce0&&!ce0.value){fetch('/api/session',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).then(function(m){var e=m&&m.account&&m.account.email;if(e){S.email=e;var c=document.getElementById('ce');if(c)c.value=e}}).catch(function(){})}
+  el.innerHTML='<div class="co2-h">Dados de contato</div><div class="co2-f"><label class="co2-l2" for="ce">E-mail</label><input id="ce" class="solo" type="email" value="'+esc(S.email||'')+'" readonly autocomplete="email"></div><div class="co2-h">Forma de pagamento</div><div class="pms" role="radiogroup" aria-label="Forma de pagamento">'+pm('pix',IC_PIX,'Pix','')+pm('card',ICI,'Cartão','<span class="brands hb">'+CHIPS+'</span>')+'</div><div class="co2-h bill">Dados de faturamento</div><div class="bbox"><input id="co" autocomplete="cc-name" placeholder="Nome completo" value="'+esc(S.name||'')+'"><select id="cpa" aria-label="País" disabled><option>Brasil</option></select>'+addr+'</div><div class="aerr" id="aer" role="alert"></div><div class="cta2"><button class="btn" id="nx" type="button">Assinar</button></div><div class="err" id="er" role="alert"></div>'+legal(p);var ce0=document.getElementById('ce');if(ce0&&!ce0.value){fetch('/api/session',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).then(function(m){var e=m&&m.account&&m.account.email;if(e){S.email=e;var c=document.getElementById('ce');if(c)c.value=e}}).catch(function(){})}ev('InitiateCheckout');
   el.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){if(S.method!==b.dataset.m){S.method=b.dataset.m;rPay()}}});
   wireAddr();
   if(S.method==='pix'){
@@ -190,10 +190,13 @@
   return {zipCode:cep,street:street,number:number,neighborhood:bairro,city:city,state:uf}
  }
  function fmtDoc(v){v=String(v).replace(/\D/g,'').slice(0,14);if(v.length<=11)return v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');return v.replace(/(\d{2})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1/$2').replace(/(\d{4})(\d{1,2})$/,'$1-$2')}
+ function val(){var p=(S.plans||[]).filter(function(x){return x.id===S.plan})[0];if(!p)return 0;return (S.cycle==='year'?(p.annual_price_cents||p.price_cents*6):p.price_cents)/100}
+ function ev(n,id){if(window.stkTrack)stkTrack(n,{value:val(),currency:'BRL',content_ids:[S.plan],content_type:'product',content_name:S.plan+(S.cycle==='year'?' anual':' mensal')},id)}
  function pay(body,btn){
+  ev('AddPaymentInfo');var fb=window.stkFb?stkFb():{};body.fbp=fb.fbp;body.fbc=fb.fbc;
   btn.disabled=true;err('');var old=btn.innerHTML;btn.innerHTML='<i class="bsp"></i>'+btn.textContent;body.plan=S.plan;body.cycle=S.cycle==='year'?'year':'month';
   api('/api/subscribe',body).then(function(d){
-   if(d.status==='active')return done();
+   if(d.status==='active')return done(d.eid);
    if(d.pix){S.pixOld=old;return showPix(d.pix)}
    waiting('Confirmando seu pagamento...');
   }).catch(function(x){btn.disabled=false;btn.innerHTML=old;if(body.method==='card'&&x&&x.status===402)return refused(x.message,true);err(x.message)})
@@ -215,12 +218,13 @@
   poll()
  }
  function waiting(t){el.innerHTML='<div class="pixbox"><h1>'+esc(t)+'</h1><div class="wait"><i></i>Isso leva alguns segundos</div></div>';poll()}
- var tick;var timer;function poll(){clearInterval(timer);var n=0;timer=setInterval(function(){n++;api('/api/subscription/status').then(function(d){if(d.active){clearInterval(timer);done()}else if(d.status==='past_due'||d.status==='canceled'){clearInterval(timer)}}).catch(function(){});if(n>400)clearInterval(timer)},4000)}
+ var tick;var timer;function poll(){clearInterval(timer);var n=0;timer=setInterval(function(){n++;api('/api/subscription/status').then(function(d){if(d.active){clearInterval(timer);done(d.eid)}else if(d.status==='past_due'||d.status==='canceled'){clearInterval(timer)}}).catch(function(){});if(n>400)clearInterval(timer)},4000)}
  function overlay(kind,inner){var o=document.getElementById('payov');if(o)o.remove();o=document.createElement('div');o.id='payov';o.className='payov '+kind;o.setAttribute('role',kind==='ok'?'status':'alert');o.setAttribute('aria-live','polite');o.innerHTML=inner;document.body.appendChild(o);return o}
  var CHK='<svg class="pv-ic" width="38" height="38" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path class="pv-p" d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
  var XIC='<svg class="pv-ic" width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path class="pv-p" d="M6 6l12 12" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path class="pv-p pv-p2" d="M18 6L6 18" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>';
- function done(){
+ function done(eid){
   clearInterval(timer);clearInterval(tick);pixClose();if(document.getElementById('payov'))return;
+  var pk='stk_pur_'+(eid||'');try{if(localStorage.getItem(pk))eid=null;else localStorage.setItem(pk,'1')}catch(x){}if(eid)ev('Purchase',eid);
   var lines=['Pagamento aprovado!','Ativando sua assinatura...','Abrindo seu painel...'],i=0;
   var o=overlay('ok','<div class="pv-ring"><i></i><i class="spin"></i>'+CHK+'</div><p class="pv-t" id="pvt">'+lines[0]+'</p><p class="pv-s">Não feche esta página.</p>');
   var t=setInterval(function(){i++;if(i>=lines.length){clearInterval(t);return}var e=document.getElementById('pvt');if(!e)return clearInterval(t);e.classList.remove('in');void e.offsetWidth;e.textContent=lines[i];e.classList.add('in')},1100);
