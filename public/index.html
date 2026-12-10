@@ -212,6 +212,11 @@
  var v=document.getElementById('v');
  function tog(){v.muted=!v.muted;if(v.paused)v.play().catch(function(){});v.setAttribute('aria-label',v.muted?'Vídeo sem som. Toque para ativar o som':'Vídeo com som. Toque para silenciar');var h=document.querySelector('.vsl .hint');if(h)h.textContent=v.muted?'Toque no vídeo para ouvir':'Toque no vídeo para silenciar'}
  v.style.cursor='pointer';v.onclick=tog;
+ function hint(){var h=document.querySelector('.vsl .hint');if(h)h.textContent=v.muted?'Toque no vídeo para ouvir':'Toque no vídeo para silenciar'}
+ function arm(){var ev=['pointerdown','touchstart','keydown','wheel'];function go(e){if(e&&e.target&&v.contains&&e.target===v)return;v.muted=false;v.volume=1;v.play().then(hint).catch(function(){});off()}function off(){ev.forEach(function(n){document.removeEventListener(n,go,true)})}ev.forEach(function(n){document.addEventListener(n,go,true)})}
+ v.muted=false;v.volume=1;
+ var pp=v.play();
+ if(pp&&pp.then){pp.then(hint).catch(function(){v.muted=true;v.play().catch(function(){});hint();arm()})}else{hint()}
 var vb=document.getElementById('vb');v.addEventListener('timeupdate',function(){if(v.duration)vb.style.width=(v.currentTime/v.duration*100)+'%'});
  var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.15}):null;
  document.querySelectorAll('.rv').forEach(function(el){io?io.observe(el):el.classList.add('in')});
